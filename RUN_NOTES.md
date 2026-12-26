@@ -41,7 +41,7 @@ Tools: scripts were written by Claude (Anthropic) and some commands were run thr
   - scripted and random controllers run under all noise settings.
 - **25 Dec, two problems found and fixed** before the main runs:
   1. Mid-training evaluations re-seeded NumPy's global random generator, which also drives exploration. Seeds were therefore not fully independent; now the generator state is saved and restored around every evaluation. (The earlier test scripts had the same issue.)
-  2. Achieved and desired goals were normalised separately. Because the true targets lie in a small patch, HER's relabelled goals were clipped. Now one shared goal normaliser is used, as in the authors' baselines code. Before this fix, a short TD3 test had 0% success at 8,000 steps.
+  2. Achieved and desired goals were normalised separately. The main script now uses one shared goal normaliser, as in the authors' baselines code. A short TD3 test before this change had 0% success at 8,000 steps, but the change was not tested on its own, and an earlier test script learned NeedleReach with separate normalisation, so this is not shown to be the cause. (Corrected 26 Dec: the first version of this note stated it as the cause.)
 - **25 Dec, pilot on the Mac** (`pilot_results/`, not part of the results; 20,000 steps):
   - td3_clean reached 100% by epoch 6, final distance 0.6 mm;
   - ddpg_clean reached 100% by epoch 5, final distance 2.7 mm;
@@ -54,10 +54,16 @@ Tools: scripts were written by Claude (Anthropic) and some commands were run thr
   - NeedleReach only;
   - H1 restricted to jitter.
 - **25 Dec 16:42, main training started:** `python experiment.py train --parallel 3`, 4 conditions × 5 seeds, about 16 min per run. The first finished runs (td3_clean seeds 0–4, ddpg_clean seed 0) all reached 100% success.
-- **Evaluation:** not yet run.
+- **25 Dec 18:39, evaluation:** `python experiment.py evaluate --parallel 3`. 27 controllers (20 trained policies, 5 clean TD3 policies with a running-mean filter, the scripted controller, a random policy), 11 error settings, 50 episodes each. All finished without errors.
+- **25 Dec, NeedlePick seed 2** (`train_surrol_herdemo.py`, authors' settings): 77% at the last check. The three seeds ended at 63%, 80% and 77%; each value is one check on 30 episodes and swings between checks are large, so these are weak estimates. Policies were not saved.
+- **26 Dec, GauzeRetrieve from scratch with the authors' settings** (`train_surrol_herdemo.py --n_demos 0 --batch 256 --random_eps 0.3 --noise_eps 0.2`, DDPG, seeds 0 to 2, 100,000 steps, about 18 to 20 min each): 0% at all 20 checks of every seed. Agrees with the paper's statement that the grasping tasks are not solved without demonstrations.
+- **26 Dec, first look at the main results** (50 episodes, mean over 5 seeds). Success of clean-trained TD3 under jitter: 100% up to 2 mm, 86% at 3 mm, 44% at 5 mm, 16% at 8 mm. Under offset: 81% at 2 mm, 50% at 3 mm, 17% at 5 mm. Noise training changed jitter results by 0 to +10 points and offset results by +4 to +19 points, which was not predicted. The running-mean filter gave 98 to 100% under jitter and no change under offset.
+- **26 Dec, audit against the brief.** Findings recorded in the design document's change log: seed-only intervals are too narrow because all seeds share the same 50 test episodes; the target height is identical in every test episode (checked on 40), a possible shortcut for noise-trained policies; the NeedlePick comparison with the paper's Table III (81.3 +/- 1.5%) needs saved policies and a 200-episode test. Analyses added after seeing the results are marked as such there.
+- **26 Dec 17:18, repository:** first commits pushed to https://github.com/yh3723/surrol (public).
 
 ## Still to run
 
-- NeedlePick seed 2 with `train_surrol_herdemo.py` (same settings as seeds 0 and 1).
-- `python experiment.py evaluate --parallel 3` after training finishes.
-- Optional: GauzeRetrieve from scratch with the authors' settings, so that check matches the authors exactly.
+- Confirmation test on 200 new episodes per setting (added 26 Dec).
+- Errors on the table plane only and on height only (exploratory, added 26 Dec).
+- NeedlePick with saved policies and a 200-episode test, 5 seeds, then the error tests (proposed 26 Dec; hypotheses to be written first).
+- Figure and table script.

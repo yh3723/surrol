@@ -1,4 +1,4 @@
-Exported on 26 December 2026 from the working design document (revision 36): the design sections only, without the planning notes on marking and writing. The "Change log" lists every change made after 23 December, with dates.
+Exported on 26 December 2026 from the working design document (revision 46): the design sections only, without the planning notes on marking and writing. The "Change log" lists every change made after 23 December, with dates; revision 36 of this file is in the first commit.
 
 # RL coursework – research question and experimental design
 
@@ -13,8 +13,8 @@ The main experiment started on 25 December on NeedleReach only: 4 conditions × 
 - SurRoL runs on the MacBook with five compatibility patches; training re-implemented in Stable-Baselines3.
 - NeedleReach reproduced: TD3 + HER and DDPG + HER both reach 100% success in pilot and test runs.
 - GauzeRetrieve learned from scratch (TD3 + HER, 2 seeds × 2 h): 0%, as the paper reports for grasping tasks without demonstrations.
-- NeedlePick with demonstrations, authors’ settings: 63% and 80% success at 100,000 steps (seeds 0 and 1); seed 2 to run.
-- Main experiment training started 25 December.
+- NeedlePick with demonstrations, authors’ settings: 63%, 80% and 77% success at 100,000 steps (seeds 0 to 2), each from one check on 30 episodes.
+- Main experiment: all 20 training runs and all 27 evaluations finished on 25 December without errors. GauzeRetrieve was rerun from scratch with the authors’ settings on 26 December: 0% on all 3 seeds.
 
 **Decisions**
 
@@ -37,6 +37,11 @@ The main experiment started on 25 December on NeedleReach only: 4 conditions × 
 | 25 Dec | H1 stated for jitter; offset tested through H2 | Under offset a drop of 20 points follows from geometry alone, so it was not a real test |
 | 25 Dec | Learning-curve tests: 20 episodes on separate seeds (20,000–20,019) at epochs 1–10, 15, 20, 25 | Keeps the final test set unseen during training |
 | 25 Dec | Extra test condition td3\_clean\_avg: the clean-trained TD3 policies with a running-mean filter on the observed target (no retraining) | Hard-to-beat comparison for training with noise (brief, Section 13): averaging is the obvious fix for jitter on a still target. Added before any test with position errors |
+| 26 Dec | Intervals resample seeds and test episodes (two-level bootstrap); seed-only intervals are reported beside them | Added after the main results were seen: all seeds share the same 50 test episodes, so seed-only intervals are too narrow |
+| 26 Dec | Confirmation test: every controller on 200 new episodes per setting (start seeds 30,000–30,199, new error draws) | Added after the main results were seen, to confirm them on episodes not used before. The 50-episode results stay as the planned analysis; both are reported |
+| 26 Dec | Exploratory test: errors on the table plane only, and on height only | Added after the main results were seen, to test one explanation of the H3 outcome: the target height is the same in every episode (checked on 40 test episodes), so a noise-trained policy may learn to ignore it. Reported as exploratory |
+| 26 Dec | Extra summaries from the saved policies, with no retraining: probability of improvement; critic value estimates against observed returns for DDPG and TD3; example tip paths | The standard set of results taught in Lab 8; added after the main results were seen and reported as descriptive |
+| 26 Dec | NeedlePick proposed as a second task: 5 seeds with the authors’ demonstration settings, saved policies, a 200-episode test, then the same error tests. Its hypotheses will be written in this document before any NeedlePick test with errors | A numeric reproduction against Table III, and a grasping task for the main question. No NeedlePick result with errors exists at this date |
 
 ## Source paper, code and versions
 
@@ -137,13 +142,13 @@ The experiment trains 4 conditions × 5 seeds on NeedleReach, then tests every t
 
 ## Baseline reproduction
 
-The reproduction covers three of the paper’s findings. It is a scaled, qualitative reproduction: the same learning pattern under the paper’s task definitions and the authors’ training settings, with more seeds.
+The reproduction covers three of the paper’s findings. For NeedleReach it is a scaled, qualitative reproduction (25 of the 50 epochs in Figure 5): the same learning pattern under the paper’s task definitions and the authors’ training settings, with more seeds.
 
 | Finding in the paper | Our runs | Seeds | Status |
 | --- | --- | --- | --- |
 | With HER, NeedleReach is learned quickly (Section III; Figure 5) | DDPG + HER and TD3 + HER, td3\_clean and ddpg\_clean conditions of the main experiment | 5 each | Running; pilots reached 100% by epoch 5–6 |
 | HER alone does not solve the grasping tasks | GauzeRetrieve, TD3 + HER from scratch: 0% after 2 h | 2 | Done; agrees with the paper |
-| Grasping tasks are solvable with demonstrations (HER+DEMO) | NeedlePick, DDPG + HER + 100 scripted demonstrations, authors’ settings (run/herdemo\_needlepick.sh), 100,000 steps: 63% and 80% final success | 2 of 3 | Seed 2 to run |
+| Grasping tasks are solvable with demonstrations (HER+DEMO) | NeedlePick, DDPG + HER + 100 scripted demonstrations, authors’ settings (run/herdemo\_needlepick.sh), 100,000 steps: 63%, 80% and 77% at the last check (30 episodes each). The published value to compare with is Table III: 81.3 ± 1.5% for policies trained and tested with realistic grasping (3 policies, 200 test episodes each); the table does not name the algorithm | 2 of 3 | Seed 2 to run |
 
 **What is matched:** task definitions, 50-step episodes, the 0.5 cm success tolerance measured at the last step, the epoch definition (40 episodes), and the authors’ training settings: the baselines-HER defaults plus the options in their run scripts.
 
@@ -155,7 +160,7 @@ The reproduction covers three of the paper’s findings. It is a scaled, qualita
 - Seeds: 5 instead of 3 for NeedleReach.
 - Hardware: a MacBook Pro CPU.
 
-**Reproduction is judged successful if** DDPG + HER and TD3 + HER reach the paper’s NeedleReach plateau within a similar number of epochs (read off Figure 5), and NeedlePick with demonstrations reaches success in the range of the paper’s NeedlePick results. Any difference is reported with its most likely explanation (implementation, settings, evaluation protocol), not smoothed over. A first demonstration attempt that did not follow the authors’ settings, and gave 0%, is reported too.
+**Reproduction is judged successful if** DDPG + HER and TD3 + HER reach the paper’s NeedleReach plateau within a similar number of epochs (read off Figure 5), and NeedlePick with demonstrations, tested on 200 episodes per policy, has an interval that overlaps the 81.3 ± 1.5% of Table III, among the paper’s NeedlePick results. Any difference is reported with its most likely explanation (implementation, settings, evaluation protocol), not smoothed over. A first demonstration attempt that did not follow the authors’ settings, and gave 0%, is reported too.
 
 *To do while reading the paper: write down the epochs at which each Figure 5 curve reaches its plateau, and the plateau values.*
 
@@ -169,9 +174,9 @@ Every number is a mean over 5 seeds with a 95% bootstrap confidence interval, co
 
 **Statistics:**
 
-- Per condition: mean success across seeds with a 95% bootstrap confidence interval (seeds resampled with replacement 10,000 times, middle 95% kept), plus every seed shown as a dot.
+- Per condition: mean success across seeds with a 95% bootstrap confidence interval (percentile bootstrap, 10,000 resamples, as in Lab 8), resampling seeds and, from 26 December, test episodes as well; every seed shown as a dot.
 - Comparisons (e.g. noise-trained minus clean-trained at σ = 5 mm): the difference in means with its own bootstrap interval; an interval excluding zero counts as evidence, one including zero is reported as “no detectable difference”, never as “no effect”.
-- Learning curves: median and middle half of the seeds, as in the lecture notes, with each seed as a faint line.
+- Learning curves: mean over seeds with a labelled 95% band and each seed as a faint line, the full vertical axis from 0 to 100%, the random and scripted baselines drawn, and environment steps on the horizontal axis (the six rules of Lecture 8).
 - H2’s analytical prediction (the share of 3D Gaussian offsets smaller than 5 mm, at each σ) is computed in advance and drawn on the same plot as the measured offset results.
 
 **Rules:** no hyperparameter is tuned on the final evaluation; the noise levels, budgets and hypotheses in this document are fixed before the main runs; every run, configuration file and raw result is saved and reported.
@@ -226,6 +231,6 @@ The second-task risk has already happened and its fallback is in use; the main r
 
 - **Normalisation, not the policy.** Observations are rescaled with statistics gathered from the exact, noise-free observations in every condition, so noise-trained and clean-trained runs use comparable statistics, and noise shifts the rescaled inputs in the same way for both. Check: compare the saved statistics across conditions.
 - **Lucky success under jitter.** Success is measured at the last of 50 steps, so a single lucky step does not count. Minimum distance and the first step within 5 mm are also recorded, to show whether a policy reaches the target and then drifts.
-- **Test-set size.** 50 episodes give a standard error of about 7 points per policy at 50% success; seeds, not episodes, carry the main uncertainty, which the bootstrap captures.
+- **Test-set size.** 50 episodes give a standard error of about 7 points per policy at 50% success; correction, 26 December: all seeds share the same 50 test episodes, so the choice of episodes carries most of the uncertainty. Intervals therefore resample seeds and episodes, and a larger confirmation test is added (see the change log).
 - **Scripted controller vs learned policy.** The scripted controller is tuned by hand for exact positions; a gap between it and the learned policy under noise reflects that design, not only learning. Discussed, not claimed as a general result.
 
