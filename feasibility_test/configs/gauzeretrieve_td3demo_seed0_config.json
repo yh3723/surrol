@@ -1,0 +1,33 @@
+{
+  "script": "train_surrol_demo.py",
+  "command": "python train_surrol_demo.py --task gauzeretrieve --seed 0 --minutes 120",
+  "task": "gauzeretrieve",
+  "algorithm": "td3 + demonstrations (first attempt, not the authors' settings)",
+  "seed": 0,
+  "minutes_limit": 120,
+  "settings": {
+    "lr": 0.001,
+    "buffer": 500000,
+    "batch": 256,
+    "gamma": 0.98,
+    "tau": 0.05,
+    "learning_starts": 1000,
+    "net": [
+      256,
+      256,
+      256
+    ],
+    "action_noise_sigma": 0.2,
+    "her": "future, 4 goals",
+    "obs_normalisation": "VecNormalize, per key, clip 5, eps 1e-8",
+    "episode": "max 50 steps, ends early on success",
+    "updates": "1 gradient step per environment step",
+    "eval": "every 5,000 steps, 30 deterministic episodes, success at episode end",
+    "n_demos": 100,
+    "bc_weight": 1.0,
+    "demo_batch": 128,
+    "demos": "also added to the HER replay buffer"
+  },
+  "date": "2026-12-24",
+  "note": "Reconstructed on 25 Dec 2026 from the command that was run and the script's defaults (the script's training code is unchanged since the run)."
+}

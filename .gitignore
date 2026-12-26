@@ -1,0 +1,10 @@
+# Third-party code: fetched by the set-up script, not stored here
+SurRoL/
+# Scratch
+_to_delete/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+# The paper stays out of the public repository until it has been marked (brief, Section 10)
+paper/

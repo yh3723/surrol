@@ -1,0 +1,9 @@
+{
+  "condition": "ddpg_clean",
+  "seed": 3,
+  "steps": 50000,
+  "train_minutes": 15.56,
+  "final_curve_success": 1.0,
+  "final_curve_dist_mm": 4.1343,
+  "finished": "2026-12-25 17:30:31"
+}

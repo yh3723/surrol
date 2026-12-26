@@ -1,0 +1,9 @@
+{
+  "condition": "td3_jit5",
+  "seed": 1,
+  "steps": 50000,
+  "train_minutes": 15.36,
+  "final_curve_success": 1.0,
+  "final_curve_dist_mm": 2.5306,
+  "finished": "2026-12-25 18:18:42"
+}

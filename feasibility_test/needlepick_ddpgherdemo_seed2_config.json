@@ -1,0 +1,47 @@
+{
+  "script": "train_surrol_herdemo.py",
+  "task": "needlepick",
+  "algorithm": "ddpg",
+  "seed": 2,
+  "minutes_limit": 90.0,
+  "eval_every": 5000,
+  "n_eval": 30,
+  "herdemo_settings": {
+    "timesteps": 100000,
+    "n_demos": 100,
+    "demo_batch": 128,
+    "batch": 1024,
+    "prm_w": 0.001,
+    "aux_w": 0.0078,
+    "random_eps": 0.1,
+    "noise_eps": 0.1,
+    "cycle_steps": 100,
+    "n_batches": 40,
+    "action_l2": 1.0
+  },
+  "demos_collected": 100,
+  "scripted_episodes_tried": 100,
+  "fixed_settings": {
+    "gamma": 0.98,
+    "tau": 0.05,
+    "lr": 0.001,
+    "buffer": 1000000,
+    "net": [
+      256,
+      256,
+      256
+    ],
+    "her": "future, 4 goals",
+    "obs_norm_clip": 5.0,
+    "episode_steps": 50
+  },
+  "versions": {
+    "python": "3.10.15",
+    "platform": "macOS-26.2-arm64-arm-64bit",
+    "numpy": "2.2.6",
+    "torch": "2.14.1",
+    "stable_baselines3": "2.9.2",
+    "gymnasium": "1.4.0"
+  },
+  "started": "2026-12-25 19:40:24"
+}

@@ -1,0 +1,38 @@
+{
+  "script": "train_surrol_herdemo.py",
+  "command": "python train_surrol_herdemo.py --task needlepick --algo ddpg --seed 0 --minutes 90",
+  "task": "needlepick",
+  "algorithm": "ddpg + her + demonstrations (authors' settings, run/herdemo_needlepick.sh)",
+  "seed": 0,
+  "minutes_limit": 90,
+  "herdemo_settings": {
+    "timesteps": 100000,
+    "n_demos": 100,
+    "demo_batch": 128,
+    "batch": 1024,
+    "prm_w": 0.001,
+    "aux_w": 0.0078,
+    "random_eps": 0.1,
+    "noise_eps": 0.1,
+    "cycle_steps": 100,
+    "n_batches": 40,
+    "action_l2": 1.0
+  },
+  "fixed_settings": {
+    "gamma": 0.98,
+    "tau": 0.05,
+    "lr": 0.001,
+    "buffer": 1000000,
+    "net": [
+      256,
+      256,
+      256
+    ],
+    "her": "future, 4 goals",
+    "obs_norm_clip": 5.0,
+    "episode_steps": 50
+  },
+  "eval": "every 5,000 steps, 30 deterministic episodes, success at the last of 50 steps",
+  "date": "2026-12-25",
+  "note": "Reconstructed on 25 Dec 2026 from the command that was run and the script's defaults (the script's training code is unchanged since the run)."
+}

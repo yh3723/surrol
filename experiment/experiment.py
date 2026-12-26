@@ -1,0 +1,433 @@
+"""Main experiment: how does error in the estimated target position affect SurRoL NeedleReach policies?
+
+Usage (from the RL-coursework/experiment folder, with the rlcw environment active):
+    python experiment.py train      # trains every condition x seed that is not finished yet (resumable)
+    python experiment.py evaluate   # tests every trained policy + scripted + random under all noise settings
+    python experiment.py status     # shows what is finished
+Options: --parallel N (runs at once, default 3).
+
+----------------------------------------------------------------------------------------------------
+SETTINGS (fixed before the main runs; see the design doc)
+  Task          SurRoL NeedleReach (simulation-only file needle_reach_org.py), 50-step episodes that always
+                run to the end; success = tip within 5 mm of the true target at the last step (as in the
+                authors' baselines code, which reports is_success at the final step).
+  Training      HER ("future", 4 relabelled goals) with the authors' baselines-HER schedule:
+                cycles of 100 environment steps, then 40 gradient steps of batch 256, then one soft
+                target-network update (tau 0.05, i.e. polyak 0.95); lr 1e-3; gamma 0.98 (= 1 - 1/50);
+                target values clipped to [-50, 0]; actor loss adds action_l2 = 1.0 * mean(action^2);
+                exploration: Gaussian noise 0.2 and, with probability 0.3, a uniformly random action;
+                observations normalised with running mean/std (min std 0.01, clip 5; achieved and desired goals
+                share one set of statistics, as in baselines); networks 3 x 256.
+  Algorithms    DDPG (1 critic) as in the paper; TD3 (2 critics, target smoothing 0.2/0.5, actor updated
+                every 2nd gradient step) as the main method. Everything else identical.
+  Budget        50,000 environment steps = 25 of the paper's epochs (1 epoch = 40 episodes x 50 steps).
+  Conditions    td3_clean, ddpg_clean, td3_jit2 (trained with 2 mm jitter), td3_jit5 (5 mm jitter).
+  Seeds         0, 1, 2, 3, 4 for every condition.
+  Noise         Added only to the target position the controller sees (obs['desired_goal']); rewards and
+                success always use the true target. Gaussian, independent per axis, standard deviation
+                sigma in mm of the real scene (SurRoL scales the scene x5, so 1 mm = 0.005 sim units).
+                jitter = new error every step; offset = one error per episode, held fixed.
+  Test          Every policy, the scripted controller and a random policy: 50 episodes (start seeds
+                10000-10049) at sigma = 0, and at sigma = 1, 2, 3, 5, 8 mm for jitter and for offset.
+                The errors are drawn from fixed seeds, so every controller faces exactly the same errors.
+                Learning-curve tests during training use different start seeds (20000-20019).
+                Extra comparison (added 25 Dec, before any test with position errors): the clean-trained TD3
+                policies with a running-mean filter on the observed target (td3_clean_avg).
+----------------------------------------------------------------------------------------------------
+"""
+import os, sys, time, json, csv, argparse, pickle, subprocess, platform, types
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SURROL = os.path.join(os.path.dirname(HERE), "SurRoL", "Benchmark", "state_based")
+RESULTS = os.path.join(HERE, "results")
+
+# --- fixed experiment settings -------------------------------------------------------------------
+MAX_T = 50
+MM = 0.005                      # 1 mm of the real scene in simulator units (SCALING = 5)
+CONDITIONS = {                  # name: (algorithm, training jitter in mm)
+    "td3_clean": ("td3", 0.0),
+    "ddpg_clean": ("ddpg", 0.0),
+    "td3_jit2": ("td3", 2.0),
+    "td3_jit5": ("td3", 5.0),
+}
+SEEDS = [0, 1, 2, 3, 4]
+BUDGET = 50_000
+EVAL_AT = sorted(set(list(range(2000, 20001, 2000)) + list(range(30000, BUDGET + 1, 10000))))  # epochs 1-10, 15, 20, 25
+CURVE_EPISODES, CURVE_SEED0 = 20, 20_000
+TEST_EPISODES, TEST_SEED0 = 50, 10_000
+TEST_SIGMAS = [1.0, 2.0, 3.0, 5.0, 8.0]
+NOISE_SEED0 = {"jitter": 7_100_000, "offset": 7_200_000}
+HP = dict(lr=1e-3, gamma=0.98, tau=0.05, batch=256, buffer=1_000_000, cycle_steps=100, n_batches=40,
+          noise_eps=0.2, random_eps=0.3, action_l2=1.0, net=[256, 256, 256], her_k=4,
+          norm_clip=5.0, norm_eps=1e-4, td3_target_noise=0.2, td3_noise_clip=0.5, td3_policy_delay=2)
+
+# --- SurRoL set-up (the five compatibility fixes; the EGL fix is in surrol_env.py itself) ----------
+sys.path.insert(0, SURROL)
+import numpy as np
+import pybullet as p
+_load_texture, _textures = p.loadTexture, {}
+def _cached_texture(path, *a, **k):          # fix: SurRoL reloads textures on every reset (memory leak)
+    if path not in _textures:
+        _textures[path] = _load_texture(path, *a, **k)
+    return _textures[path]
+p.loadTexture = _cached_texture
+_mpm = types.ModuleType("MPM"); _mpm.mpm3d = types.ModuleType("MPM.mpm3d")   # fix: soft-body module not needed;
+sys.modules.setdefault("MPM", _mpm); sys.modules.setdefault("MPM.mpm3d", _mpm.mpm3d)  # it crashes in background processes on macOS
+import gymnasium as gym
+from gymnasium import spaces
+
+
+class NeedleReachEnv(gym.Env):
+    """SurRoL NeedleReach (old gym API) -> Gymnasium API; fixed 50-step episodes."""
+    def __init__(self):
+        from surrol.tasks.needle_reach_org import NeedleReach
+        self.env = NeedleReach()
+        o = self.env.reset()
+        self.observation_space = spaces.Dict({k: spaces.Box(-np.inf, np.inf, np.shape(v), np.float32) for k, v in o.items()})
+        a = self.env.action_space
+        assert np.all(a.low == -1) and np.all(a.high == 1)
+        self.action_space = spaces.Box(-1.0, 1.0, a.shape, dtype=np.float32)
+        self.t = 0
+    @staticmethod
+    def _o(o):
+        return {k: np.asarray(v, np.float32) for k, v in o.items()}
+    def reset(self, seed=None, options=None):
+        if seed is not None:
+            np.random.seed(seed)          # SurRoL places the needle with numpy's global random generator
+        self.t = 0
+        return self._o(self.env.reset()), {}
+    def step(self, a):
+        o, r, _, info = self.env.step(np.array(a, dtype=np.float64))
+        self.t += 1
+        return self._o(o), float(r), False, self.t >= MAX_T, info
+    def compute_reward(self, achieved_goal, desired_goal, info):
+        return self.env.compute_reward(achieved_goal, desired_goal, info)
+    def true_goal(self):
+        return np.asarray(self.env.goal, np.float64)
+
+
+def make_env():
+    return NeedleReachEnv()
+
+
+# Achieved and desired goals are normalised with the SAME statistics (those of the tip positions), as in the
+# authors' baselines code (one goal normaliser). Per-key statistics would squash HER's relabelled goals: the true
+# targets lie in a ~2 cm patch, so goals elsewhere in the workspace would be many standard deviations away and clipped.
+STAT_KEY = {"observation": "observation", "achieved_goal": "achieved_goal", "desired_goal": "achieved_goal"}
+
+
+def normalize(obs, stats):
+    """VecNormalize's formula, clip((x - mean) / sqrt(var + eps), -clip, clip), with shared goal statistics."""
+    return {k: np.clip((obs[k] - stats["mean"][STAT_KEY[k]]) / np.sqrt(stats["var"][STAT_KEY[k]] + HP["norm_eps"]),
+                       -HP["norm_clip"], HP["norm_clip"]).astype(np.float32) for k in obs}
+
+
+def live_stats(venv):
+    return {"mean": {k: venv.obs_rms[k].mean.copy() for k in venv.obs_rms},
+            "var": {k: venv.obs_rms[k].var.copy() for k in venv.obs_rms},
+            "count": {k: venv.obs_rms[k].count for k in venv.obs_rms}}
+
+
+def set_results(path):
+    global RESULTS
+    RESULTS = os.path.abspath(path)
+
+
+def run_dir(cond, seed):
+    return os.path.join(RESULTS, "train", cond, f"seed{seed}")
+
+
+def versions():
+    v = {"python": platform.python_version(), "platform": platform.platform(), "numpy": np.__version__}
+    for m in ["torch", "stable_baselines3", "gymnasium", "pybullet"]:
+        try:
+            v[m] = __import__(m).__version__
+        except Exception:
+            v[m] = "?"
+    try:
+        v["surrol_commit"] = subprocess.check_output(["git", "-C", os.path.dirname(os.path.dirname(SURROL)), "rev-parse", "HEAD"],
+                                                     stderr=subprocess.DEVNULL, text=True).strip()
+    except Exception:
+        v["surrol_commit"] = "?"
+    return v
+
+
+# =================================================================================================
+# training
+# =================================================================================================
+def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPISODES):
+    import torch as th
+    import torch.nn.functional as F
+    from stable_baselines3 import TD3, HerReplayBuffer
+    from stable_baselines3.common.vec_env import SubprocVecEnv, VecNormalize
+    from stable_baselines3.common.noise import NormalActionNoise
+    from stable_baselines3.common.callbacks import BaseCallback
+    from stable_baselines3.common.utils import polyak_update
+    th.set_num_threads(2)
+    algo, train_sigma_mm = CONDITIONS[cond]
+    eval_at = EVAL_AT if eval_at is None else eval_at
+    out = run_dir(cond, seed); os.makedirs(out, exist_ok=True)
+    clip_return = 1.0 / (1.0 - HP["gamma"])
+    noise_rng = np.random.default_rng(1_000_003 * (seed + 1) + 17)   # training-noise generator, separate from everything else
+
+    class HerAgent(TD3):
+        """TD3/DDPG with the baselines-HER update schedule and optional observation noise on the target."""
+        def _noisy(self, obs):   # obs: dict of raw numpy arrays (batch first) -> noisy copy
+            if train_sigma_mm <= 0:
+                return obs
+            obs = {k: v.copy() for k, v in obs.items()}
+            obs["desired_goal"] = obs["desired_goal"] + noise_rng.normal(0.0, train_sigma_mm * MM, obs["desired_goal"].shape)
+            return obs
+
+        def _prep(self, obs_t):  # raw torch dict from the buffer -> noisy (if training with noise), normalised torch dict
+            obs = self._noisy({k: v.cpu().numpy() for k, v in obs_t.items()})
+            obs = normalize(obs, live_stats(self._vec_normalize_env))
+            return {k: th.as_tensor(v, dtype=th.float32, device=self.device) for k, v in obs.items()}
+
+        def _sample_action(self, learning_starts, action_noise=None, n_envs=1):
+            if self.num_timesteps < learning_starts:
+                a = np.array([self.action_space.sample() for _ in range(n_envs)], dtype=np.float32)
+                return a, a
+            obs = normalize(self._noisy(self._last_original_obs), live_stats(self._vec_normalize_env))
+            a, _ = self.predict(obs, deterministic=True)
+            a = np.clip(a + action_noise(), -1, 1)
+            rand = np.random.rand(n_envs) < HP["random_eps"]
+            a[rand] = np.random.uniform(-1, 1, (int(rand.sum()), a.shape[1]))
+            a = a.astype(np.float32)
+            return a, a
+
+        def train(self, gradient_steps, batch_size=100):
+            self.policy.set_training_mode(True)
+            for _ in range(gradient_steps):
+                self._n_updates += 1
+                d = self.replay_buffer.sample(batch_size, env=None)   # raw observations; normalised below
+                obs, nobs = self._prep(d.observations), self._prep(d.next_observations)
+                with th.no_grad():
+                    na = self.actor_target(nobs)
+                    if self.target_policy_noise > 0:
+                        na = (na + (th.randn_like(na) * self.target_policy_noise).clamp(-self.target_noise_clip, self.target_noise_clip)).clamp(-1, 1)
+                    nq, _ = th.min(th.cat(self.critic_target(nobs, na), dim=1), dim=1, keepdim=True)
+                    target = (d.rewards + (1 - d.dones) * self.gamma * nq).clamp(-clip_return, 0.0)
+                critic_loss = sum(F.mse_loss(q, target) for q in self.critic(obs, d.actions))
+                self.critic.optimizer.zero_grad(); critic_loss.backward(); self.critic.optimizer.step()
+                if self._n_updates % self.policy_delay == 0:
+                    pi = self.actor(obs)
+                    actor_loss = -self.critic.q1_forward(obs, pi).mean() + HP["action_l2"] * (pi ** 2).mean()
+                    self.actor.optimizer.zero_grad(); actor_loss.backward(); self.actor.optimizer.step()
+            polyak_update(self.critic.parameters(), self.critic_target.parameters(), self.tau)   # once per cycle, as baselines
+            polyak_update(self.actor.parameters(), self.actor_target.parameters(), self.tau)
+
+    venv = VecNormalize(SubprocVecEnv([make_env], start_method="spawn"), norm_obs=True, norm_reward=False,
+                        clip_obs=HP["norm_clip"], epsilon=HP["norm_eps"], gamma=HP["gamma"])
+    venv.seed(seed)
+    eval_env = NeedleReachEnv()
+    n = venv.action_space.shape[0]
+    td3 = algo == "td3"
+    model = HerAgent("MultiInputPolicy", venv, replay_buffer_class=HerReplayBuffer,
+                     replay_buffer_kwargs=dict(n_sampled_goal=HP["her_k"], goal_selection_strategy="future"),
+                     action_noise=NormalActionNoise(np.zeros(n), HP["noise_eps"] * np.ones(n)),
+                     learning_rate=HP["lr"], buffer_size=HP["buffer"], batch_size=HP["batch"], gamma=HP["gamma"], tau=HP["tau"],
+                     learning_starts=HP["cycle_steps"], train_freq=(HP["cycle_steps"], "step"), gradient_steps=HP["n_batches"],
+                     policy_delay=HP["td3_policy_delay"] if td3 else 1,
+                     target_policy_noise=HP["td3_target_noise"] if td3 else 0.0, target_noise_clip=HP["td3_noise_clip"],
+                     policy_kwargs=dict(net_arch=HP["net"], n_critics=2 if td3 else 1), seed=seed, verbose=0)
+
+    def curve_eval():
+        state = np.random.get_state()             # evaluation re-seeds numpy; keep training randomness untouched
+        s, dist, st = 0.0, 0.0, live_stats(venv)
+        for ep in range(curve_episodes):
+            obs, _ = eval_env.reset(seed=CURVE_SEED0 + ep)
+            for _ in range(MAX_T):
+                a, _ = model.predict(normalize(obs, st), deterministic=True)
+                obs, r, term, trunc, info = eval_env.step(a)
+            s += float(info["is_success"])
+            dist += float(np.linalg.norm(obs["achieved_goal"] - eval_env.true_goal())) / MM
+        np.random.set_state(state)
+        return s / curve_episodes, dist / curve_episodes
+
+    curve_path = os.path.join(out, "learning_curve.csv")
+    with open(curve_path, "w") as f:
+        csv.writer(f).writerow(["env_steps", "epoch", "minutes", "success_rate", "mean_final_dist_mm"])
+    t0 = time.time()
+
+    class Curve(BaseCallback):
+        def _on_step(self):
+            if self.num_timesteps in eval_at:
+                sr, dist = curve_eval(); mins = (time.time() - t0) / 60
+                with open(curve_path, "a") as f:
+                    csv.writer(f).writerow([self.num_timesteps, self.num_timesteps / 2000, f"{mins:.2f}", sr, round(dist, 3)])
+                print(f"[{cond} seed{seed}] {self.num_timesteps} steps (epoch {self.num_timesteps/2000:g}) | {mins:.1f} min | success {sr:.2f} | final distance {dist:.1f} mm", flush=True)
+            return True
+
+    config = dict(condition=cond, algorithm=algo, train_jitter_mm=train_sigma_mm, seed=seed, budget_steps=budget,
+                  eval_at=eval_at, curve_episodes=curve_episodes, hyperparameters=HP, versions=versions(),
+                  started=time.strftime("%Y-%m-%d %H:%M:%S"))
+    with open(os.path.join(out, "config.json"), "w") as f:
+        json.dump(config, f, indent=2)
+    model.learn(budget, callback=Curve())
+    minutes = (time.time() - t0) / 60
+
+    model.policy.save(os.path.join(out, "policy.zip"))
+    stats = live_stats(venv)
+    with open(os.path.join(out, "obs_stats.pkl"), "wb") as f:
+        pickle.dump(stats, f)
+    final_curve, final_dist = curve_eval()
+    with open(os.path.join(out, "final.json"), "w") as f:   # written last: marks the run as finished
+        json.dump(dict(condition=cond, seed=seed, steps=int(model.num_timesteps), train_minutes=round(minutes, 2),
+                       final_curve_success=final_curve, final_curve_dist_mm=round(final_dist, 4), finished=time.strftime("%Y-%m-%d %H:%M:%S")), f, indent=2)
+    print(f"[{cond} seed{seed}] finished: {model.num_timesteps} steps in {minutes:.1f} min, success {final_curve:.2f}", flush=True)
+    venv.close()
+
+
+# =================================================================================================
+# evaluation
+# =================================================================================================
+def noise_for(noise_type, sigma_mm, ep):
+    """Error added to the target position at each of the 50 steps of test episode ep (same for every controller)."""
+    if noise_type == "none" or sigma_mm == 0:
+        return np.zeros((MAX_T, 3))
+    z = np.random.default_rng(NOISE_SEED0[noise_type] + ep)
+    if noise_type == "jitter":
+        e = z.standard_normal((MAX_T, 3))
+    else:
+        e = np.repeat(z.standard_normal((1, 3)), MAX_T, axis=0)
+    return sigma_mm * MM * e       # the same unit errors are scaled by sigma, so levels differ only in size
+
+
+def test_settings():
+    return [("none", 0.0)] + [(t, s) for t in ("jitter", "offset") for s in TEST_SIGMAS]
+
+
+def eval_one(controller, out_csv, n_episodes=TEST_EPISODES, settings=None, filt="none"):
+    """controller: 'scripted', 'random', or a training run folder.
+    filt='mean': the controller sees the running mean of the target positions observed so far in the episode
+    (a simple engineering fix for jitter on a still target; added 25 Dec, before any test with position errors)."""
+    settings = test_settings() if settings is None else settings
+    env = NeedleReachEnv()
+    if controller == "random":
+        settings = [("none", 0.0)]                # a random policy ignores observations
+        rng = np.random.default_rng(424242)
+        act = lambda o: rng.uniform(-1, 1, 5).astype(np.float32)
+    elif controller == "scripted":
+        act = lambda o: np.clip(env.env.get_oracle_action(o), -1, 1).astype(np.float32)
+    else:
+        from stable_baselines3.td3.policies import MultiInputPolicy
+        policy = MultiInputPolicy.load(os.path.join(controller, "policy.zip"), device="cpu")
+        with open(os.path.join(controller, "obs_stats.pkl"), "rb") as f:
+            stats = pickle.load(f)
+        act = lambda o: policy.predict(normalize(o, stats), deterministic=True)[0]
+    rows = []
+    for noise_type, sigma in settings:
+        for ep in range(n_episodes):
+            noise = noise_for(noise_type, sigma, ep)
+            obs, _ = env.reset(seed=TEST_SEED0 + ep)
+            goal = env.true_goal()
+            first, dmin, goal_sum = None, np.inf, np.zeros(3)
+            for t in range(MAX_T):
+                observed_goal = obs["desired_goal"] + noise[t]
+                goal_sum += observed_goal
+                seen = dict(obs)
+                seen["desired_goal"] = (goal_sum / (t + 1) if filt == "mean" else observed_goal).astype(np.float32)
+                obs, r, term, trunc, info = env.step(act(seen))
+                d = float(np.linalg.norm(obs["achieved_goal"] - goal)) / MM
+                dmin = min(dmin, d)
+                if first is None and d < 5.0:
+                    first = t + 1
+            rows.append([noise_type, sigma, ep, int(info["is_success"]), round(d, 3), round(dmin, 3), first if first else ""])
+    tmp = out_csv + ".tmp"
+    with open(tmp, "w") as f:
+        w = csv.writer(f); w.writerow(["noise_type", "sigma_mm", "episode", "success", "final_dist_mm", "min_dist_mm", "first_step_within_5mm"])
+        w.writerows(rows)
+    os.replace(tmp, out_csv)                       # appears only when complete
+    print(f"evaluated {os.path.basename(out_csv)}: {len(rows)} episodes", flush=True)
+
+
+# =================================================================================================
+# orchestration
+# =================================================================================================
+def run_jobs(jobs, parallel, logdir):
+    os.makedirs(logdir, exist_ok=True)
+    running, done, t0 = [], 0, time.time()
+    total = len(jobs)
+    while jobs or running:
+        while jobs and len(running) < parallel:
+            name, args = jobs.pop(0)
+            log = open(os.path.join(logdir, name + ".log"), "w")
+            running.append((name, subprocess.Popen([sys.executable, os.path.abspath(__file__)] + args + ["--results", RESULTS], stdout=log, stderr=subprocess.STDOUT), log))
+            print(f"started {name}", flush=True)
+        time.sleep(5)
+        for item in running[:]:
+            name, proc, log = item
+            if proc.poll() is not None:
+                log.close(); running.remove(item); done += 1
+                status = "ok" if proc.returncode == 0 else f"FAILED (exit {proc.returncode}) - see {os.path.join(logdir, name + '.log')}"
+                print(f"[{done}/{total}] {name}: {status}  ({(time.time()-t0)/60:.0f} min elapsed)", flush=True)
+
+
+def pending_training():
+    return [(c, s) for c in CONDITIONS for s in SEEDS if not os.path.exists(os.path.join(run_dir(c, s), "final.json"))]
+
+
+def eval_targets():
+    """(name, controller, filter). td3_clean_avg = the clean-trained TD3 policies with running-mean filtering."""
+    t = [("scripted", "scripted", "none"), ("random", "random", "none")]
+    t += [(f"{c}_seed{s}", run_dir(c, s), "none") for c in CONDITIONS for s in SEEDS]
+    t += [(f"td3_clean_avg_seed{s}", run_dir("td3_clean", s), "mean") for s in SEEDS]
+    return t
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=["train", "evaluate", "status", "train-one", "eval-one"])
+    ap.add_argument("--parallel", type=int, default=3)
+    ap.add_argument("--cond"); ap.add_argument("--seed", type=int)
+    ap.add_argument("--controller"); ap.add_argument("--out")
+    ap.add_argument("--filter", default="none", choices=["none", "mean"])
+    ap.add_argument("--budget", type=int, default=BUDGET)            # for testing only
+    ap.add_argument("--episodes", type=int, default=TEST_EPISODES)   # for testing only
+    ap.add_argument("--results", default=RESULTS)                    # for testing only: write somewhere else
+    a = ap.parse_args()
+    set_results(a.results)
+
+    if a.command == "train-one":
+        train_one(a.cond, a.seed, budget=a.budget, eval_at=None if a.budget == BUDGET else [x for x in EVAL_AT if x <= a.budget] or [a.budget])
+    elif a.command == "eval-one":
+        eval_one(a.controller, a.out, n_episodes=a.episodes, filt=a.filter)
+    elif a.command == "train":
+        todo = pending_training()
+        print(f"{len(todo)} training runs to do, {a.parallel} at a time", flush=True)
+        run_jobs([(f"{c}_seed{s}", ["train-one", "--cond", c, "--seed", str(s)]) for c, s in todo], a.parallel,
+                 os.path.join(RESULTS, "logs", "train"))
+        left = pending_training()
+        print("all training runs finished" if not left else f"{len(left)} runs not finished: {left}", flush=True)
+    elif a.command == "evaluate":
+        missing = pending_training()
+        if missing:
+            sys.exit(f"train first: {len(missing)} runs not finished, e.g. {missing[:3]}")
+        os.makedirs(os.path.join(RESULTS, "eval"), exist_ok=True)
+        jobs = []
+        for name, ctrl, filt in eval_targets():
+            out = os.path.join(RESULTS, "eval", name + ".csv")
+            if not os.path.exists(out):
+                jobs.append((name, ["eval-one", "--controller", ctrl, "--out", out, "--filter", filt]))
+        print(f"{len(jobs)} evaluations to do, {a.parallel} at a time", flush=True)
+        run_jobs(jobs, a.parallel, os.path.join(RESULTS, "logs", "eval"))
+        print("evaluation finished", flush=True)
+    elif a.command == "status":
+        for c in CONDITIONS:
+            line = []
+            for s in SEEDS:
+                fj = os.path.join(run_dir(c, s), "final.json")
+                if os.path.exists(fj):
+                    line.append(f"seed{s}: done ({json.load(open(fj))['final_curve_success']:.2f})")
+                elif os.path.exists(os.path.join(run_dir(c, s), "config.json")):
+                    line.append(f"seed{s}: started")
+                else:
+                    line.append(f"seed{s}: -")
+            print(f"{c:11s} " + " | ".join(line))
+        ev = [n for n, _, _ in eval_targets() if os.path.exists(os.path.join(RESULTS, "eval", n + ".csv"))]
+        print(f"evaluations done: {len(ev)}/{len(eval_targets())}")
+
+
+if __name__ == "__main__":
+    main()
