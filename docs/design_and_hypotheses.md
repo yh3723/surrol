@@ -1,5 +1,3 @@
-Exported on 26 December 2026 from the working design document (revision 46): the design sections only, without the planning notes on marking and writing. The "Change log" lists every change made after 23 December, with dates; revision 36 of this file is in the first commit.
-
 # RL coursework – research question and experimental design
 
 Dec 23, 2026 · @Yasmina
@@ -42,6 +40,9 @@ The main experiment started on 25 December on NeedleReach only: 4 conditions × 
 | 26 Dec | Exploratory test: errors on the table plane only, and on height only | Added after the main results were seen, to test one explanation of the H3 outcome: the target height is the same in every episode (checked on 40 test episodes), so a noise-trained policy may learn to ignore it. Reported as exploratory |
 | 26 Dec | Extra summaries from the saved policies, with no retraining: probability of improvement; critic value estimates against observed returns for DDPG and TD3; example tip paths | The standard set of results taught in Lab 8; added after the main results were seen and reported as descriptive |
 | 26 Dec | NeedlePick proposed as a second task: 5 seeds with the authors’ demonstration settings, saved policies, a 200-episode test, then the same error tests. Its hypotheses will be written in this document before any NeedlePick test with errors | A numeric reproduction against Table III, and a grasping task for the main question. No NeedlePick result with errors exists at this date |
+| 27 Dec | Confirmation, plane/height and tip-path tests run (26 to 27 Dec); tables and figures made with make\_figures.py. The repeat of one planned evaluation was identical to the original file | Record of when the added tests were run. The confirmation results agree with the planned 50-episode results |
+| 27 Dec | NeedlePick design fixed: error model, controllers, hypotheses N1 to N5 and the rule for the follow-up runs (section “Second task”). NeedlePick training without errors started (needlepick.py, 5 seeds) | Written after the NeedleReach results were seen and before any NeedlePick test with errors was coded or run |
+| 27 Dec | Ablation agreed: TD3 with one critic instead of two, 5 seeds, every other setting unchanged, tested on the 200-episode confirmation set. Not yet run | Lecture 8: a controlled comparison changes one thing; DDPG against TD3 changes three. Added after the main results were seen; reported as exploratory |
 
 ## Source paper, code and versions
 
@@ -162,7 +163,56 @@ The reproduction covers three of the paper’s findings. For NeedleReach it is a
 
 **Reproduction is judged successful if** DDPG + HER and TD3 + HER reach the paper’s NeedleReach plateau within a similar number of epochs (read off Figure 5), and NeedlePick with demonstrations, tested on 200 episodes per policy, has an interval that overlaps the 81.3 ± 1.5% of Table III, among the paper’s NeedlePick results. Any difference is reported with its most likely explanation (implementation, settings, evaluation protocol), not smoothed over. A first demonstration attempt that did not follow the authors’ settings, and gave 0%, is reported too.
 
-*To do while reading the paper: write down the epochs at which each Figure 5 curve reaches its plateau, and the plateau values.*
+**Read from the paper’s Fig. 5** (27 Dec, by eye from the published figure, so approximate). One epoch is 40 episodes of 50 steps, which is 2,000 environment steps. NeedleReach with HER reaches a success rate of 1.0 at about epoch 13 to 14 and stays there to epoch 50; DDPG and PPO without HER stay at 0. NeedlePick with HER + demonstrations rises to about 0.55 at epoch 50 and is still rising; HER alone stays at 0. GauzeRetrieve with HER + demonstrations reaches about 0.78 at epoch 50; HER alone stays at 0. Table III reports 81.3 ± 1.5% for NeedlePick on 200 test episodes per policy, and the paper does not say how long those policies were trained. Fig. 5 (about 0.55 at 50 epochs) and Table III (81.3%) are therefore both reference points for our NeedlePick runs.
+
+**Scope of the state-based setting** (Sec. III-A-3, checked against the paper by Yasmina on 27 Dec): the low-dimensional state, in the authors’ words, “abstracts away the perception procedure”. Quote this phrase with the section number when motivating errors on observed positions.
+
+## Second task: NeedlePick with errors on the needle position
+
+The second task tests whether the NeedleReach findings carry over to a task that needs a grasp. This section was written on 27 December 2026, after the NeedleReach results had been seen and before any NeedlePick test with position errors was coded or run. The five NeedlePick training runs, which use no errors, were started the same day.
+
+**Question for this task:** when the observed position of the needle is wrong, how far does NeedlePick success fall, is a fixed offset again worse than jitter, and does the filter that worked in NeedleReach still work once the object moves?
+
+**Error model**
+
+| Item | Setting |
+| --- | --- |
+| Where the error goes | Every observed quantity that comes from the needle position: needle position, needle position relative to the tool tip, grasp-point position, and the achieved goal. One error vector per step, the same on all four, as one perception error on the needle would give |
+| What stays exact | Tool-tip position and angles, jaw, needle angles, the lift target. The physics, the reward and the success test always use the true positions |
+| Size | Gaussian, independent per axis, standard deviation σ = 0.5, 1, 2, 3 and 5 mm of the real scene (the simulator scales the scene by 5) |
+| Kinds | Jitter: a new error at every step. Offset: one error for the whole episode. Same definitions as NeedleReach |
+| Test episodes | 200 per setting, start seeds 40,000 to 40,199, the same episodes as the error-free test at the end of training. Error draws use seeds of their own (8,100,000 and 8,200,000 plus the episode number) |
+
+The 8 mm level of NeedleReach is dropped and 0.5 mm is added, because a grasp is expected to fail at smaller errors than a reach with a 5 mm tolerance.
+
+**Controllers**
+
+| Controller | Detail |
+| --- | --- |
+| Trained policies | DDPG + HER + demonstrations, the authors’ settings, seeds 0 to 4, trained without errors |
+| Trained policies + running mean | The NeedleReach filter, unchanged: the mean of all observed needle positions so far in the episode |
+| Trained policies + exponential average | Short memory: new estimate = 0.5 × newest observation + 0.5 × previous estimate |
+| Scripted controller | The task’s own four-waypoint rule, rebuilt to read the needle from the observation so that it sees the same errors. At σ = 0 it must give the same actions as the original |
+| Random actions | At σ = 0 only |
+
+**Hypotheses.** Each can be refuted. Drops are measured against the same policies at σ = 0. A hypothesis counts as supported when the mean meets its threshold and the 95% interval, with seeds and episodes resampled, excludes zero.
+
+1. **N1, a grasp is more sensitive than a reach.** Under jitter of 2 mm, success of the trained policies is at least 20 percentage points below their success at σ = 0. In NeedleReach the same jitter cost about 1 point.
+2. **N2, offset is again worse than jitter.** At σ = 2 mm and at σ = 3 mm, success under offset is at least 10 points lower than under jitter.
+3. **N3, the NeedleReach filter does not transfer.** The running mean lowers success at σ = 0 by at least 20 points, because the needle moves once it is lifted and the mean lags behind it. The exponential average lowers success at σ = 0 by at most 5 points and gives at least 10 points more than no filter under jitter of 2 mm.
+
+**Expectations without a threshold.** The scripted controller should fail in almost every episode under jitter of any tested size, because it moves on to its next waypoint only when it is within 0.1 mm of the current one. Under offset, success should lie below the NeedleReach bound (the share of offsets shorter than 5 mm) multiplied by success at σ = 0, because the grasp can fail before the lift tolerance matters. The exponential average should change success under offset by only a few points, since an offset cannot be averaged away.
+
+**Follow-up, decided now.** If N1 is supported, five more seeds are trained with 2 mm jitter on the needle position, with every other setting unchanged. Two predictions for them:
+
+1. **N4.** They keep at least 10 points more success than the clean-trained policies under jitter of 2 mm.
+2. **N5, from the NeedleReach result.** Their gain is larger for errors on height only than for errors on the table plane only, because the needle starts at the same height in every episode, as the NeedleReach target did.
+
+If N1 is not supported, no NeedlePick policy is trained with noise, and the paper says so.
+
+**Exploratory, stated in advance:** errors on the table plane only and on height only, at 2 and 3 mm, 100 episodes, for the clean-trained policies.
+
+**Statistics:** as for NeedleReach. If success at σ = 0 is well below the paper’s 81.3%, every NeedlePick comparison is still made against our own σ = 0 result, and the gap to the paper is reported with the differences in set-up.
 
 ## Evaluation protocol and statistics
 
@@ -234,3 +284,40 @@ The second-task risk has already happened and its fallback is in use; the main r
 - **Test-set size.** 50 episodes give a standard error of about 7 points per policy at 50% success; correction, 26 December: all seeds share the same 50 test episodes, so the choice of episodes carries most of the uncertainty. Intervals therefore resample seeds and episodes, and a larger confirmation test is added (see the change log).
 - **Scripted controller vs learned policy.** The scripted controller is tuned by hand for exact positions; a gap between it and the learned policy under noise reflects that design, not only learning. Discussed, not claimed as a general result.
 
+## Mapping to the marking criteria
+
+Each criterion’s top-band requirement (14–20) is met by a specific part of this design; the weakest point is Criterion 1 if only NeedleReach is used.
+
+| Criterion | Top-band requirement | Met by | Remaining risk |
+| --- | --- | --- | --- |
+| 1. Task and contribution | Falsifiable task, motivated by a documented limitation; contribution new and specific | H1–H3 with numeric thresholds; motivation from SurRoL’s ground-truth observations and the da Vinci’s estimation error; jitter vs offset, the analytical prediction and the scripted-controller comparison are new | Looks modest if only NeedleReach is used |
+| 2. Method and literature | Formulation, update, assumptions, limitations; every equation in words; related work by theme | Goal-conditioned MDP, HER relabelling, DDPG and TD3 updates; related work grouped as surgical RL platforms, perception for surgical autonomy, robustness to observation noise | Lectures 6–9 still to read |
+| 3. Baseline and design | Reproduction with differences explained; matched budgets; 5+ seeds or intervals; protocol and compute reported | Figure 5 reproduction at 5 seeds; identical budgets and seeds; bootstrap intervals; compute table | No exact published number to match: handled by matching the learning pattern |
+| 4. Results and discussion | Uncertainty on every comparison; why results occurred; alternative explanations; literature comparison; specific limitations | Intervals everywhere; analytical prediction vs measurement; four alternative explanations planned; comparison with SurRoL Table III and the grasping-robustness work | Depends on results not being flat (fallbacks above) |
+| 5. Writing and reproducibility | 15 elements in order, 6–12 pages; third party can reproduce every result | Support-page template; setup script applying all patches; configs and raw results for every run; figure scripts | README must be tested by someone else before 11 Jan |
+
+## Notes for writing the paper (reminders)
+
+Things decided along the way that must appear in the paper.
+
+**1. Re-implemented training (Methodology + Experimental Design).** The authors’ training library (OpenAI Baselines, old TensorFlow) no longer installs, so training was re-implemented in Stable-Baselines3. Keep inherited and own work separate, as the brief asks. Draft wording: “We use the SurRoL simulator \[ref\] at commit 10f7c8f, with five small compatibility fixes. Because the authors’ training library no longer installs, we re-implemented training in Stable-Baselines3 \[ref\], following the authors’ settings; the remaining differences are listed in Table X.”
+
+**2. Table of differences from the authors** (counts toward Criterion 3, “differences explained”): library (Stable-Baselines3/PyTorch vs Baselines/TensorFlow); 1 simulator process vs 2; TD3 used as main method (DDPG collapsed in the pilot); seeds 5 vs 3; hardware (MacBook Pro CPU); any setting that could not be matched.
+
+**3. Share all code.** Every script goes in the GitHub repository and supplementary folder, with a README and a setup script that downloads SurRoL at commit 10f7c8f and applies the five fixes, so a marker can rerun everything. Record the commit of the submitted version.
+
+**4. Generative-AI acknowledgement.** State that Claude (Anthropic) wrote the training and analysis scripts and ran commands on the laptop through the Claude desktop app; give model version, publisher, URL and what it did. Confirm every reported result comes from your own logged runs. Be able to explain every script in your own words.
+
+**5. GauzeRetrieve and NeedlePick attempts (Results or Discussion, one short paragraph).** Learning from scratch (TD3 + HER, 2 seeds × 2 h) gave 0% on GauzeRetrieve, consistent with the authors’ statement that grasping tasks need demonstrations. A first demonstration attempt that did not follow the authors’ settings also gave 0%. A second attempt following the authors’ run script (NeedlePick, DDPG + HER + demonstrations, 100,000 steps) learned: 63%, 80% and 77% at the last check (seeds 0 to 2, 30 episodes each), to be compared with Table III (81.3 ± 1.5%) among the paper’s NeedlePick results. Report honestly whether it matched the paper.
+
+**6. Probability of improvement.** Lecture 8 (Section 5.8 and Exercise 7) defines it as the share of pairs of runs, one from each method, that the first method wins; 0.5 means no difference. Our script counts a tie as half a win, and the paper must say so. The lecture’s further reading gives Agarwal et al. (2021) for it; open and check that paper before citing it.
+
+**7. Value estimates.** Measured as Lecture 5 (Section 7) describes: the critic’s estimate against the discounted return the policy actually earns. On the 200-episode confirmation test without errors, DDPG’s estimate at the first step matched its return (difference about 0), and TD3’s was about 3.4 too low. This agrees with Lecture 8 (Section 4.3): taking the smaller of two critics “can make the target too low”. No overestimation was found for DDPG on this task. Take the exact numbers from results/tables/value\_estimates\_confirm.csv, and write one honest paragraph.
+
+**8. Training budget.** In the paper’s Fig. 5 the NeedleReach curve is flat at 1.0 from about epoch 13 to 14 (read by eye). Our NeedleReach runs use 25 epochs and reached 100% by about epoch 7 to 8. State this when explaining why the budget is half the paper’s 50 epochs.
+
+**9. Two reference points for NeedlePick.** Fig. 5 shows about 0.55 success after 50 epochs, still rising; Table III reports 81.3 ± 1.5% on 200 episodes per policy, with no training length given. Report our result against both, never against Table III alone.
+
+**10. DDPG against TD3 is not a one-change comparison.** It changes three things at once (two critics, delayed actor, target noise), so call it a comparison of algorithms. The one-change ablation is TD3 with one critic, as Lecture 8 (Exercise 6d) suggests; five seeds are planned (agreed 27 Dec).
+
+**11. What the paper should lead with.** The gain from training with noise in NeedleReach comes almost entirely from height errors, because the target height never changes: the policies learned to trust the observed height less. This goes beyond a plain noise study and should be in the abstract and the discussion.
