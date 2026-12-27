@@ -41,6 +41,9 @@ SETTINGS (fixed before the main runs; see the design doc)
                 tip error per axis, the discounted return and the critic's first estimate; "axes" restricts the
                 error to the table plane or to height (sigma 3 and 5 mm, 100 episodes); "trace" saves tip paths.
                 Training and the planned test are unchanged.
+  Added 27 Dec  Ablation condition td3_1critic: TD3 with one critic instead of two, every other setting as
+                td3_clean (Lecture 8: a controlled comparison changes one thing). Trained with the same
+                command (train) and tested on the confirmation episodes (confirm). Exploratory.
 ----------------------------------------------------------------------------------------------------
 """
 import os, sys, time, json, csv, argparse, pickle, subprocess, platform, types
@@ -57,7 +60,9 @@ CONDITIONS = {                  # name: (algorithm, training jitter in mm)
     "ddpg_clean": ("ddpg", 0.0),
     "td3_jit2": ("td3", 2.0),
     "td3_jit5": ("td3", 5.0),
+    "td3_1critic": ("td3_1critic", 0.0),   # added 27 Dec (ablation): TD3 with one critic instead of two, nothing else changed
 }
+ADDED_LATER = ("td3_1critic",)  # not part of the planned 50-episode test; tested on the confirmation episodes only
 SEEDS = [0, 1, 2, 3, 4]
 BUDGET = 50_000
 EVAL_AT = sorted(set(list(range(2000, 20001, 2000)) + list(range(30000, BUDGET + 1, 10000))))  # epochs 1-10, 15, 20, 25
@@ -258,7 +263,7 @@ def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPIS
     venv.seed(seed)
     eval_env = NeedleReachEnv()
     n = venv.action_space.shape[0]
-    td3 = algo == "td3"
+    td3 = algo in ("td3", "td3_1critic")      # delayed actor and target noise as in TD3
     model = HerAgent("MultiInputPolicy", venv, replay_buffer_class=HerReplayBuffer,
                      replay_buffer_kwargs=dict(n_sampled_goal=HP["her_k"], goal_selection_strategy="future"),
                      action_noise=NormalActionNoise(np.zeros(n), HP["noise_eps"] * np.ones(n)),
@@ -266,7 +271,7 @@ def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPIS
                      learning_starts=HP["cycle_steps"], train_freq=(HP["cycle_steps"], "step"), gradient_steps=HP["n_batches"],
                      policy_delay=HP["td3_policy_delay"] if td3 else 1,
                      target_policy_noise=HP["td3_target_noise"] if td3 else 0.0, target_noise_clip=HP["td3_noise_clip"],
-                     policy_kwargs=dict(net_arch=HP["net"], n_critics=2 if td3 else 1), seed=seed, verbose=0)
+                     policy_kwargs=dict(net_arch=HP["net"], n_critics=2 if algo == "td3" else 1), seed=seed, verbose=0)
 
     def curve_eval():
         state = np.random.get_state()             # evaluation re-seeds numpy; keep training randomness untouched
@@ -498,7 +503,7 @@ def main():
         jobs = []
         for name, ctrl, filt in eval_targets():
             out = os.path.join(RESULTS, "eval", name + ".csv")
-            if not os.path.exists(out):
+            if not os.path.exists(out) and not name.startswith(ADDED_LATER):
                 jobs.append((name, ["eval-one", "--controller", ctrl, "--out", out, "--filter", filt]))
         print(f"{len(jobs)} evaluations to do, {a.parallel} at a time", flush=True)
         run_jobs(jobs, a.parallel, os.path.join(RESULTS, "logs", "eval"))
@@ -545,8 +550,9 @@ def main():
                 else:
                     line.append(f"seed{s}: -")
             print(f"{c:11s} " + " | ".join(line))
-        ev = [n for n, _, _ in eval_targets() if os.path.exists(os.path.join(RESULTS, "eval", n + ".csv"))]
-        print(f"evaluations done: {len(ev)}/{len(eval_targets())}")
+        planned = [n for n, _, _ in eval_targets() if not n.startswith(ADDED_LATER)]
+        ev = [n for n in planned if os.path.exists(os.path.join(RESULTS, "eval", n + ".csv"))]
+        print(f"evaluations done: {len(ev)}/{len(planned)}")
         for folder, n in (("eval_confirm", len(eval_targets())), ("eval_axes", 16), ("traces", 4)):
             d = os.path.join(RESULTS, folder)
             k = len([f for f in os.listdir(d) if f.endswith(".csv")]) if os.path.isdir(d) else 0

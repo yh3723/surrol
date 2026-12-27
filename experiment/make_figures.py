@@ -14,6 +14,7 @@ Test sets
     confirm : results/eval_confirm/  200 new episodes per setting, added 26 Dec after the planned results were seen
     axes    : results/eval_axes/     errors on the table plane only or on height only (exploratory, added 26 Dec)
     traces  : results/traces/        tip position at every step (illustration only)
+    NeedlePick (second task, added 27 Dec): results/needlepick/train, eval and eval_axes
 
 Uncertainty
     One training run (seed) is one sample. All policies are tested on the SAME episodes, so
@@ -22,6 +23,11 @@ Uncertainty
       seed    : resample the seeds (10,000 times), episodes fixed
       crossed : resample the seeds AND the episodes (the same resampled episodes for every policy)
     The crossed interval is the one to quote; the seed interval shows how much it matters.
+    When two settings of the SAME trained policies are compared (for example jitter against no error, or a
+    filter against no filter), the seeds are resampled in pairs, so each policy is compared with itself.
+    Policies from different training conditions are resampled independently. (Pairing added 27 Dec.)
+    Probability of improvement: the share of pairs of runs, one from each side, that the first side wins;
+    a tie counts as half a win (Lecture 8, Section 5.8; Agarwal et al., 2021).
 """
 import argparse
 import glob
@@ -50,9 +56,21 @@ STYLE = {
     "td3_jit5":      ("TD3, trained with 5 mm jitter",     "#AA4499", "v", "-"),
     "td3_clean_avg": ("TD3 without error + running mean",  "#0072B2", "^", "--"),
     "scripted":      ("Scripted controller",               "#6B6B6B", "X", "-."),
+    "td3_1critic":   ("TD3 with one critic, no error",     "#806000", "P", ":"),
+    # NeedlePick controllers
+    "policy":        ("DDPG + HER + demonstrations",       "#0072B2", "o", "-"),
+    "policy_mean":   ("  with running mean",               "#D55E00", "s", "--"),
+    "policy_ema":    ("  with exponential average",        "#009E73", "D", "--"),
 }
+EXTRA = ["td3_1critic"]        # ablation added 27 Dec; used when its files exist
+NP_SIGMAS = [0.5, 1.0, 2.0, 3.0, 5.0]
+NP_GROUPS = ["policy", "policy_mean", "policy_ema", "scripted"]
+PAPER_TABLE3 = 0.813           # Xu et al. (2021), Table III: NeedlePick, trained and tested with physical interaction
+PAPER_FIG5_AT_50_EPOCHS = 0.55  # Xu et al. (2021), Fig. 5: NeedlePick, HER + demonstrations, read by eye from the figure
+LIFT_MM = 5.0                  # the needle counts as lifted when it has risen more than this above its start
 XLABEL = "Target error, SD per axis (mm)"
-SHORT = {"td3_clean": "TD3\nno error", "ddpg_clean": "DDPG\nno error", "td3_jit2": "TD3\n2 mm jitter", "td3_jit5": "TD3\n5 mm jitter"}
+SHORT = {"td3_clean": "TD3\nno error", "ddpg_clean": "DDPG\nno error", "td3_jit2": "TD3\n2 mm jitter", "td3_jit5": "TD3\n5 mm jitter",
+         "td3_1critic": "TD3\none critic"}
 LEARNED = ["td3_clean", "ddpg_clean", "td3_jit2", "td3_jit5"]
 GROUPS = LEARNED + ["td3_clean_avg", "scripted"]
 
@@ -61,7 +79,7 @@ GROUPS = LEARNED + ["td3_clean_avg", "scripted"]
 def load_set(folder):
     """{controller group: DataFrame with a 'seed' column} for one test folder (empty dict if absent)."""
     out = {}
-    for g in GROUPS:
+    for g in GROUPS + EXTRA:
         files = [os.path.join(folder, "scripted.csv")] if g == "scripted" else \
                 [os.path.join(folder, f"{g}_seed{k}.csv") for k in SEEDS]
         frames = []
@@ -109,19 +127,21 @@ def boot_crossed(m, rng):
     return tuple(np.percentile(_resampled_means(m, si, ei), [2.5, 97.5]))
 
 
-def diff_stats(a, b, rng):
+def diff_stats(a, b, rng, paired=False):
     """a minus b (seeds x episodes each, same episodes): mean difference with both intervals
-    and the probability of improvement P(a run of A beats a run of B), ties counted as one half."""
+    and the probability of improvement P(a run of A beats a run of B), ties counted as one half.
+    paired=True: a and b are the same trained policies under two settings, so seeds are resampled together."""
     Sa, E = a.shape; Sb = b.shape[0]
     pa, pb = a.mean(axis=1), b.mean(axis=1)
-    ia = rng.integers(0, Sa, (B, Sa)); ib = rng.integers(0, Sb, (B, Sb)); ei = rng.integers(0, E, (B, E))
+    ia = rng.integers(0, Sa, (B, Sa)); ei = rng.integers(0, E, (B, E))
+    ib = ia if paired and Sa == Sb else rng.integers(0, Sb, (B, Sb))
     seed_d = pa[ia].mean(axis=1) - pb[ib].mean(axis=1)
     cross_d = _resampled_means(a, ia, ei) - _resampled_means(b, ib, ei)
 
     def poi(x, y):
         return (x[..., :, None] > y[..., None, :]).mean(axis=(-1, -2)) + 0.5 * (x[..., :, None] == y[..., None, :]).mean(axis=(-1, -2))
     p = float(poi(pa, pb)); p_ci = np.percentile(poi(pa[ia], pb[ib]), [2.5, 97.5])
-    return dict(diff=pa.mean() - pb.mean(),
+    return dict(paired=bool(paired and Sa == Sb), diff=pa.mean() - pb.mean(),
                 seed_lo=np.percentile(seed_d, 2.5), seed_hi=np.percentile(seed_d, 97.5),
                 cross_lo=np.percentile(cross_d, 2.5), cross_hi=np.percentile(cross_d, 97.5),
                 prob_improve=p, prob_lo=p_ci[0], prob_hi=p_ci[1])
@@ -151,7 +171,7 @@ def settings_of(data):
 
 def success_table(data, rng):
     rows = []
-    for g in GROUPS:
+    for g in GROUPS + EXTRA:
         if g not in data:
             continue
         for t, s in settings_of(data):
@@ -179,14 +199,17 @@ def comparison_table(data, rng):
     """Every comparison used for a hypothesis, as 'A minus B' in success (fraction of episodes)."""
     rows = []
 
+    same_policies = {"td3_clean_avg": "td3_clean"}      # the filter runs on the td3_clean policies
+
     def add(name, hyp, ga, ta, sa, gb, tb, sb):
         if ga not in data or gb not in data:
             return
         a, b = matrix(data[ga], ta, sa), matrix(data[gb], tb, sb)
         if a is None or b is None:
             return
+        paired = same_policies.get(ga, ga) == same_policies.get(gb, gb) and ga != "scripted"
         rows.append(dict(hypothesis=hyp, comparison=name, a=f"{ga} | {ta} {sa:g} mm", b=f"{gb} | {tb} {sb:g} mm",
-                         **diff_stats(a, b, rng)))
+                         **diff_stats(a, b, rng, paired)))
 
     add("clean TD3: jitter 5 mm minus no error", "H1", "td3_clean", "jitter", 5.0, "td3_clean", "none", 0.0)
     for s in SIGMAS:
@@ -201,12 +224,16 @@ def comparison_table(data, rng):
             add(f"running mean minus none (clean TD3), {t} {s:g} mm", "filter", "td3_clean_avg", t, s, "td3_clean", t, s)
             add(f"DDPG minus TD3 (both clean), {t} {s:g} mm", "ablation", "ddpg_clean", t, s, "td3_clean", t, s)
             add(f"clean TD3 minus scripted, {t} {s:g} mm", "baseline", "td3_clean", t, s, "scripted", t, s)
+    add("TD3 with one critic minus TD3 (two critics), no error", "ablation: one critic", "td3_1critic", "none", 0.0, "td3_clean", "none", 0.0)
+    for t in ("jitter", "offset"):
+        for s in SIGMAS:
+            add(f"TD3 with one critic minus TD3 (two critics), {t} {s:g} mm", "ablation: one critic", "td3_1critic", t, s, "td3_clean", t, s)
     return pd.DataFrame(rows)
 
 
 def training_table(root):
     rows = []
-    for c in LEARNED:
+    for c in LEARNED + EXTRA:
         for k in SEEDS:
             f = os.path.join(root, "train", c, f"seed{k}", "final.json")
             if os.path.exists(f):
@@ -219,7 +246,7 @@ def training_table(root):
 def value_table(data):
     """Critic's value at the first step against the discounted return actually obtained (no error)."""
     rows = []
-    for g in LEARNED:
+    for g in LEARNED + EXTRA:
         if g not in data or "q_start" not in data[g]:
             continue
         d = data[g][data[g].noise_type == "none"]
@@ -259,6 +286,12 @@ def axes_table(axes, rng):
             for (t, s), _ in axes[g].groupby(["noise_type", "sigma_mm"]):
                 comp.append(dict(comparison=f"{g} minus clean TD3", noise_type=t, sigma_mm=s,
                                  **diff_stats(matrix(axes[g], t, s), matrix(axes["td3_clean"], t, s), rng)))
+    for g in ("td3_clean", "td3_jit2", "td3_jit5"):      # height-only against plane-only, same policies
+        if g in axes:
+            for base in ("jitter", "offset"):
+                for s in sorted(axes[g].sigma_mm.unique()):
+                    comp.append(dict(comparison=f"{g}: height only minus table plane only", noise_type=base, sigma_mm=s,
+                                     **diff_stats(matrix(axes[g], base + "_z", s), matrix(axes[g], base + "_xy", s), rng, paired=True)))
     return pd.DataFrame(rows), pd.DataFrame(comp)
 
 
@@ -442,7 +475,7 @@ def fig_traces(root, folder):
 
 def fig_values(vt, folder):
     """Critic's estimate at the first step against the discounted return obtained, one point per seed."""
-    groups = [g for g in LEARNED if g in set(vt.controller)]
+    groups = [g for g in LEARNED + EXTRA if g in set(vt.controller)]
     fig, ax = plt.subplots(figsize=(3.5, 2.7), layout="constrained")
     for i, g in enumerate(groups):
         d = vt[vt.controller == g].sort_values("seed"); label, col, mk, ls = STYLE[g]
@@ -470,6 +503,225 @@ def fig_profile(data, folder, tag):
     ax.set(xlabel="Success rate level (%)", ylabel="Runs at or above (%)", ylim=(-4, 104))
     fig.legend(handles=hs, loc="outside lower center", ncols=1)
     save(fig, folder, f"fig_profile_{tag}")
+
+
+
+# ----------------------------------------------------------------------------- NeedlePick (second task)
+def np_load(folder):
+    """{group: DataFrame with a 'seed' column} for results/needlepick/eval or eval_axes."""
+    out = {}
+    for g, pattern in (("policy", "policy_seed{}.csv"), ("policy_mean", "policy_mean_seed{}.csv"), ("policy_ema", "policy_ema_seed{}.csv")):
+        files = [os.path.join(folder, pattern.format(k)) for k in SEEDS]
+        if all(os.path.exists(f) for f in files):
+            out[g] = pd.concat([pd.read_csv(f).assign(seed=k) for k, f in enumerate(files)], ignore_index=True)
+    for g in ("scripted", "random"):
+        f = os.path.join(folder, g + ".csv")
+        if os.path.exists(f):
+            out[g] = pd.read_csv(f).assign(seed=0)
+    for d in out.values():
+        d["lifted"] = (d.max_lift_mm > LIFT_MM).astype(float)
+    return out
+
+
+def np_training_table(root):
+    rows = []
+    for k in SEEDS:
+        d = os.path.join(root, "train", "ddpg_herdemo", f"seed{k}")
+        if not os.path.exists(os.path.join(d, "final.json")):
+            return pd.DataFrame()
+        j = json.load(open(os.path.join(d, "final.json"))); t = pd.read_csv(os.path.join(d, "final_test.csv"))
+        rows.append(dict(seed=k, steps=j["steps"], train_minutes=j["train_minutes"], test_episodes=len(t),
+                         success=t.success.mean(), needle_lifted_at_end=(t.needle_lift_mm > LIFT_MM).mean(),
+                         final_dist_mm_median=t.final_dist_mm.median()))
+    df = pd.DataFrame(rows)
+    summary = dict(seed="mean", success=df.success.mean(), needle_lifted_at_end=df.needle_lifted_at_end.mean(), train_minutes=df.train_minutes.mean())
+    sd = dict(seed="standard deviation", success=df.success.std(ddof=1), needle_lifted_at_end=df.needle_lifted_at_end.std(ddof=1))
+    refs = [dict(seed="paper, Table III", success=PAPER_TABLE3), dict(seed="paper, Fig. 5 at 50 epochs (read by eye)", success=PAPER_FIG5_AT_50_EPOCHS)]
+    f = os.path.join(root, "scripted_test.csv")
+    if os.path.exists(f):
+        t = pd.read_csv(f)
+        refs.append(dict(seed="scripted controller", test_episodes=len(t), success=t.success.mean(), needle_lifted_at_end=(t.needle_lift_mm > LIFT_MM).mean(),
+                         final_dist_mm_median=t.final_dist_mm.median()))
+    return pd.concat([df, pd.DataFrame([summary, sd] + refs)], ignore_index=True)
+
+
+def np_settings(df):
+    keys = df[["noise_type", "sigma_mm"]].drop_duplicates()
+    return sorted(map(tuple, keys.to_numpy()), key=lambda k: (k[0] != "none", k[0], k[1]))
+
+
+def np_success_table(data, rng):
+    rows = []
+    for g in NP_GROUPS:
+        if g not in data:
+            continue
+        base = matrix(data[g], "none", 0.0)
+        for t, s in np_settings(data[g]):
+            m, lifted = matrix(data[g], t, s), matrix(data[g], t, s, "lifted")
+            sl, sh = boot_seed(m, rng); cl, ch = boot_crossed(m, rng)
+            row = dict(controller=g, noise_type=t, sigma_mm=s, n_seeds=m.shape[0], n_episodes=m.shape[1],
+                       success_mean=m.mean(axis=1).mean(), success_median=np.median(m.mean(axis=1)),
+                       ci_seed_lo=sl, ci_seed_hi=sh, ci_crossed_lo=cl, ci_crossed_hi=ch,
+                       needle_lifted_mean=lifted.mean(), per_seed=" ".join(f"{v:.3f}" for v in m.mean(axis=1)))
+            if t == "offset" and base is not None:      # the NeedleReach bound, scaled by success without error
+                row["offset_bound"] = predicted_offset_success(s) * base.mean()
+            rows.append(row)
+    if "random" in data:
+        rows.append(dict(controller="random", noise_type="none", sigma_mm=0.0, n_seeds=1, n_episodes=len(data["random"]),
+                         success_mean=data["random"].success.mean(), needle_lifted_mean=data["random"].lifted.mean()))
+    return pd.DataFrame(rows)
+
+
+def np_comparison_table(data, rng):
+    """Every comparison behind hypotheses N1 to N3 (design document, 27 Dec). All are between two settings of the
+    same five policies, so seeds are resampled in pairs."""
+    rows = []
+
+    def add(hyp, name, ga, ta, sa, gb, tb, sb):
+        if ga in data and gb in data:
+            a, b = matrix(data[ga], ta, sa), matrix(data[gb], tb, sb)
+            if a is not None and b is not None:
+                rows.append(dict(hypothesis=hyp, comparison=name, **diff_stats(a, b, rng, paired=True)))
+
+    for s in NP_SIGMAS:
+        add("N1" if s == 2.0 else "N1 (other sizes)", f"policies: jitter {s:g} mm minus no error", "policy", "jitter", s, "policy", "none", 0.0)
+    for s in NP_SIGMAS:
+        add("offset drop", f"policies: offset {s:g} mm minus no error", "policy", "offset", s, "policy", "none", 0.0)
+    for s in NP_SIGMAS:
+        add("N2" if s in (2.0, 3.0) else "N2 (other sizes)", f"policies: offset minus jitter at {s:g} mm", "policy", "offset", s, "policy", "jitter", s)
+    for g, label in (("policy_mean", "running mean"), ("policy_ema", "exponential average")):
+        add("N3", f"{label} minus no filter, no error", g, "none", 0.0, "policy", "none", 0.0)
+        for t in ("jitter", "offset"):
+            for s in NP_SIGMAS:
+                add("N3" if (g == "policy_ema" and t == "jitter" and s == 2.0) else "filters", f"{label} minus no filter, {t} {s:g} mm", g, t, s, "policy", t, s)
+    return pd.DataFrame(rows)
+
+
+def np_axes_tables(axes, rng):
+    rows, comp = [], []
+    for g in ("policy", "scripted"):
+        if g not in axes:
+            continue
+        for t, s in np_settings(axes[g]):
+            m = matrix(axes[g], t, s); sl, sh = boot_seed(m, rng); cl, ch = boot_crossed(m, rng)
+            rows.append(dict(controller=g, noise_type=t, sigma_mm=s, n_seeds=m.shape[0], n_episodes=m.shape[1], success_mean=m.mean(axis=1).mean(),
+                             ci_seed_lo=sl, ci_seed_hi=sh, ci_crossed_lo=cl, ci_crossed_hi=ch, needle_lifted_mean=matrix(axes[g], t, s, "lifted").mean()))
+        for base in ("jitter", "offset"):
+            for s in sorted(axes[g].sigma_mm.unique()):
+                comp.append(dict(comparison=f"{g}: height only minus table plane only", noise_type=base, sigma_mm=s,
+                                 **diff_stats(matrix(axes[g], base + "_z", s), matrix(axes[g], base + "_xy", s), rng, paired=True)))
+    return pd.DataFrame(rows), pd.DataFrame(comp)
+
+
+def fig_np_training(root, tt, folder, rng):
+    """a: success in the check episodes during training (30 episodes per check). b: the 200-episode test of each policy."""
+    curves = [pd.read_csv(os.path.join(root, "train", "ddpg_herdemo", f"seed{k}", "learning_curve.csv")) for k in SEEDS]
+    label, col, mk, ls = STYLE["policy"]
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.8), layout="constrained", gridspec_kw=dict(width_ratios=[2.2, 1]), sharey=True)
+    ax = axs[0]
+    x = curves[0].env_steps.to_numpy(); ys = 100 * np.stack([c.success_rate.to_numpy() for c in curves])
+    idx = rng.integers(0, len(ys), (B, len(ys))); lo, hi = np.percentile(ys[idx].mean(axis=1), [2.5, 97.5], axis=0)
+    for y in ys:
+        ax.plot(x, y, color=col, lw=0.5, alpha=0.4)
+    ax.fill_between(x, lo, hi, color=col, alpha=0.15, lw=0)
+    h1, = ax.plot(x, ys.mean(axis=0), color=col, marker=mk, ls=ls, label=f"{label}: mean of 5 seeds, single seeds thin, band = 95% interval")
+    h2 = ax.axhline(100 * PAPER_TABLE3, color="black", ls=(0, (1, 1)), lw=0.9, label="Paper, Table III (81.3%)")
+    h3, = ax.plot([x[-1]], [100 * PAPER_FIG5_AT_50_EPOCHS], ls="none", marker="*", ms=9, mfc="white", mec="black", label="Paper, Fig. 5 at 50 epochs (about 55%, read by eye)")
+    hs = [h1, h2, h3]
+    sc = tt[tt.seed == "scripted controller"]
+    if len(sc):
+        hs.append(ax.axhline(100 * float(sc.success.iloc[0]), color=STYLE["scripted"][1], ls="-.", lw=1, label="Scripted controller"))
+    ax.set(xlabel="Environment steps", ylabel="Success rate (%)", ylim=(-4, 104), title="Check episodes during training")
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v / 1000:g}k"); ax.margins(x=0.03); letter(ax, "a")
+    ax = axs[1]
+    seeds = tt[tt.seed.isin(SEEDS)]
+    ax.plot(np.linspace(-0.2, 0.2, len(seeds)), 100 * seeds.success.to_numpy(), ls="none", marker=mk, color=col)
+    ax.plot([-0.32, 0.32], [100 * seeds.success.mean()] * 2, color=col, lw=2)
+    ax.axhline(100 * PAPER_TABLE3, color="black", ls=(0, (1, 1)), lw=0.9)
+    if len(sc):
+        ax.axhline(100 * float(sc.success.iloc[0]), color=STYLE["scripted"][1], ls="-.", lw=1)
+    ax.set(xlim=(-0.6, 0.6), title="200 test episodes"); ax.set_xticks([0]); ax.set_xticklabels(["5 policies\n(bar: mean)"]); ax.tick_params(labelleft=False)
+    letter(ax, "b")
+    fig.legend(handles=hs, loc="outside lower center", ncols=1)
+    save(fig, folder, "fig_needlepick_training")
+
+
+def fig_np_robustness(table, folder):
+    """NeedlePick success against the size of the error on the needle position. Bars: 95% interval, seeds and episodes resampled."""
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.9), layout="constrained", sharey=True)
+    groups = [g for g in NP_GROUPS if g in set(table.controller)]
+    hs = []
+    for ax, kind in zip(axs, ("jitter", "offset")):
+        for j, g in enumerate(groups):
+            t = table[(table.controller == g) & (table.noise_type.isin(["none", kind]))].sort_values("sigma_mm")
+            label, col, mk, ls = STYLE[g]
+            x = t.sigma_mm.to_numpy() + (j - (len(groups) - 1) / 2) * 0.06; y = 100 * t.success_mean.to_numpy()
+            h = ax.errorbar(x, y, yerr=np.vstack([y - 100 * t.ci_crossed_lo.to_numpy(), 100 * t.ci_crossed_hi.to_numpy() - y]),
+                            color=col, marker=mk, ls=ls, capsize=1.5, elinewidth=0.8, label=label.strip() if g == "policy" else "Policies" + label[1:] if g.startswith("policy_") else label)
+            if kind == "jitter":
+                hs.append(h)
+        ax.set_xticks([0] + NP_SIGMAS); ax.set_xticklabels(["0"] + [f"{s:g}" for s in NP_SIGMAS])
+        ax.set(ylim=(-4, 104), xlim=(-0.3, max(NP_SIGMAS) + 0.3), xlabel="Needle-position error, SD per axis (mm)")
+        ax.yaxis.grid(True, color="#DDDDDD", lw=0.5); ax.set_axisbelow(True)
+    base = table[(table.controller == "policy") & (table.noise_type == "none")].success_mean
+    if len(base):
+        xs = np.linspace(0.05, max(NP_SIGMAS) + 0.2, 300)
+        hp, = axs[1].plot(xs, [100 * float(base.iloc[0]) * predicted_offset_success(v) for v in xs], color="black", ls=(0, (1, 1)), lw=0.9,
+                          label="Share of offsets shorter than 5 mm x success without error")
+        hs.append(hp)
+    axs[0].set(ylabel="Success rate (%)", title="Jitter: a new error at every step")
+    axs[1].set(title="Offset: one error for the whole episode"); axs[1].tick_params(labelleft=False)
+    for ax, sname in zip(axs, "ab"):
+        letter(ax, sname)
+    fig.legend(handles=hs, loc="outside lower center", ncols=2)
+    save(fig, folder, "fig_needlepick_robustness")
+
+
+def fig_np_axes(tab, folder):
+    kinds = [("jitter_xy", "Jitter, table plane"), ("jitter_z", "Jitter, height"), ("offset_xy", "Offset, table plane"), ("offset_z", "Offset, height")]
+    groups = [g for g in ("policy", "scripted") if g in set(tab.controller)]
+    sig = sorted(tab.sigma_mm.unique())
+    fig, axs = plt.subplots(1, 4, figsize=(7.2, 2.5), layout="constrained", sharey=True)
+    hs = []
+    for ax, (kind, title) in zip(axs, kinds):
+        for j, g in enumerate(groups):
+            d = tab[(tab.controller == g) & (tab.noise_type == kind)].sort_values("sigma_mm"); label, col, mk, ls = STYLE[g]
+            x = np.arange(len(d)) + (j - (len(groups) - 1) / 2) * 0.16; y = 100 * d.success_mean.to_numpy()
+            h = ax.errorbar(x, y, yerr=np.vstack([y - 100 * d.ci_crossed_lo.to_numpy(), 100 * d.ci_crossed_hi.to_numpy() - y]),
+                            color=col, marker=mk, ls="none", capsize=1.5, elinewidth=0.8, label=label)
+            if ax is axs[0]:
+                hs.append(h)
+        ax.set_xticks(range(len(sig))); ax.set_xticklabels([f"{v:g}" for v in sig]); ax.set(xlim=(-0.5, len(sig) - 0.5), ylim=(-4, 104), title=title, xlabel="Error SD (mm)")
+        ax.yaxis.grid(True, color="#DDDDDD", lw=0.5); ax.set_axisbelow(True)
+        if ax is not axs[0]:
+            ax.tick_params(labelleft=False)
+    axs[0].set(ylabel="Success rate (%)")
+    fig.legend(handles=hs, loc="outside lower center", ncols=2)
+    save(fig, folder, "fig_needlepick_axes")
+
+
+def needlepick(root, tabs_write, figs):
+    root = os.path.join(root, "needlepick")
+    tt = np_training_table(root)
+    if tt.empty:
+        print("NeedlePick: training not complete, skipped"); return
+    print("NeedlePick:")
+    tabs_write(tt, "needlepick_training.csv")
+    fig_np_training(root, tt, figs, np.random.default_rng(40))
+    data = np_load(os.path.join(root, "eval"))
+    if all(g in data for g in NP_GROUPS):
+        rng = np.random.default_rng(41)
+        st = np_success_table(data, rng); tabs_write(st, "needlepick_success.csv")
+        tabs_write(np_comparison_table(data, rng), "needlepick_comparisons.csv")
+        fig_np_robustness(st, figs)
+    else:
+        print("  NeedlePick tests with errors: not complete yet, skipped")
+    axes = np_load(os.path.join(root, "eval_axes"))
+    if "policy" in axes and "scripted" in axes:
+        at, ac = np_axes_tables(axes, np.random.default_rng(42)); tabs_write(at, "needlepick_success_axes.csv"); tabs_write(ac, "needlepick_comparisons_axes.csv")
+        fig_np_axes(at, figs)
+    else:
+        print("  NeedlePick plane/height test: not complete yet, skipped")
 
 
 # ----------------------------------------------------------------------------- main
@@ -516,6 +768,7 @@ def main():
     else:
         print("axes: not complete yet, skipped")
     fig_traces(root, figs)
+    needlepick(root, write, figs)
     print("done. Tables in", tabs, "and figures in", figs)
 
 

@@ -1,15 +1,33 @@
 """
 needlepick.py - second task of the coursework: SurRoL NeedlePick trained with HER + demonstrations.
 
-Purpose (this file, first part): reproduce the paper's NeedlePick result with saved policies, so that it can be
-compared with Table III of Xu et al. (IROS 2021) on 200 test episodes per policy, and so that the saved
-policies can later be tested with errors on the observed needle position. The tests with errors are NOT in
-this file yet: their hypotheses are written down first (design document), then the test code is added.
+Part 1 (27 Dec, morning): reproduce the paper's NeedlePick result with saved policies, so that it can be compared
+with Xu et al. (IROS 2021) on 200 test episodes per policy: Fig. 5 (about 0.55 success after 50 epochs, read by
+eye) and Table III (81.3 +/- 1.5%, training length not given).
+Part 2 (27 Dec, afternoon): tests with errors on the observed needle position. Their design and hypotheses
+N1-N5 were written in docs/design_and_hypotheses.md and pushed to the repository (commit a8aaee3) BEFORE this
+test code was written or run.
 
 Commands
     python needlepick.py train --parallel 3     train seeds 0-4, then test each policy on 200 episodes
     python needlepick.py status                 what has finished
     python needlepick.py test-one --seed 0      reload a saved policy and repeat its 200-episode test (check)
+    python needlepick.py evaluate --parallel 3  tests with errors: every controller, 11 settings, 200 episodes
+    python needlepick.py axes --parallel 3      exploratory: errors on the table plane only / on height only
+
+Tests with errors (part 2)
+    Error       Gaussian, independent per axis, standard deviation sigma in mm of the real scene (1 mm = 0.005
+                simulator units). It is added to every observed quantity that comes from the needle position:
+                needle position (observation 7-9), needle minus tool tip (10-12), grasp-point position (13-15)
+                and achieved_goal. One error vector per step, the same on all four. Tip state, needle angles
+                and the lift target stay exact; physics, reward and success use the true positions.
+                jitter = a new error at every step; offset = one error for the whole episode.
+    Settings    no error, and sigma = 0.5, 1, 2, 3, 5 mm for jitter and for offset; 200 episodes each, start
+                seeds 40000-40199 (the same episodes as the error-free test at the end of training).
+    Controllers trained policies (seeds 0-4) with no filter, with a running mean of the observed needle
+                positions ("mean", the NeedleReach filter) and with an exponential average ("ema", new estimate
+                = 0.5 x newest + 0.5 x previous); the scripted controller rebuilt to read the needle from the
+                observation; random actions (no error only).
 
 Method: the authors' own settings (SurRoL repo, Benchmark/state_based/run/herdemo_needlepick.sh):
     OpenAI-baselines HER (DDPG) with --num_env=2 --num_timesteps=1e5 --bc_loss=1 --q_filter=1 --num_demo=100
@@ -47,6 +65,13 @@ BUDGET = 100_000                 # authors: --num_timesteps=1e5 (50 epochs of 20
 EVAL_EVERY, CURVE_EPISODES, CURVE_SEED0 = 5000, 30, 20_000
 TEST_EPISODES, TEST_SEED0 = 200, 40_000      # the paper's Table III uses 200 episodes per model
 DEMO_SEED0 = 50_000
+TEST_SIGMAS = [0.5, 1.0, 2.0, 3.0, 5.0]
+NOISE_SEED0 = {"jitter": 8_100_000, "offset": 8_200_000}       # error draws: seeds of their own, per episode
+AXES = {"": (1, 1, 1), "_xy": (1, 1, 0), "_z": (0, 0, 1)}        # which coordinates of the needle position carry the error
+AXES_SETTINGS = [(t + a, s) for t in ("jitter", "offset") for a in ("_xy", "_z") for s in (2.0, 3.0)]
+AXES_EPISODES = 100
+EMA_WEIGHT = 0.5
+I_TIP, I_YAW, I_OBJ, I_REL, I_WP, I_WPROT = slice(0, 3), 5, slice(7, 10), slice(10, 13), slice(13, 16), slice(16, 19)
 HP = dict(lr=1e-3, gamma=0.98, tau=0.05, batch=1024, demo_batch=128, n_demos=100, prm_w=0.001, aux_w=0.0078,
           buffer=1_000_000, cycle_steps=100, n_batches=40, noise_eps=0.1, random_eps=0.1, action_l2=1.0,
           net=[256, 256, 256], her_k=4, norm_clip=5.0, norm_eps=1e-8)
@@ -346,6 +371,139 @@ def test_one(seed, n_episodes=TEST_EPISODES):
     print(f"[seed{seed}] reloaded policy: success {sr:.3f} on {n_episodes} episodes; identical to the test at the end of training: {same}")
 
 
+# =================================================================================================
+# part 2: tests with errors on the observed needle position
+# =================================================================================================
+def noise_for(noise_type, sigma_mm, ep):
+    """Error (simulator units) on the needle position at each of the 50 observations of test episode ep.
+    noise_type: none | jitter | offset, optionally with _xy (table plane only) or _z (height only)."""
+    if noise_type == "none" or sigma_mm == 0:
+        return np.zeros((MAX_T, 3))
+    base, _, axis = noise_type.partition("_")
+    z = np.random.default_rng(NOISE_SEED0[base] + ep)
+    e = z.standard_normal((MAX_T, 3)) if base == "jitter" else np.repeat(z.standard_normal((1, 3)), MAX_T, axis=0)
+    e = e * np.array(AXES["_" + axis if axis else ""], dtype=float)
+    return sigma_mm * MM * e            # the same unit errors are scaled by sigma, so levels differ only in size
+
+
+def with_error(obs, e):
+    """Copy of the observation with the error e added to everything that comes from the needle position."""
+    o = {k: v.copy() for k, v in obs.items()}
+    e = e.astype(np.float32)
+    o["observation"][I_OBJ] += e; o["observation"][I_REL] += e; o["observation"][I_WP] += e
+    o["achieved_goal"] = o["achieved_goal"] + e
+    return o
+
+
+class NeedleFilter:
+    """Filters the observed needle positions (needle point and grasp point) and rebuilds the observation from them.
+    none: no change.  mean: mean of all observations so far in the episode.  ema: exponential average."""
+    def __init__(self, kind):
+        self.kind = kind; self.reset()
+    def reset(self):
+        self.n, self.obj, self.wp = 0, None, None
+    def __call__(self, obs):
+        if self.kind == "none":
+            return obs
+        obj, wp = obs["observation"][I_OBJ].astype(np.float64), obs["observation"][I_WP].astype(np.float64)
+        self.n += 1
+        if self.n == 1:
+            self.obj, self.wp = obj, wp
+        elif self.kind == "mean":
+            self.obj += (obj - self.obj) / self.n; self.wp += (wp - self.wp) / self.n
+        else:
+            self.obj = EMA_WEIGHT * obj + (1 - EMA_WEIGHT) * self.obj; self.wp = EMA_WEIGHT * wp + (1 - EMA_WEIGHT) * self.wp
+        o = {k: v.copy() for k, v in obs.items()}
+        o["observation"][I_OBJ] = self.obj; o["observation"][I_REL] = self.obj - obs["observation"][I_TIP]
+        o["observation"][I_WP] = self.wp; o["achieved_goal"] = self.wp.astype(np.float32)
+        return o
+
+
+class ScriptedFromObs:
+    """The task's scripted controller (NeedlePick.get_oracle_action: approach, descend, grasp, lift), rebuilt so that
+    it reads the grasp point from the observation at every step and therefore sees the same errors as the policies.
+    The original reads the true needle pose once, at reset. Same waypoints, gains and switching thresholds."""
+    S = 5.0                                   # SurRoL scene scaling
+    def reset(self, obs):
+        self.stage = 0
+        yaw_needle, yaw_tip = float(obs["observation"][I_WPROT][2]), float(obs["observation"][I_YAW])
+        wrap = lambda t: (t + np.pi) % (2 * np.pi) - np.pi
+        self.yaw = yaw_needle if abs(wrap(yaw_needle - yaw_tip)) < abs(wrap(yaw_needle + np.pi - yaw_tip)) else wrap(yaw_needle + np.pi)
+    def __call__(self, obs):
+        o = obs["observation"].astype(np.float64)
+        wp, goal = o[I_WP], obs["desired_goal"].astype(np.float64)
+        dz = (-0.0007 + 0.0102) * self.S
+        waypoints = [np.array([wp[0], wp[1], wp[2] + dz + 0.005 * self.S, self.yaw, 0.5]),     # above the needle, jaw open
+                     np.array([wp[0], wp[1], wp[2] + dz, self.yaw, 0.5]),                      # down to the needle
+                     np.array([wp[0], wp[1], wp[2] + dz, self.yaw, -0.5]),                     # close the jaw
+                     np.array([goal[0], goal[1], goal[2] + 0.0102 * self.S, self.yaw, -0.5])]  # lift to the target
+        action = np.zeros(5); action[4] = -0.5
+        if self.stage < 4:
+            w = waypoints[self.stage]
+            delta_pos = (w[:3] - o[I_TIP]) / 0.01 / self.S
+            delta_yaw = float(np.clip(w[3] - o[I_YAW], -0.4, 0.4))
+            if np.abs(delta_pos).max() > 1:
+                delta_pos /= np.abs(delta_pos).max()
+            delta_pos *= 0.4
+            action = np.array([delta_pos[0], delta_pos[1], delta_pos[2], delta_yaw, w[4]])
+            if np.linalg.norm(delta_pos) * 0.01 / 0.4 < 1e-4 and abs(delta_yaw) < 1e-2:
+                self.stage += 1
+        return np.clip(action, -1, 1).astype(np.float32)
+
+
+EVAL_COLS = ["noise_type", "sigma_mm", "episode", "success", "final_dist_mm", "min_dist_mm", "max_lift_mm", "final_lift_mm"]
+
+
+def test_settings():
+    return [("none", 0.0)] + [(t, s) for t in ("jitter", "offset") for s in TEST_SIGMAS]
+
+
+def eval_one(controller, out_csv, filt="none", settings=None, n_episodes=TEST_EPISODES):
+    """controller: 'seed<k>' (trained policy), 'scripted' or 'random'. One line per episode and setting."""
+    settings = test_settings() if settings is None else settings
+    scripted = None
+    if controller.startswith("seed"):
+        folder = run_dir(int(controller[4:]))
+        env, policy = load_policy(folder); stats = load_stats(folder)
+        act = lambda o: policy.predict(normalize(o, stats), deterministic=True)[0]
+    else:
+        env = NeedlePickEnv()
+        if controller == "scripted":
+            scripted = ScriptedFromObs(); act = scripted
+        else:
+            settings = [("none", 0.0)]; act = None
+    flt = NeedleFilter(filt)
+    rows = []
+    for noise_type, sigma in settings:
+        for ep in range(n_episodes):
+            errs = noise_for(noise_type, sigma, ep)
+            rng = np.random.default_rng(9_000_000 + ep)            # only used by the random controller
+            obs, _ = env.reset(seed=TEST_SEED0 + ep)
+            z0 = float(obs["achieved_goal"][2]); flt.reset()
+            dmin, lift_max = np.inf, 0.0
+            for t in range(MAX_T):
+                seen = flt(with_error(obs, errs[t]))
+                if t == 0 and scripted is not None:
+                    scripted.reset(seen)
+                a = rng.uniform(-1, 1, env.action_space.shape).astype(np.float32) if act is None else act(seen)
+                obs, r, term, trunc, info = env.step(a)
+                d = float(np.linalg.norm(obs["achieved_goal"] - obs["desired_goal"])) / MM      # true positions
+                lift = (float(obs["achieved_goal"][2]) - z0) / MM
+                dmin, lift_max = min(dmin, d), max(lift_max, lift)
+            rows.append([noise_type, sigma, ep, int(info["is_success"]), round(d, 3), round(dmin, 3), round(lift_max, 3), round(lift, 3)])
+    os.makedirs(os.path.dirname(os.path.abspath(out_csv)), exist_ok=True)
+    with open(out_csv, "w") as f:
+        w = csv.writer(f); w.writerow(EVAL_COLS); w.writerows(rows)
+    print(f"evaluated {os.path.basename(out_csv)}: {len(rows)} episodes", flush=True)
+
+
+def eval_targets():
+    """(file name, controller, filter) for the test with errors."""
+    t = [(f"policy_seed{s}", f"seed{s}", "none") for s in SEEDS]
+    t += [(f"policy_{f}_seed{s}", f"seed{s}", f) for f in ("mean", "ema") for s in SEEDS]
+    return t + [("scripted", "scripted", "none"), ("random", "random", "none")]
+
+
 def scripted_test(n_episodes=TEST_EPISODES):
     """The task's scripted controller on the same test episodes (the fixed-rule baseline)."""
     out = os.path.join(RESULTS, "scripted_test.csv")
@@ -377,7 +535,7 @@ def run_jobs(jobs, parallel, logdir):
 def main():
     global RESULTS
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["train", "status", "train-one", "test-one"])
+    ap.add_argument("command", choices=["train", "status", "train-one", "test-one", "evaluate", "axes", "eval-one"])
     ap.add_argument("--parallel", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--results", default=RESULTS)
@@ -385,20 +543,44 @@ def main():
     ap.add_argument("--n_demos", type=int, default=None)
     ap.add_argument("--eval_every", type=int, default=EVAL_EVERY)
     ap.add_argument("--curve_episodes", type=int, default=CURVE_EPISODES)
-    ap.add_argument("--episodes", type=int, default=TEST_EPISODES)
+    ap.add_argument("--episodes", type=int, default=None)
+    ap.add_argument("--controller", default="scripted")                    # eval-one: seed<k> | scripted | random
+    ap.add_argument("--filter", choices=["none", "mean", "ema"], default="none")
+    ap.add_argument("--settings", choices=["all", "axes"], default="all")
+    ap.add_argument("--out", default=None)
     a = ap.parse_args()
     RESULTS = a.results
+    episodes = a.episodes or TEST_EPISODES
 
     if a.command == "train-one":
-        train_one(a.seed, a.budget, a.n_demos, a.eval_every, a.curve_episodes, a.episodes)
+        train_one(a.seed, a.budget, a.n_demos, a.eval_every, a.curve_episodes, episodes)
     elif a.command == "test-one":
-        test_one(a.seed, a.episodes)
+        test_one(a.seed, episodes)
+    elif a.command == "eval-one":
+        axes = a.settings == "axes"
+        eval_one(a.controller, a.out, a.filter, AXES_SETTINGS if axes else None, a.episodes or (AXES_EPISODES if axes else TEST_EPISODES))
+    elif a.command in ("evaluate", "axes"):
+        missing = [s for s in SEEDS if not os.path.exists(os.path.join(run_dir(s), "final.json"))]
+        if missing:
+            sys.exit(f"training has not finished for seeds {missing}")
+        axes = a.command == "axes"
+        folder = os.path.join(RESULTS, "eval_axes" if axes else "eval")
+        targets = [t for t in eval_targets() if t[2] == "none" and t[1] != "random"] if axes else eval_targets()
+        jobs = []
+        for name, controller, filt in targets:
+            out = os.path.join(folder, name + ".csv")
+            if not os.path.exists(out):
+                jobs.append((name, ["eval-one", "--controller", controller, "--filter", filt, "--out", out,
+                                    "--settings", "axes" if axes else "all"] + (["--episodes", str(a.episodes)] if a.episodes else [])))
+        print(f"{len(jobs)} evaluations to do, {a.parallel} at a time", flush=True)
+        run_jobs(jobs, a.parallel, os.path.join(RESULTS, "logs", "eval_axes" if axes else "eval"))
+        main_status()
     elif a.command == "train":
         jobs = [(f"{CONDITION}_seed{s}", ["train-one", "--seed", str(s)]) for s in SEEDS
                 if not os.path.exists(os.path.join(run_dir(s), "final.json"))]
         print(f"{len(jobs)} training runs to do, {a.parallel} at a time", flush=True)
         run_jobs(jobs, a.parallel, os.path.join(RESULTS, "logs"))
-        scripted_test(a.episodes)
+        scripted_test(episodes)
         main_status()
     else:
         main_status()
@@ -422,7 +604,10 @@ def main_status():
         print(f"scripted controller: success {100*np.mean(ok):.1f}% on {len(ok)} test episodes")
     if len(vals) == len(SEEDS):
         print(f"all {len(vals)} seeds: mean {100*np.mean(vals):.1f}%, standard deviation {100*np.std(vals, ddof=1):.1f} points "
-              f"(paper, Table III: 81.3 +/- 1.5% over 3 policies)")
+              f"(paper: about 55% after 50 epochs in Fig. 5, read by eye; 81.3 +/- 1.5% over 3 policies in Table III)")
+    for name, n in (("eval", len(eval_targets())), ("eval_axes", len(SEEDS) + 1)):
+        d = os.path.join(RESULTS, name)
+        print(f"{name}: {len([f for f in os.listdir(d) if f.endswith('.csv')]) if os.path.isdir(d) else 0}/{n} files")
 
 
 if __name__ == "__main__":
