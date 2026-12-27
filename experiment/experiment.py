@@ -4,6 +4,9 @@ Usage (from the RL-coursework/experiment folder, with the rlcw environment activ
     python experiment.py train      # trains every condition x seed that is not finished yet (resumable)
     python experiment.py evaluate   # tests every trained policy + scripted + random under all noise settings
     python experiment.py status     # shows what is finished
+    python experiment.py confirm    # added 26 Dec: the same test on 200 new episodes per setting, with extra columns
+    python experiment.py axes       # added 26 Dec: errors on the table plane only (_xy) or on height only (_z)
+    python experiment.py trace      # added 26 Dec: step-by-step tip positions for a few example episodes
 Options: --parallel N (runs at once, default 3).
 
 ----------------------------------------------------------------------------------------------------
@@ -33,6 +36,11 @@ SETTINGS (fixed before the main runs; see the design doc)
                 Learning-curve tests during training use different start seeds (20000-20019).
                 Extra comparison (added 25 Dec, before any test with position errors): the clean-trained TD3
                 policies with a running-mean filter on the observed target (td3_clean_avg).
+  Added 26 Dec  After the planned results had been seen, and reported as such: "confirm" repeats the test on
+                200 new episodes per setting (start seeds 30000-30199, error draws of their own) and records the
+                tip error per axis, the discounted return and the critic's first estimate; "axes" restricts the
+                error to the table plane or to height (sigma 3 and 5 mm, 100 episodes); "trace" saves tip paths.
+                Training and the planned test are unchanged.
 ----------------------------------------------------------------------------------------------------
 """
 import os, sys, time, json, csv, argparse, pickle, subprocess, platform, types
@@ -131,6 +139,34 @@ def live_stats(venv):
 def set_results(path):
     global RESULTS
     RESULTS = os.path.abspath(path)
+
+
+def load_stats(folder):
+    """Normalisation statistics of a run. obs_stats.json (plain text, added 26 Dec) is preferred: the pickle file
+    written at training time can only be read by a similar NumPy version."""
+    js = os.path.join(folder, "obs_stats.json")
+    if os.path.exists(js):
+        with open(js) as f:
+            d = json.load(f)
+        return {"mean": {k: np.array(v) for k, v in d["mean"].items()}, "var": {k: np.array(v) for k, v in d["var"].items()},
+                "count": d.get("count", {})}
+    with open(os.path.join(folder, "obs_stats.pkl"), "rb") as f:
+        return pickle.load(f)
+
+
+def export_stats(root=None):
+    """Write obs_stats.json beside every obs_stats.pkl that has none (same numbers, portable format)."""
+    n = 0
+    for folder, _, files in os.walk(root or RESULTS):
+        if "obs_stats.pkl" in files and "obs_stats.json" not in files:
+            with open(os.path.join(folder, "obs_stats.pkl"), "rb") as f:
+                st = pickle.load(f)
+            with open(os.path.join(folder, "obs_stats.json"), "w") as f:
+                json.dump({"mean": {k: np.asarray(v).tolist() for k, v in st["mean"].items()},
+                           "var": {k: np.asarray(v).tolist() for k, v in st["var"].items()},
+                           "count": {k: float(v) for k, v in st.get("count", {}).items()}}, f, indent=1)
+            n += 1
+    return n
 
 
 def run_dir(cond, seed):
@@ -271,6 +307,7 @@ def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPIS
     stats = live_stats(venv)
     with open(os.path.join(out, "obs_stats.pkl"), "wb") as f:
         pickle.dump(stats, f)
+    export_stats(out)                                        # same numbers as plain text (added 26 Dec)
     final_curve, final_dist = curve_eval()
     with open(os.path.join(out, "final.json"), "w") as f:   # written last: marks the run as finished
         json.dump(dict(condition=cond, seed=seed, steps=int(model.num_timesteps), train_minutes=round(minutes, 2),
@@ -282,15 +319,22 @@ def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPIS
 # =================================================================================================
 # evaluation
 # =================================================================================================
-def noise_for(noise_type, sigma_mm, ep):
-    """Error added to the target position at each of the 50 steps of test episode ep (same for every controller)."""
+AXES = {"": (1, 1, 1), "_xy": (1, 1, 0), "_z": (0, 0, 1)}   # which coordinates of the target carry the error
+
+
+def noise_for(noise_type, sigma_mm, ep, noise_set=0):
+    """Error added to the target position at each of the 50 steps of test episode ep (same for every controller).
+    noise_type: none | jitter | offset, optionally with _xy (table plane only) or _z (height only).
+    noise_set shifts the random seeds, so the confirmation test (added 26 Dec) uses error draws of its own."""
     if noise_type == "none" or sigma_mm == 0:
         return np.zeros((MAX_T, 3))
-    z = np.random.default_rng(NOISE_SEED0[noise_type] + ep)
-    if noise_type == "jitter":
+    base, _, axis = noise_type.partition("_")
+    z = np.random.default_rng(NOISE_SEED0[base] + noise_set + ep)
+    if base == "jitter":
         e = z.standard_normal((MAX_T, 3))
     else:
         e = np.repeat(z.standard_normal((1, 3)), MAX_T, axis=0)
+    e = e * np.array(AXES["_" + axis if axis else ""], dtype=float)
     return sigma_mm * MM * e       # the same unit errors are scaled by sigma, so levels differ only in size
 
 
@@ -298,12 +342,30 @@ def test_settings():
     return [("none", 0.0)] + [(t, s) for t in ("jitter", "offset") for s in TEST_SIGMAS]
 
 
-def eval_one(controller, out_csv, n_episodes=TEST_EPISODES, settings=None, filt="none"):
+# Test sets. "planned" is the test fixed before the main runs (50 episodes). "confirm" and "axes" were added on
+# 26 Dec, after the planned results had been seen: new start positions, new error draws, extra columns.
+TEST_SETS = {
+    "planned": dict(seed0=TEST_SEED0, noise_set=0, episodes=TEST_EPISODES, extra=False),
+    "confirm": dict(seed0=30_000, noise_set=500_000, episodes=200, extra=True),
+    "axes": dict(seed0=30_000, noise_set=500_000, episodes=100, extra=True),
+}
+AXES_SETTINGS = [(t + a, s) for t in ("jitter", "offset") for a in ("_xy", "_z") for s in (3.0, 5.0)]
+BASE_COLS = ["noise_type", "sigma_mm", "episode", "success", "final_dist_mm", "min_dist_mm", "first_step_within_5mm"]
+EXTRA_COLS = ["err_x_mm", "err_y_mm", "err_z_mm", "obs_err_x_mm", "obs_err_y_mm", "obs_err_z_mm", "disc_return", "q_start"]
+
+
+def eval_one(controller, out_csv, n_episodes=TEST_EPISODES, settings=None, filt="none", test_set="planned", trace_dir=None):
     """controller: 'scripted', 'random', or a training run folder.
     filt='mean': the controller sees the running mean of the target positions observed so far in the episode
-    (a simple engineering fix for jitter on a still target; added 25 Dec, before any test with position errors)."""
+    (a simple engineering fix for jitter on a still target; added 25 Dec, before any test with position errors).
+    Extra columns (test sets added 26 Dec): final tip error per axis (tip - true target), mean observed target error
+    per axis, discounted return of the episode (gamma 0.98, rewards on true positions), and for learned controllers
+    the critic's estimate Q1(s0, mu(s0)) at the first step."""
+    ts = TEST_SETS[test_set]
+    extra = ts["extra"]
     settings = test_settings() if settings is None else settings
     env = NeedleReachEnv()
+    q_of = None
     if controller == "random":
         settings = [("none", 0.0)]                # a random policy ignores observations
         rng = np.random.default_rng(424242)
@@ -311,34 +373,57 @@ def eval_one(controller, out_csv, n_episodes=TEST_EPISODES, settings=None, filt=
     elif controller == "scripted":
         act = lambda o: np.clip(env.env.get_oracle_action(o), -1, 1).astype(np.float32)
     else:
+        import torch as th
         from stable_baselines3.td3.policies import MultiInputPolicy
         policy = MultiInputPolicy.load(os.path.join(controller, "policy.zip"), device="cpu")
-        with open(os.path.join(controller, "obs_stats.pkl"), "rb") as f:
-            stats = pickle.load(f)
+        policy.set_training_mode(False)
+        stats = load_stats(controller)
         act = lambda o: policy.predict(normalize(o, stats), deterministic=True)[0]
-    rows = []
+
+        def q_of(o):                              # critic 1's score of the actor's own action in this state
+            with th.no_grad():
+                ot, _ = policy.obs_to_tensor(normalize(o, stats))
+                return float(policy.critic(ot, policy.actor(ot))[0].item())
+    rows, traces = [], []
     for noise_type, sigma in settings:
         for ep in range(n_episodes):
-            noise = noise_for(noise_type, sigma, ep)
-            obs, _ = env.reset(seed=TEST_SEED0 + ep)
+            noise = noise_for(noise_type, sigma, ep, ts["noise_set"])
+            obs, _ = env.reset(seed=ts["seed0"] + ep)
             goal = env.true_goal()
-            first, dmin, goal_sum = None, np.inf, np.zeros(3)
+            first, dmin, goal_sum, ret, q0 = None, np.inf, np.zeros(3), 0.0, ""
             for t in range(MAX_T):
                 observed_goal = obs["desired_goal"] + noise[t]
                 goal_sum += observed_goal
                 seen = dict(obs)
                 seen["desired_goal"] = (goal_sum / (t + 1) if filt == "mean" else observed_goal).astype(np.float32)
+                if t == 0 and extra and q_of is not None:
+                    q0 = round(q_of(seen), 4)
                 obs, r, term, trunc, info = env.step(act(seen))
+                ret += HP["gamma"] ** t * r
                 d = float(np.linalg.norm(obs["achieved_goal"] - goal)) / MM
                 dmin = min(dmin, d)
                 if first is None and d < 5.0:
                     first = t + 1
-            rows.append([noise_type, sigma, ep, int(info["is_success"]), round(d, 3), round(dmin, 3), first if first else ""])
+                if trace_dir is not None:
+                    traces.append([noise_type, sigma, ep, t + 1] + list(np.round(obs["achieved_goal"] / MM, 3))
+                                  + list(np.round(goal / MM, 3)) + list(np.round(seen["desired_goal"] / MM, 3)))
+            row = [noise_type, sigma, ep, int(info["is_success"]), round(d, 3), round(dmin, 3), first if first else ""]
+            if extra:
+                err = (obs["achieved_goal"] - goal) / MM
+                row += list(np.round(err, 3)) + list(np.round(noise.mean(0) / MM, 3)) + [round(ret, 4), q0]
+            rows.append(row)
     tmp = out_csv + ".tmp"
     with open(tmp, "w") as f:
-        w = csv.writer(f); w.writerow(["noise_type", "sigma_mm", "episode", "success", "final_dist_mm", "min_dist_mm", "first_step_within_5mm"])
+        w = csv.writer(f); w.writerow(BASE_COLS + (EXTRA_COLS if extra else []))
         w.writerows(rows)
     os.replace(tmp, out_csv)                       # appears only when complete
+    if trace_dir is not None:
+        os.makedirs(trace_dir, exist_ok=True)
+        with open(os.path.join(trace_dir, os.path.basename(out_csv)), "w") as f:
+            w = csv.writer(f)
+            w.writerow(["noise_type", "sigma_mm", "episode", "step", "tip_x_mm", "tip_y_mm", "tip_z_mm",
+                        "goal_x_mm", "goal_y_mm", "goal_z_mm", "seen_x_mm", "seen_y_mm", "seen_z_mm"])
+            w.writerows(traces)
     print(f"evaluated {os.path.basename(out_csv)}: {len(rows)} episodes", flush=True)
 
 
@@ -378,13 +463,16 @@ def eval_targets():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["train", "evaluate", "status", "train-one", "eval-one"])
+    ap.add_argument("command", choices=["train", "evaluate", "confirm", "axes", "trace", "status", "train-one", "eval-one"])
     ap.add_argument("--parallel", type=int, default=3)
     ap.add_argument("--cond"); ap.add_argument("--seed", type=int)
     ap.add_argument("--controller"); ap.add_argument("--out")
     ap.add_argument("--filter", default="none", choices=["none", "mean"])
     ap.add_argument("--budget", type=int, default=BUDGET)            # for testing only
-    ap.add_argument("--episodes", type=int, default=TEST_EPISODES)   # for testing only
+    ap.add_argument("--episodes", type=int, default=None)            # default: the size of the test set
+    ap.add_argument("--test_set", default="planned", choices=list(TEST_SETS))
+    ap.add_argument("--settings", default="all", choices=["all", "axes", "trace"])
+    ap.add_argument("--trace_dir", default=None)
     ap.add_argument("--results", default=RESULTS)                    # for testing only: write somewhere else
     a = ap.parse_args()
     set_results(a.results)
@@ -392,7 +480,9 @@ def main():
     if a.command == "train-one":
         train_one(a.cond, a.seed, budget=a.budget, eval_at=None if a.budget == BUDGET else [x for x in EVAL_AT if x <= a.budget] or [a.budget])
     elif a.command == "eval-one":
-        eval_one(a.controller, a.out, n_episodes=a.episodes, filt=a.filter)
+        kinds = {"all": None, "axes": AXES_SETTINGS, "trace": [("none", 0.0), ("jitter", 5.0), ("offset", 5.0)]}
+        eval_one(a.controller, a.out, n_episodes=a.episodes or TEST_SETS[a.test_set]["episodes"], settings=kinds[a.settings],
+                 filt=a.filter, test_set=a.test_set, trace_dir=a.trace_dir)
     elif a.command == "train":
         todo = pending_training()
         print(f"{len(todo)} training runs to do, {a.parallel} at a time", flush=True)
@@ -413,6 +503,36 @@ def main():
         print(f"{len(jobs)} evaluations to do, {a.parallel} at a time", flush=True)
         run_jobs(jobs, a.parallel, os.path.join(RESULTS, "logs", "eval"))
         print("evaluation finished", flush=True)
+    elif a.command in ("confirm", "axes", "trace"):
+        # Added 26 Dec, after the planned results had been seen (see the design document's change log).
+        missing = pending_training()
+        if missing:
+            sys.exit(f"train first: {len(missing)} runs not finished, e.g. {missing[:3]}")
+        export_stats()
+        folder = {"confirm": "eval_confirm", "axes": "eval_axes", "trace": "traces"}[a.command]
+        os.makedirs(os.path.join(RESULTS, folder), exist_ok=True)
+        targets = eval_targets()
+        if a.command == "axes":       # the conditions that the height explanation is about
+            targets = [t for t in targets if t[0] == "scripted" or t[0].startswith(("td3_clean_seed", "td3_jit2_seed", "td3_jit5_seed"))]
+        if a.command == "trace":      # a few example episodes, one policy per kind of controller
+            targets = [t for t in targets if t[0] in ("scripted", "td3_clean_seed0", "td3_clean_avg_seed0", "td3_jit5_seed0")]
+        jobs = []
+        for name, ctrl, filt in targets:
+            out = os.path.join(RESULTS, folder, name + ".csv")
+            if os.path.exists(out):
+                continue
+            args_ = ["eval-one", "--controller", ctrl, "--out", out, "--filter", filt]
+            if a.command == "confirm":
+                args_ += ["--test_set", "confirm"]
+            elif a.command == "axes":
+                args_ += ["--test_set", "axes", "--settings", "axes"]
+            else:
+                args_ += ["--test_set", "confirm", "--settings", "trace", "--episodes", "3",
+                          "--trace_dir", os.path.join(RESULTS, folder, "steps")]
+            jobs.append((name, args_))
+        print(f"{a.command}: {len(jobs)} evaluations to do, {a.parallel} at a time", flush=True)
+        run_jobs(jobs, a.parallel, os.path.join(RESULTS, "logs", folder))
+        print(f"{a.command} finished", flush=True)
     elif a.command == "status":
         for c in CONDITIONS:
             line = []
@@ -427,6 +547,10 @@ def main():
             print(f"{c:11s} " + " | ".join(line))
         ev = [n for n, _, _ in eval_targets() if os.path.exists(os.path.join(RESULTS, "eval", n + ".csv"))]
         print(f"evaluations done: {len(ev)}/{len(eval_targets())}")
+        for folder, n in (("eval_confirm", len(eval_targets())), ("eval_axes", 16), ("traces", 4)):
+            d = os.path.join(RESULTS, folder)
+            k = len([f for f in os.listdir(d) if f.endswith(".csv")]) if os.path.isdir(d) else 0
+            print(f"{folder}: {k}/{n}")
 
 
 if __name__ == "__main__":

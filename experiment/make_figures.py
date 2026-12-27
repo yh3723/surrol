@@ -1,0 +1,523 @@
+"""
+make_figures.py - turns the logged result files into the tables and figures of the paper.
+
+It only READS the CSV files written by experiment.py and writes
+    results/tables/*.csv    (every number quoted in the paper)
+    results/figures/*.pdf and *.png
+Nothing here trains or tests a policy, and no number is typed in by hand.
+
+Run:   python make_figures.py                (uses ./results)
+       python make_figures.py --results DIR  (another results folder)
+
+Test sets
+    planned : results/eval/          50 episodes per setting, fixed before any result was seen
+    confirm : results/eval_confirm/  200 new episodes per setting, added 26 Dec after the planned results were seen
+    axes    : results/eval_axes/     errors on the table plane only or on height only (exploratory, added 26 Dec)
+    traces  : results/traces/        tip position at every step (illustration only)
+
+Uncertainty
+    One training run (seed) is one sample. All policies are tested on the SAME episodes, so
+    a percentile bootstrap over seeds alone leaves out the luck of which episodes were drawn.
+    Every interval is therefore given twice:
+      seed    : resample the seeds (10,000 times), episodes fixed
+      crossed : resample the seeds AND the episodes (the same resampled episodes for every policy)
+    The crossed interval is the one to quote; the seed interval shows how much it matters.
+"""
+import argparse
+import glob
+import json
+import math
+import os
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+B = 10_000                     # bootstrap resamples
+TOL_MM = 5.0                   # success tolerance of NeedleReach (0.5 cm in the paper)
+SIGMAS = [1.0, 2.0, 3.0, 5.0, 8.0]
+SEEDS = [0, 1, 2, 3, 4]
+GAMMA = 0.98
+
+# controller -> (label, colour, marker, line style).  Each one differs in colour AND marker AND dash,
+# so the figures still read in greyscale.
+STYLE = {
+    "td3_clean":     ("TD3, trained without error",        "#0072B2", "o", "-"),
+    "ddpg_clean":    ("DDPG, trained without error",       "#D55E00", "s", "-"),
+    "td3_jit2":      ("TD3, trained with 2 mm jitter",     "#009E73", "D", "-"),
+    "td3_jit5":      ("TD3, trained with 5 mm jitter",     "#AA4499", "v", "-"),
+    "td3_clean_avg": ("TD3 without error + running mean",  "#0072B2", "^", "--"),
+    "scripted":      ("Scripted controller",               "#6B6B6B", "X", "-."),
+}
+XLABEL = "Target error, SD per axis (mm)"
+SHORT = {"td3_clean": "TD3\nno error", "ddpg_clean": "DDPG\nno error", "td3_jit2": "TD3\n2 mm jitter", "td3_jit5": "TD3\n5 mm jitter"}
+LEARNED = ["td3_clean", "ddpg_clean", "td3_jit2", "td3_jit5"]
+GROUPS = LEARNED + ["td3_clean_avg", "scripted"]
+
+
+# ----------------------------------------------------------------------------- loading
+def load_set(folder):
+    """{controller group: DataFrame with a 'seed' column} for one test folder (empty dict if absent)."""
+    out = {}
+    for g in GROUPS:
+        files = [os.path.join(folder, "scripted.csv")] if g == "scripted" else \
+                [os.path.join(folder, f"{g}_seed{k}.csv") for k in SEEDS]
+        frames = []
+        for k, f in enumerate(files):
+            if os.path.exists(f):
+                d = pd.read_csv(f); d["seed"] = k; frames.append(d)
+        if frames and (g == "scripted" or len(frames) == len(SEEDS)):
+            out[g] = pd.concat(frames, ignore_index=True)
+    f = os.path.join(folder, "random.csv")
+    if os.path.exists(f):
+        out["random"] = pd.read_csv(f).assign(seed=0)
+    return out
+
+
+def matrix(df, noise_type, sigma, col="success"):
+    """seeds x episodes array of one column for one error setting."""
+    d = df[(df.noise_type == noise_type) & (np.isclose(df.sigma_mm, sigma))]
+    if d.empty:
+        return None
+    m = d.pivot(index="seed", columns="episode", values=col).sort_index(axis=0).sort_index(axis=1)
+    return m.to_numpy(dtype=float)
+
+
+# ----------------------------------------------------------------------------- statistics
+def boot_seed(m, rng):
+    """95% interval of the mean, resampling seeds only."""
+    per_seed = m.mean(axis=1)
+    if len(per_seed) == 1:
+        return np.nan, np.nan
+    idx = rng.integers(0, len(per_seed), (B, len(per_seed)))
+    return tuple(np.percentile(per_seed[idx].mean(axis=1), [2.5, 97.5]))
+
+
+def _resampled_means(m, si, ei):
+    out = np.empty(len(si))
+    for a in range(0, len(si), 500):                     # in blocks, to keep memory small
+        out[a:a + 500] = m[si[a:a + 500, :, None], ei[a:a + 500, None, :]].mean(axis=(1, 2))
+    return out
+
+
+def boot_crossed(m, rng):
+    """95% interval of the mean, resampling seeds and episodes."""
+    S, E = m.shape
+    si = rng.integers(0, S, (B, S)); ei = rng.integers(0, E, (B, E))
+    return tuple(np.percentile(_resampled_means(m, si, ei), [2.5, 97.5]))
+
+
+def diff_stats(a, b, rng):
+    """a minus b (seeds x episodes each, same episodes): mean difference with both intervals
+    and the probability of improvement P(a run of A beats a run of B), ties counted as one half."""
+    Sa, E = a.shape; Sb = b.shape[0]
+    pa, pb = a.mean(axis=1), b.mean(axis=1)
+    ia = rng.integers(0, Sa, (B, Sa)); ib = rng.integers(0, Sb, (B, Sb)); ei = rng.integers(0, E, (B, E))
+    seed_d = pa[ia].mean(axis=1) - pb[ib].mean(axis=1)
+    cross_d = _resampled_means(a, ia, ei) - _resampled_means(b, ib, ei)
+
+    def poi(x, y):
+        return (x[..., :, None] > y[..., None, :]).mean(axis=(-1, -2)) + 0.5 * (x[..., :, None] == y[..., None, :]).mean(axis=(-1, -2))
+    p = float(poi(pa, pb)); p_ci = np.percentile(poi(pa[ia], pb[ib]), [2.5, 97.5])
+    return dict(diff=pa.mean() - pb.mean(),
+                seed_lo=np.percentile(seed_d, 2.5), seed_hi=np.percentile(seed_d, 97.5),
+                cross_lo=np.percentile(cross_d, 2.5), cross_hi=np.percentile(cross_d, 97.5),
+                prob_improve=p, prob_lo=p_ci[0], prob_hi=p_ci[1])
+
+
+def iqm(x):
+    """Interquartile mean: the mean after dropping the lowest and highest quarter."""
+    x = np.sort(np.asarray(x, dtype=float)); k = int(0.25 * len(x))
+    return float(x[k:len(x) - k].mean())
+
+
+def predicted_offset_success(sigma, dims=3):
+    """Share of Gaussian offsets shorter than the tolerance: what a controller that goes exactly
+    to the target it is shown would score under a per-episode offset."""
+    if sigma <= 0:
+        return 1.0
+    r = TOL_MM / sigma                                   # the tolerance in units of the standard deviation
+    if dims == 2:                                        # length of a 2-D Gaussian error: Rayleigh distribution
+        return 1.0 - math.exp(-r * r / 2)
+    return math.erf(r / math.sqrt(2)) - math.sqrt(2 / math.pi) * r * math.exp(-r * r / 2)   # 3-D: Maxwell distribution
+
+
+# ----------------------------------------------------------------------------- tables
+def settings_of(data):
+    return [("none", 0.0)] + [(t, s) for t in ("jitter", "offset") for s in SIGMAS]
+
+
+def success_table(data, rng):
+    rows = []
+    for g in GROUPS:
+        if g not in data:
+            continue
+        for t, s in settings_of(data):
+            m = matrix(data[g], t, s)
+            if m is None:
+                continue
+            per_seed = m.mean(axis=1)
+            sl, sh = boot_seed(m, rng); cl, ch = boot_crossed(m, rng)
+            dist = matrix(data[g], t, s, "final_dist_mm")
+            rows.append(dict(controller=g, noise_type=t, sigma_mm=s, n_seeds=m.shape[0], n_episodes=m.shape[1],
+                             success_mean=per_seed.mean(), success_median=np.median(per_seed), success_iqm=iqm(per_seed),
+                             seed_min=per_seed.min(), seed_max=per_seed.max(),
+                             ci_seed_lo=sl, ci_seed_hi=sh, ci_crossed_lo=cl, ci_crossed_hi=ch,
+                             final_dist_mm_mean=dist.mean(), final_dist_mm_median=np.median(dist),
+                             per_seed=" ".join(f"{v:.3f}" for v in per_seed)))
+    if "random" in data:
+        d = data["random"]
+        rows.append(dict(controller="random", noise_type="none", sigma_mm=0.0, n_seeds=1, n_episodes=len(d),
+                         success_mean=d.success.mean(), final_dist_mm_mean=d.final_dist_mm.mean(),
+                         final_dist_mm_median=d.final_dist_mm.median()))
+    return pd.DataFrame(rows)
+
+
+def comparison_table(data, rng):
+    """Every comparison used for a hypothesis, as 'A minus B' in success (fraction of episodes)."""
+    rows = []
+
+    def add(name, hyp, ga, ta, sa, gb, tb, sb):
+        if ga not in data or gb not in data:
+            return
+        a, b = matrix(data[ga], ta, sa), matrix(data[gb], tb, sb)
+        if a is None or b is None:
+            return
+        rows.append(dict(hypothesis=hyp, comparison=name, a=f"{ga} | {ta} {sa:g} mm", b=f"{gb} | {tb} {sb:g} mm",
+                         **diff_stats(a, b, rng)))
+
+    add("clean TD3: jitter 5 mm minus no error", "H1", "td3_clean", "jitter", 5.0, "td3_clean", "none", 0.0)
+    for s in SIGMAS:
+        add(f"clean TD3: offset minus jitter at {s:g} mm", "H2", "td3_clean", "offset", s, "td3_clean", "jitter", s)
+    for g in ("td3_jit2", "td3_jit5"):
+        add(f"{g} minus clean TD3, no error", "H3 cost", g, "none", 0.0, "td3_clean", "none", 0.0)
+        for t in ("jitter", "offset"):
+            for s in SIGMAS:
+                add(f"{g} minus clean TD3, {t} {s:g} mm", f"H3 {t}", g, t, s, "td3_clean", t, s)
+    for t in ("jitter", "offset"):
+        for s in SIGMAS:
+            add(f"running mean minus none (clean TD3), {t} {s:g} mm", "filter", "td3_clean_avg", t, s, "td3_clean", t, s)
+            add(f"DDPG minus TD3 (both clean), {t} {s:g} mm", "ablation", "ddpg_clean", t, s, "td3_clean", t, s)
+            add(f"clean TD3 minus scripted, {t} {s:g} mm", "baseline", "td3_clean", t, s, "scripted", t, s)
+    return pd.DataFrame(rows)
+
+
+def training_table(root):
+    rows = []
+    for c in LEARNED:
+        for k in SEEDS:
+            f = os.path.join(root, "train", c, f"seed{k}", "final.json")
+            if os.path.exists(f):
+                j = json.load(open(f))
+                rows.append(dict(condition=c, seed=k, steps=j["steps"], train_minutes=j["train_minutes"],
+                                 final_curve_success=j["final_curve_success"], final_curve_dist_mm=j["final_curve_dist_mm"]))
+    return pd.DataFrame(rows)
+
+
+def value_table(data):
+    """Critic's value at the first step against the discounted return actually obtained (no error)."""
+    rows = []
+    for g in LEARNED:
+        if g not in data or "q_start" not in data[g]:
+            continue
+        d = data[g][data[g].noise_type == "none"]
+        for k, dk in d.groupby("seed"):
+            rows.append(dict(controller=g, seed=k, n_episodes=len(dk), q_start_mean=dk.q_start.mean(),
+                             return_mean=dk.disc_return.mean(), q_minus_return=(dk.q_start - dk.disc_return).mean()))
+    return pd.DataFrame(rows)
+
+
+def axis_error_table(data):
+    """Mean absolute final tip error on each axis (mm), per controller and setting."""
+    rows = []
+    for g in GROUPS:
+        if g not in data or "err_x_mm" not in data[g]:
+            continue
+        for (t, s), d in data[g].groupby(["noise_type", "sigma_mm"]):
+            rows.append(dict(controller=g, noise_type=t, sigma_mm=s, abs_err_x_mm=d.err_x_mm.abs().mean(),
+                             abs_err_y_mm=d.err_y_mm.abs().mean(), abs_err_z_mm=d.err_z_mm.abs().mean(),
+                             success=d.success.mean()))
+    return pd.DataFrame(rows)
+
+
+def axes_table(axes, rng):
+    rows = []
+    for g in ("td3_clean", "td3_jit2", "td3_jit5", "scripted"):
+        if g not in axes:
+            continue
+        for (t, s), _ in axes[g].groupby(["noise_type", "sigma_mm"]):
+            m = matrix(axes[g], t, s)
+            sl, sh = boot_seed(m, rng); cl, ch = boot_crossed(m, rng)
+            rows.append(dict(controller=g, noise_type=t, sigma_mm=s, n_seeds=m.shape[0], n_episodes=m.shape[1],
+                             success_mean=m.mean(axis=1).mean(), ci_seed_lo=sl, ci_seed_hi=sh, ci_crossed_lo=cl, ci_crossed_hi=ch,
+                             per_seed=" ".join(f"{v:.3f}" for v in m.mean(axis=1))))
+    comp = []
+    for g in ("td3_jit2", "td3_jit5"):
+        if g in axes and "td3_clean" in axes:
+            for (t, s), _ in axes[g].groupby(["noise_type", "sigma_mm"]):
+                comp.append(dict(comparison=f"{g} minus clean TD3", noise_type=t, sigma_mm=s,
+                                 **diff_stats(matrix(axes[g], t, s), matrix(axes["td3_clean"], t, s), rng)))
+    return pd.DataFrame(rows), pd.DataFrame(comp)
+
+
+# ----------------------------------------------------------------------------- figures
+def style():
+    plt.rcParams.update({
+        "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "legend.fontsize": 8,
+        "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False,
+        "axes.titlelocation": "left", "axes.titleweight": "regular", "legend.frameon": False,
+        "xtick.direction": "out", "ytick.direction": "out", "lines.linewidth": 1.3, "lines.markersize": 4.5,
+        "savefig.dpi": 400, "savefig.bbox": "tight", "pdf.fonttype": 42, "ps.fonttype": 42,
+        "font.family": "sans-serif", "axes.grid": False,
+    })
+
+
+def save(fig, folder, name):
+    os.makedirs(folder, exist_ok=True)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(folder, f"{name}.{ext}"))
+    plt.close(fig)
+    print("  figure:", name)
+
+
+def letter(ax, s):
+    ax.text(-0.16, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="left")
+
+
+def fig_learning_curves(root, planned, folder, rng):
+    """Success and final distance during training. Thin lines: single seeds. Thick line: mean of 5 seeds.
+    Band: 95% bootstrap interval of the mean over seeds. No smoothing."""
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.7), layout="constrained")
+    handles = []
+    for c in LEARNED:
+        curves = [pd.read_csv(f) for f in sorted(glob.glob(os.path.join(root, "train", c, "seed*", "learning_curve.csv")))]
+        if len(curves) != len(SEEDS):
+            continue
+        label, col, mk, ls = STYLE[c]
+        x = curves[0].env_steps.to_numpy()
+        for ax, column, scale in ((axs[0], "success_rate", 100.0), (axs[1], "mean_final_dist_mm", 1.0)):
+            ys = np.stack([d[column].to_numpy() for d in curves]) * scale
+            idx = rng.integers(0, len(ys), (B, len(ys)))
+            lo, hi = np.percentile(ys[idx].mean(axis=1), [2.5, 97.5], axis=0)
+            for y in ys:
+                ax.plot(x, y, color=col, lw=0.5, alpha=0.35)
+            ax.fill_between(x, lo, hi, color=col, alpha=0.15, lw=0)
+            h, = ax.plot(x, ys.mean(axis=0), color=col, marker=mk, ls=ls, label=label)
+        handles.append(h)
+    if "scripted" in planned:
+        d = planned["scripted"][planned["scripted"].noise_type == "none"]
+        handles.append(axs[0].axhline(100 * d.success.mean(), color=STYLE["scripted"][1], ls="-.", lw=1, label="Scripted controller"))
+        axs[1].axhline(d.final_dist_mm.mean(), color=STYLE["scripted"][1], ls="-.", lw=1)
+    if "random" in planned:
+        handles.append(axs[0].axhline(100 * planned["random"].success.mean(), color="#6B6B6B", ls=":", lw=1, label="Random actions"))
+        axs[1].axhline(planned["random"].final_dist_mm.mean(), color="#6B6B6B", ls=":", lw=1)
+    handles.append(axs[1].axhline(TOL_MM, color="black", ls=(0, (1, 1)), lw=0.8, label="Success tolerance (5 mm)"))
+    axs[0].set(xlabel="Environment steps", ylabel="Success rate (%)", ylim=(-4, 104), title="Success, 5 seeds per curve")
+    axs[1].set(xlabel="Environment steps", ylabel="Distance (mm)", yscale="log", title="Final distance from tip to target")
+    axs[1].set_yticks([0.5, 1, 2, 5, 10, 20, 50, 100]); axs[1].set_yticklabels(["0.5", "1", "2", "5", "10", "20", "50", "100"]); axs[1].minorticks_off()
+    for ax, s in zip(axs, "ab"):
+        ax.xaxis.set_major_formatter(lambda v, _: f"{v / 1000:g}k"); ax.margins(x=0.03); letter(ax, s)
+    fig.legend(handles=handles, loc="outside lower center", ncols=3)
+    save(fig, folder, "fig_learning_curves")
+
+
+def _robust_panel(ax, table, data, noise_type, groups, rng_note=None):
+    hs = []
+    for j, g in enumerate(groups):
+        t = table[(table.controller == g) & (table.noise_type.isin(["none", noise_type]))].sort_values("sigma_mm")
+        if t.empty:
+            continue
+        label, col, mk, ls = STYLE[g]
+        x = t.sigma_mm.to_numpy() + (j - (len(groups) - 1) / 2) * 0.09      # small shift so bars do not hide each other
+        y = 100 * t.success_mean.to_numpy()
+        err = np.vstack([y - 100 * t.ci_crossed_lo.to_numpy(), 100 * t.ci_crossed_hi.to_numpy() - y])
+        h = ax.errorbar(x, y, yerr=err, color=col, marker=mk, ls=ls, capsize=1.5, elinewidth=0.8,
+                        mfc="white" if g == "td3_clean_avg" else col, label=label)
+        hs.append(h)
+    ax.set_xticks([0] + SIGMAS); ax.set_xticklabels(["0"] + [f"{s:g}" for s in SIGMAS])
+    ax.set(ylim=(-4, 104), xlim=(-0.4, max(SIGMAS) + 0.4), xlabel=XLABEL)
+    ax.yaxis.grid(True, color="#DDDDDD", lw=0.5); ax.set_axisbelow(True)
+    return hs
+
+
+def fig_robustness(table, data, folder, tag, groups, name):
+    """Success against the size of the error. Points: mean over 5 seeds (scripted: one controller).
+    Bars: 95% bootstrap interval, seeds and episodes resampled."""
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.9), layout="constrained", sharey=True)
+    hs = _robust_panel(axs[0], table, data, "jitter", groups)
+    _robust_panel(axs[1], table, data, "offset", groups)
+    xs = np.linspace(0.05, max(SIGMAS) + 0.3, 300)
+    hp, = axs[1].plot(xs, [100 * predicted_offset_success(s) for s in xs], color="black", ls=(0, (1, 1)), lw=0.9,
+                      label="Share of offsets shorter than 5 mm")
+    axs[0].set(ylabel="Success rate (%)", title="Jitter: a new error at every step")
+    axs[1].set(title="Offset: one error for the whole episode"); axs[1].tick_params(labelleft=False)
+    for ax, s in zip(axs, "ab"):
+        letter(ax, s)
+    fig.legend(handles=hs + [hp], loc="outside lower center", ncols=3)
+    save(fig, folder, f"{name}_{tag}")
+
+
+def fig_noise_training(comp, folder, tag):
+    """H3: success of the noise-trained policies minus the clean policy, in percentage points."""
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.7), layout="constrained", sharey=True)
+    hs = []
+    for ax, t in zip(axs, ("jitter", "offset")):
+        for j, g in enumerate(("td3_jit2", "td3_jit5")):
+            rows = [comp[comp.comparison == f"{g} minus clean TD3, no error"]] + \
+                   [comp[comp.comparison == f"{g} minus clean TD3, {t} {s:g} mm"] for s in SIGMAS]
+            d = pd.concat(rows)
+            if len(d) != len(SIGMAS) + 1:
+                continue
+            label, col, mk, ls = STYLE[g]
+            x = np.array([0.0] + SIGMAS) + (j - 0.5) * 0.12; y = 100 * d["diff"].to_numpy()
+            h = ax.errorbar(x, y, yerr=np.vstack([y - 100 * d.cross_lo.to_numpy(), 100 * d.cross_hi.to_numpy() - y]),
+                            color=col, marker=mk, ls=ls, capsize=1.5, elinewidth=0.8, label=label)
+            if t == "jitter":
+                hs.append(h)
+        ax.axhline(0, color="black", lw=0.6)
+        ax.set_xticks([0] + SIGMAS); ax.set_xticklabels(["0"] + [f"{s:g}" for s in SIGMAS]); ax.set(xlim=(-0.4, max(SIGMAS) + 0.4), xlabel=XLABEL)
+        ax.yaxis.grid(True, color="#DDDDDD", lw=0.5); ax.set_axisbelow(True)
+    axs[0].set(ylabel="Change in success rate\n(percentage points)", title="Tested with jitter")
+    axs[1].set(title="Tested with offset"); axs[1].tick_params(labelleft=False)
+    for ax, s in zip(axs, "ab"):
+        letter(ax, s)
+    fig.legend(handles=hs, loc="outside lower center", ncols=2)
+    save(fig, folder, f"fig_noise_training_{tag}")
+
+
+def fig_axes(tab, folder):
+    """Errors on the table plane only (x, y) or on height only (z)."""
+    kinds = [("jitter_xy", "Jitter, table plane"), ("jitter_z", "Jitter, height"),
+             ("offset_xy", "Offset, table plane"), ("offset_z", "Offset, height")]
+    groups = [g for g in ("td3_clean", "td3_jit2", "td3_jit5", "scripted") if g in set(tab.controller)]
+    sig = sorted(tab.sigma_mm.unique())
+    fig, axs = plt.subplots(1, 4, figsize=(7.2, 2.5), layout="constrained", sharey=True)
+    hs = []
+    for ax, (kind, title) in zip(axs, kinds):
+        for j, g in enumerate(groups):
+            d = tab[(tab.controller == g) & (tab.noise_type == kind)].sort_values("sigma_mm")
+            label, col, mk, ls = STYLE[g]
+            x = np.arange(len(d)) + (j - (len(groups) - 1) / 2) * 0.13; y = 100 * d.success_mean.to_numpy()
+            h = ax.errorbar(x, y, yerr=np.vstack([y - 100 * d.ci_crossed_lo.to_numpy(), 100 * d.ci_crossed_hi.to_numpy() - y]),
+                            color=col, marker=mk, ls="none", capsize=1.5, elinewidth=0.8, label=label)
+            if ax is axs[0]:
+                hs.append(h)
+        ax.set_xticks(range(len(sig))); ax.set_xticklabels([f"{s:g}" for s in sig]); ax.set(xlim=(-0.5, len(sig) - 0.5), ylim=(-4, 104), title=title, xlabel="Error SD (mm)")
+        ax.yaxis.grid(True, color="#DDDDDD", lw=0.5); ax.set_axisbelow(True)
+        if ax is not axs[0]:
+            ax.tick_params(labelleft=False)
+    axs[0].set(ylabel="Success rate (%)")
+    fig.legend(handles=hs, loc="outside lower center", ncols=2)
+    save(fig, folder, "fig_axes")
+
+
+def fig_traces(root, folder):
+    """Distance from the tool tip to the true target at every step (3 episodes per controller)."""
+    files = {g: os.path.join(root, "traces", "steps", f"{f}.csv") for g, f in
+             (("scripted", "scripted"), ("td3_clean", "td3_clean_seed0"), ("td3_clean_avg", "td3_clean_avg_seed0"), ("td3_jit5", "td3_jit5_seed0"))}
+    files = {g: f for g, f in files.items() if os.path.exists(f)}
+    if not files:
+        return
+    panels = [("none", 0.0, "No error"), ("jitter", 5.0, "Jitter, 5 mm"), ("offset", 5.0, "Offset, 5 mm")]
+    fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.6), layout="constrained", sharey=True)
+    hs = {}
+    for ax, (t, s, title) in zip(axs, panels):
+        for g, f in files.items():
+            d = pd.read_csv(f); d = d[(d.noise_type == t) & np.isclose(d.sigma_mm, s)]
+            label, col, mk, ls = STYLE[g]
+            for ep, de in d.groupby("episode"):
+                dist = np.sqrt((de.tip_x_mm - de.goal_x_mm) ** 2 + (de.tip_y_mm - de.goal_y_mm) ** 2 + (de.tip_z_mm - de.goal_z_mm) ** 2)
+                hs[g], = ax.plot(de.step, dist, color=col, ls=ls, lw=0.9, alpha=0.85, label=label)
+        ht = ax.axhline(TOL_MM, color="black", ls=(0, (1, 1)), lw=0.8, label="Success tolerance (5 mm)")
+        ax.set(yscale="log", title=title, xlabel="Step in the episode")
+        if ax is not axs[0]:
+            ax.tick_params(labelleft=False)
+    axs[0].set(ylabel="Distance from tip\nto true target (mm)")
+    axs[0].set_yticks([0.5, 1, 2, 5, 10, 20, 50, 100]); axs[0].set_yticklabels(["0.5", "1", "2", "5", "10", "20", "50", "100"]); axs[0].minorticks_off()
+    fig.legend(handles=list(hs.values()) + [ht], loc="outside lower center", ncols=3)
+    save(fig, folder, "fig_traces")
+
+
+def fig_values(vt, folder):
+    """Critic's estimate at the first step against the discounted return obtained, one point per seed."""
+    groups = [g for g in LEARNED if g in set(vt.controller)]
+    fig, ax = plt.subplots(figsize=(3.5, 2.7), layout="constrained")
+    for i, g in enumerate(groups):
+        d = vt[vt.controller == g].sort_values("seed"); label, col, mk, ls = STYLE[g]
+        x = i + np.linspace(-0.16, 0.16, len(d))
+        ax.plot(x, d.q_minus_return, ls="none", marker=mk, color=col)
+        ax.plot([i - 0.25, i + 0.25], [d.q_minus_return.mean()] * 2, color=col, lw=2)
+    ax.axhline(0, color="black", lw=0.6)
+    ax.set_xticks(range(len(groups))); ax.set_xticklabels([SHORT[g] for g in groups])
+    ax.set(ylabel="Critic's value minus return obtained", xlim=(-0.5, len(groups) - 0.5))
+    ax.margins(y=0.15)
+    save(fig, folder, "fig_value_estimates")
+
+
+def fig_profile(data, folder, tag):
+    """Performance profile: share of (seed, jitter setting) pairs with success at or above each level."""
+    fig, ax = plt.subplots(figsize=(3.5, 2.7), layout="constrained")
+    taus = np.linspace(0, 1, 101); hs = []
+    for g in LEARNED:
+        if g not in data:
+            continue
+        scores = np.concatenate([matrix(data[g], "jitter", s).mean(axis=1) for s in SIGMAS])
+        label, col, mk, ls = STYLE[g]
+        h, = ax.plot(100 * taus, [100 * (scores >= t).mean() for t in taus], color=col, ls=ls, marker=mk, markevery=(LEARNED.index(g) * 5, 20), label=label)
+        hs.append(h)
+    ax.set(xlabel="Success rate level (%)", ylabel="Runs at or above (%)", ylim=(-4, 104))
+    fig.legend(handles=hs, loc="outside lower center", ncols=1)
+    save(fig, folder, f"fig_profile_{tag}")
+
+
+# ----------------------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
+    a = ap.parse_args()
+    root = a.results
+    tabs, figs = os.path.join(root, "tables"), os.path.join(root, "figures")
+    os.makedirs(tabs, exist_ok=True)
+    style()
+
+    def write(df, name):
+        if len(df):
+            df.to_csv(os.path.join(tabs, name), index=False, float_format="%.4f"); print("  table:", name, f"({len(df)} rows)")
+
+    planned = load_set(os.path.join(root, "eval"))
+    write(training_table(root), "training_runs.csv")
+    fig_learning_curves(root, planned, figs, np.random.default_rng(1))
+
+    for tag, folder, seed in (("planned", "eval", 10), ("confirm", "eval_confirm", 20)):
+        data = planned if tag == "planned" else load_set(os.path.join(root, folder))
+        missing = [g for g in GROUPS if g not in data]
+        if missing:
+            print(f"{tag}: not complete yet, skipped (missing {', '.join(missing)})"); continue
+        print(f"{tag} test set:")
+        rng = np.random.default_rng(seed)
+        st = success_table(data, rng); write(st, f"success_{tag}.csv")
+        comp = comparison_table(data, rng); write(comp, f"comparisons_{tag}.csv")
+        pred = pd.DataFrame([dict(sigma_mm=s, predicted_3d=predicted_offset_success(s), predicted_xy_only=predicted_offset_success(s, 2)) for s in SIGMAS])
+        write(pred, "offset_prediction.csv")
+        write(value_table(data), f"value_estimates_{tag}.csv"); write(axis_error_table(data), f"axis_errors_{tag}.csv")
+        fig_robustness(st, data, figs, tag, ["td3_clean", "ddpg_clean", "td3_clean_avg", "scripted"], "fig_robustness")
+        fig_noise_training(comp, figs, tag); fig_profile(data, figs, tag)
+        vt = value_table(data)
+        if len(vt):
+            fig_values(vt, figs)
+
+    axes = load_set(os.path.join(root, "eval_axes"))
+    if all(g in axes for g in ("td3_clean", "td3_jit2", "td3_jit5", "scripted")):
+        print("axes test set:")
+        at, ac = axes_table(axes, np.random.default_rng(30)); write(at, "success_axes.csv"); write(ac, "comparisons_axes.csv")
+        fig_axes(at, figs)
+    else:
+        print("axes: not complete yet, skipped")
+    fig_traces(root, figs)
+    print("done. Tables in", tabs, "and figures in", figs)
+
+
+if __name__ == "__main__":
+    main()
