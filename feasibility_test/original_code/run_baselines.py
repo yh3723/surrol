@@ -2,24 +2,29 @@
 # Use exactly like `python -m baselines.run ...` (the command in the authors' run/*.sh files).
 # It does two things the authors' own (unpublished) modified packages did for them:
 #   1. registers the SurRoL environments with gym and tells Baselines they are goal-based robotics tasks;
-#   2. on machines without the Linux-only EGL renderer (macOS), skips loading it. Rendering is not used for
-#      state-based training. No file of SurRoL or Baselines is changed.
-import sys, warnings, pkgutil
+#   2. skips the Linux-only EGL renderer where it is missing (see egl_skip.py);
+#   3. lets Baselines read the demonstration file under NumPy 1.16.3 or newer (allow_pickle).
+import sys, warnings
 warnings.filterwarnings("ignore")
-import pybullet as p
-
-_get_loader, _load_plugin = pkgutil.get_loader, p.loadPlugin
-class _NoEGL:
-    def get_filename(self):
-        return ""
-pkgutil.get_loader = lambda name: (_get_loader(name) or _NoEGL()) if name == "eglRenderer" else _get_loader(name)
-p.loadPlugin = lambda path, *a, **k: -1 if path == "" else _load_plugin(path, *a, **k)
-
+import egl_skip  # noqa
+import numpy as np
+# Baselines loads the demonstration file with numpy.load, which refuses such files since NumPy 1.16.3 unless
+# allow_pickle=True is given. The file is the one made here by the authors' own script.
+_np_load = np.load
+np.load = lambda *a, **k: _np_load(*a, **{**{"allow_pickle": True}, **k})
 import surrol.gym  # noqa: registers NeedleReach-v0 etc. with gym (also in worker processes)
 
 if __name__ == "__main__":
+    import os
     import gym
     import baselines.run as br
+    # Public Baselines reads its HER settings in an order (her.py: prepare_params, then params.update(kwargs)) that
+    # makes --batch_size on the command line have no effect: the batch stays at the default of 256. To run the
+    # authors' command with the batch size it names, set ORIG_FORCE_BATCH (for example 1024): the default itself
+    # is then changed before Baselines starts. Without the variable nothing is changed.
+    if os.environ.get("ORIG_FORCE_BATCH"):
+        from baselines.her.experiment import config as her_config
+        her_config.DEFAULT_PARAMS["batch_size"] = int(os.environ["ORIG_FORCE_BATCH"])
     for e in gym.envs.registry.all():
         if "surrol" in str(e.entry_point):
             br._game_envs["robotics"].add(e.id)

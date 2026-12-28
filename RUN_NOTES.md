@@ -157,3 +157,36 @@ runs: 76.7, 93.3, 80.0, 86.7, 93.3 %). (3) Paper, Fig. 5 read by eye: HER alone 
 - The first authors'-code run on Claude's Linux machine (see above) was stopped by the system at epoch 15 of 50:
   test success 1.00 from epoch 4 to epoch 15.
 - Reference checklist and Lecture 8 Sections 3 and 4 covered with Yasmina today.
+
+## 28 Dec 2026, 15:30 to 15:36: the authors' original training code runs on the Mac
+
+`bash feasibility_test/original_code/setup_original_code.sh` (run by Yasmina). Environment `surrol37`: Intel builds
+of Python 3.7, TensorFlow 1.14.0, gym 0.15.6, OpenAI Baselines (commit ea25b9e) and SurRoL branch main (a903fa6),
+run through Apple's Rosetta translation on the M5 MacBook Pro. The 2-epoch smoke test of the authors' HER training
+on NeedleReach (`run_baselines.py --num_env=2 --alg=her --env=NeedleReach-v0 --num_timesteps=4000 --n_cycles=20
+--seed=0`) completed: test success 0.00 and 0.10 after epochs 0 and 1 (log in `original_code/logs/smoke_test/`).
+The same command with the same seed gave 0.55 and 0.45 on Claude's Linux machine, so runs are not identical across
+the two machines; two epochs say nothing about final performance. This is a set-up test, not a reported result.
+Pushed before it: commit 5c255f2 (predictions for the value-estimate ablations and the version check).
+
+## 28 Dec 2026, 17:40: long batch started; script for the full original-code runs prepared
+
+- 17:40 Yasmina started `caffeinate -i sh run_tonight.sh` (2021 version check, then the value-estimate ablations).
+- `feasibility_test/original_code/run_original_code.sh` (not yet run): the authors' own training code on the Mac,
+  5 seeds each, 100,000 steps: (A) NeedleReach, HER, settings of the authors' `run/her_ecmreach.sh` with the task
+  name changed; (B) NeedlePick, HER + demonstrations, the authors' `run/herdemo_needlepick.sh` unchanged; (C) as B
+  with the batch size forced to 1024. Results go to `original_code/runs/`. Tested on Claude's Linux machine with one
+  seed and 2 epochs per variant (all three ran; no reported result).
+- Found while testing, in the source of public OpenAI Baselines (commit ea25b9e, `baselines/her/her.py`):
+  `prepare_params` copies the default batch size (256) into the DDPG settings at line 119, and the command-line
+  settings are applied only afterwards (`params.update(kwargs)`, line 124). So `--batch_size=1024` in the authors'
+  NeedlePick command has no effect in public Baselines: training uses batches of 256, of which 128 are demonstration
+  samples (the run log prints `_batch_size: 256`). `--random_eps`, `--noise_eps`, `--n_cycles` and the demonstration
+  settings do take effect. The authors' README says they used a modified Baselines, which is not published, so the
+  batch size they actually trained with is not known. Our re-implementation (`experiment/needlepick.py`) uses 1024
+  with 128 demonstration samples, as the command reads. Variant C tests the 1024 reading with the authors' code.
+- Three compatibility steps are needed to run the authors' commands with the public packages, all in wrapper files
+  and none changing SurRoL or Baselines: register the environments with gym; let Baselines read the demonstration
+  file under NumPy >= 1.16.3 (`allow_pickle`); skip the Linux-only EGL renderer on macOS. The authors'
+  demonstration script opens a simulator window; `make_demos.py` runs it without one. It sets no random seed, so
+  the demonstration file is saved with the runs (`runs/data_NeedlePick-v0_random_100.npz`, with its md5).
