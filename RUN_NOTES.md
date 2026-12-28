@@ -3,7 +3,7 @@
 What was run, why, and what happened, including what did not work. This is the record the brief asks for (Section 7, "Run and record"). Times are local (Dubai, UTC+4). Raw results are in `feasibility_test/` (test runs) and `experiment/results/` (main experiment).
 
 Hardware: MacBook Pro 14-inch, Apple M5 chip, 16 GB memory, macOS Tahoe 26.2 (arm64), CPU only.
-Software (main experiment): Python 3.10.15, PyTorch 2.14.1, Stable-Baselines3 2.9.2, Gymnasium 1.4.0, NumPy 2.2.6, PyBullet (conda-forge; version to record), SurRoL commit 10f7c8fbb8f6585cb41e09a2ff9231b126266765.
+Software (main experiment): Python 3.10.15, PyTorch 2.14.1, Stable-Baselines3 2.9.2, Gymnasium 1.4.0, NumPy 2.2.6, PyBullet 3.2.5 (conda-forge), SurRoL commit 10f7c8fbb8f6585cb41e09a2ff9231b126266765.
 Tools: scripts were written by Claude (Anthropic) and some commands were run through the Claude desktop app; see the AI acknowledgement in the README.
 
 ## Set-up (December)
@@ -73,7 +73,64 @@ Tools: scripts were written by Claude (Anthropic) and some commands were run thr
 - **27 Dec, first look at the NeedlePick results** (check run of `make_figures.py` on a copy of the files; the numbers for the paper come from running it on the Mac). Against the hypotheses fixed that morning: N1 (2 mm jitter costs at least 20 points) narrowly not met: drop 19.7 points, 95% interval 11.5 to 27.0. N2 (offset at least 10 points worse than jitter): met at 2 mm (15.7 points, interval 8.6 to 22.5), not met at 3 mm (8.1 points, interval 2.6 to 13.7). N3: met in all three parts (running mean: success 0% in every setting, a loss of 67.3 points with no error; exponential average: 1.9 points lost with no error, 14.4 points gained under 2 mm jitter). By the rule written before the tests, N1 not being met means no NeedlePick policy is trained with noise. Scripted controller: 0% under every jitter size; under offset 57.0, 30.0, 12.0, 5.5 and 1.5% at 0.5, 1, 2, 3 and 5 mm, below the learned policies from 1 mm upwards.
 - **27 Dec 18:08 to 19:32, TD3 with one critic** (`python experiment.py train --parallel 3 && python experiment.py confirm --parallel 3 && python make_figures.py`). Five training runs, about 15 min each, all at 100% success in the last check; five 200-episode confirmation tests; then all tables and figures remade, now including NeedlePick (15 tables in `results/tables/`). No errors. Result (`results/tables/comparisons_confirm.csv`, `value_estimates_confirm.csv`): success with one critic equals success with two critics at every error setting (differences within 2.4 points, all 95% intervals include zero). Critic's value at the first step minus the return obtained: DDPG +0.04, TD3 with one critic -3.06, TD3 with two critics -3.39. So the second critic accounts for only about 0.3 of TD3's low estimate; the rest comes from target noise or the delayed actor, which were not separated.
 - **27 Dec, NeedlePick official tables** (`results/tables/needlepick_comparisons.csv`): identical to the first look above. N1 not met (19.7 points, threshold 20); N2 met at 2 mm, not at 3 mm; N3 met. By the rule fixed before the tests, no NeedlePick policy is trained with noise.
+- **Pushes:** 27 Dec 18:09 (commit 1b191d7: NeedlePick training and tests with errors, script updates) and 28 Dec 12:28 (TD3 one-critic ablation, NeedlePick tables and figures, design document). All results, tables, figures and scripts up to 27 Dec are in the repository.
+- **28 Dec, reproduction table to be completed** (`feasibility_test/run_reproduction.sh`, written 28 Dec). The paper's claim is that the grasping tasks fail without demonstrations and are learned with them. Until now each grasping task had only one of the two cells. The script runs, with the authors' settings and 100,000 steps: GauzeRetrieve with demonstrations (seeds 0-4), NeedlePick without demonstrations (seeds 0-4), and GauzeRetrieve without demonstrations for seeds 3-4 (seeds 0-2 were run on 26 Dec), so that every cell has 5 seeds. These runs use the earlier script `train_surrol_herdemo.py`, in which check episodes re-seed the training random numbers; the NeedlePick-with-demonstrations cell uses `experiment/needlepick.py`, where that was fixed. Results are learning curves with 30 check episodes per point.
+- **28 Dec, second audit against the brief** (Claude doc "RL coursework - audit against the brief", section "Re-audit, 28 December"). Of the 13 problems of 26 Dec, nine are fixed, three partly and one is open. Twelve new points, the main ones: the paper is not started; the method must be explained in Yasmina's own words; the authors' original training code (OpenAI Baselines, TensorFlow 1.14) has never been run; no reference has been verified; no set-up script, environment file or full README yet.
 
 ## Still to run
 
-Nothing planned. All runs in the design document are done (27 Dec 19:32). Remaining work: push, settings table, literature table with checked references, environment file, set-up script, README, the paper.
+1. `sh run_reproduction.sh` in `feasibility_test/` (12 runs, 3 at a time, about 2 hours).
+
+## 28 Dec 2026: which version of SurRoL we use, and a first test of the authors' own training code
+
+Found by Claude on 28 Dec while preparing the original-code check. Nothing here is a reported result.
+
+1. Version of the simulator. Our clone (commit 10f7c8f, 11 Aug 2025) is the repository's default branch,
+   `SR-VPPV`. The repository README says the IROS 2021 code is on branch `main` (last commit a903fa6,
+   28 Jun 2023). The task files we use (`*_org.py` in `Benchmark/state_based/surrol/tasks`) differ from
+   the 2021 files:
+   - all three tasks: an endoscope arm (ECM) and a camera view are added to the scene; the shared arm file
+     `psm_env.py` limits the yaw change per step to 20 degrees (2021: 30 degrees);
+   - NeedlePick: `haptic = True` makes `_meet_contact_constraint_requirement` always true, so the needle is
+     attached to the gripper as soon as both jaws touch it (2021: only after the needle is lifted); the
+     contact test in `psm_env.py` was also rewritten (both jaws must touch a rigid object).
+   NeedleReach's task logic is otherwise the same. Effect on our numbers: not yet measured.
+   To do: say this in the paper's settings table; test NeedleReach and NeedlePick on the 2021 files.
+2. Authors' training code. Installed on a Linux x86_64 machine (Claude's cloud workspace: Ubuntu 24.04,
+   2 cores, Python 3.7.12, TensorFlow 1.14.0, gym 0.15.6, OpenAI Baselines commit ea25b9e, SurRoL `main`).
+   Command: `run_baselines.py --num_env=2 --alg=her --env=NeedleReach-v0 --num_timesteps=1e5 --n_cycles=20 --seed=0`
+   (the settings of the authors' `run/her_ecmreach.sh`, with NeedleReach). It trains: test success rate by
+   epoch 0.15, 0.60, 0.95, 0.65, then 1.00 from epoch 4 to at least epoch 10 (about 40 s per epoch).
+   One seed, launched by the agent, on the agent's machine. Recipe: `feasibility_test/original_code/`.
+3. Reference checklist created (Claude Sheet "RL coursework - reference checklist"): 38 candidate
+   references; 29 arXiv records and 17 DOIs checked against arXiv/Crossref for title, authors and year (one more DOI found but its second check did not run).
+   What each paper says is NOT yet checked; Yasmina opens each one and records the date.
+
+4. Measured difference between the two versions (Claude's workspace, same start seeds and same actions, 28 Dec):
+   in the 2021 files the simulator runs for 0.25 s after each reset before the needle position is read
+   (`step(0.25)` in `surrol_env.py`), so the needle has settled on the tray; the default-branch files omit this
+   step. Result: the needle, and with it the NeedleReach target and the NeedlePick grasp point, is 2.27 mm lower
+   in the 2021 files (same in the table plane; the target height is constant across episodes in both versions).
+   With identical random actions the tool-tip positions are identical in NeedleReach. The task's own scripted
+   controller succeeds in 30 of 30 episodes in both versions, for NeedleReach and NeedlePick.
+5. Version check prepared: `experiment.py` and `needlepick.py` take `SURROL_VERSION=2021` (2021 release in
+   `SurRoL_2021/`, results in `experiment/results_2021/`; nothing in `results/` is read or changed; default
+   behaviour unchanged, checked). `experiment/run_2021_check.sh` clones branch `main` at a903fa6 and runs
+   NeedlePick training (5 seeds), NeedleReach training (td3_clean, ddpg_clean, 5 seeds each) and the planned
+   50-episode NeedleReach test. Not yet run.
+
+## 28 Dec 2026, 12:40 to about 14:35: reproduction table completed with 5 seeds per cell
+
+`sh feasibility_test/run_reproduction.sh` (script `train_surrol_herdemo.py`, DDPG + HER, 100,000 steps, default-branch
+SurRoL files, 3 runs at a time). Success rate in the last check of each run (30 episodes at 100,000 steps):
+
+| Task | Without demonstrations (authors' HER settings) | With 100 demonstrations (authors' HER+DEMO settings) |
+|---|---|---|
+| GauzeRetrieve | 0, 0, 0, 0, 0 % (0 % at all 20 checks of every seed; seeds 0-2 from 26 Dec, seeds 3-4 today) | 66.7, 60.0, 56.7, 63.3, 86.7 % (mean 66.7 %; all five today) |
+| NeedlePick | 0, 0, 0, 0, 0 % (0 % at all 20 checks of every seed; all five today) | not rerun today: the 5-seed result is the one of 27 Dec from `experiment/needlepick.py`, 80.5, 70.0, 74.0, 41.0, 71.0 % on 200 test episodes (mean 67.3 %) |
+
+Notes for the paper: (1) the NeedlePick-with-demonstrations cell comes from a different script and a larger test
+(200 episodes) than the other three cells (30-episode last check); say so under the table. (2) A 30-episode check is
+coarse (one episode = 3.3 points) and the last check of a run swings between checks (best checks of the GauzeRetrieve
+runs: 76.7, 93.3, 80.0, 86.7, 93.3 %). (3) Paper, Fig. 5 read by eye: HER alone 0 on both tasks; HER+DEMO about
+0.78 on GauzeRetrieve and about 0.55 on NeedlePick at 50 epochs. (4) `train_surrol_herdemo.py` saves no policies.

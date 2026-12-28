@@ -49,8 +49,13 @@ SETTINGS (fixed before the main runs; see the design doc)
 import os, sys, time, json, csv, argparse, pickle, subprocess, platform, types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SURROL = os.path.join(os.path.dirname(HERE), "SurRoL", "Benchmark", "state_based")
-RESULTS = os.path.join(HERE, "results")
+# Added 28 Dec (version check): SURROL_VERSION=2021 runs the same code on the IROS 2021 release of SurRoL (branch
+# "main", cloned into SurRoL_2021/) instead of the repository's default branch (SurRoL/, commit 10f7c8f), and writes
+# to results_2021/. Nothing in results/ is read or changed in that mode.
+V2021 = os.environ.get("SURROL_VERSION", "") == "2021"
+SURROL = os.path.join(os.path.dirname(HERE), "SurRoL_2021") if V2021 else os.path.join(os.path.dirname(HERE), "SurRoL", "Benchmark", "state_based")
+SURROL_REPO = SURROL if V2021 else os.path.dirname(os.path.dirname(SURROL))
+RESULTS = os.path.join(HERE, "results_2021" if V2021 else "results")
 
 # --- fixed experiment settings -------------------------------------------------------------------
 MAX_T = 50
@@ -63,6 +68,9 @@ CONDITIONS = {                  # name: (algorithm, training jitter in mm)
     "td3_1critic": ("td3_1critic", 0.0),   # added 27 Dec (ablation): TD3 with one critic instead of two, nothing else changed
 }
 ADDED_LATER = ("td3_1critic",)  # not part of the planned 50-episode test; tested on the confirmation episodes only
+if V2021:                       # version check: the two conditions trained without noise, unless ONLY_CONDS names others
+    _only = os.environ.get("ONLY_CONDS", "td3_clean,ddpg_clean").split(",")
+    CONDITIONS = {k: v for k, v in CONDITIONS.items() if k in _only}
 SEEDS = [0, 1, 2, 3, 4]
 BUDGET = 50_000
 EVAL_AT = sorted(set(list(range(2000, 20001, 2000)) + list(range(30000, BUDGET + 1, 10000))))  # epochs 1-10, 15, 20, 25
@@ -84,6 +92,14 @@ def _cached_texture(path, *a, **k):          # fix: SurRoL reloads textures on e
         _textures[path] = _load_texture(path, *a, **k)
     return _textures[path]
 p.loadTexture = _cached_texture
+if V2021:   # the 2021 files load the Linux-only EGL renderer without checking that it exists; skip it where it is missing (macOS)
+    import pkgutil
+    _get_loader, _load_plugin = pkgutil.get_loader, p.loadPlugin
+    class _NoEGL:
+        def get_filename(self):
+            return ""
+    pkgutil.get_loader = lambda name: (_get_loader(name) or _NoEGL()) if name == "eglRenderer" else _get_loader(name)
+    p.loadPlugin = lambda path, *a, **k: -1 if path == "" else _load_plugin(path, *a, **k)
 _mpm = types.ModuleType("MPM"); _mpm.mpm3d = types.ModuleType("MPM.mpm3d")   # fix: soft-body module not needed;
 sys.modules.setdefault("MPM", _mpm); sys.modules.setdefault("MPM.mpm3d", _mpm.mpm3d)  # it crashes in background processes on macOS
 import gymnasium as gym
@@ -93,7 +109,10 @@ from gymnasium import spaces
 class NeedleReachEnv(gym.Env):
     """SurRoL NeedleReach (old gym API) -> Gymnasium API; fixed 50-step episodes."""
     def __init__(self):
-        from surrol.tasks.needle_reach_org import NeedleReach
+        if V2021:
+            from surrol.tasks.needle_reach import NeedleReach        # the 2021 release has one file per task
+        else:
+            from surrol.tasks.needle_reach_org import NeedleReach
         self.env = NeedleReach()
         o = self.env.reset()
         self.observation_space = spaces.Dict({k: spaces.Box(-np.inf, np.inf, np.shape(v), np.float32) for k, v in o.items()})
@@ -186,10 +205,11 @@ def versions():
         except Exception:
             v[m] = "?"
     try:
-        v["surrol_commit"] = subprocess.check_output(["git", "-C", os.path.dirname(os.path.dirname(SURROL)), "rev-parse", "HEAD"],
+        v["surrol_commit"] = subprocess.check_output(["git", "-C", SURROL_REPO, "rev-parse", "HEAD"],
                                                      stderr=subprocess.DEVNULL, text=True).strip()
     except Exception:
         v["surrol_commit"] = "?"
+    v["surrol_files"] = "IROS 2021 release (branch main, SurRoL_2021/)" if V2021 else "default branch (SurRoL/Benchmark/state_based, *_org.py task files)"
     return v
 
 

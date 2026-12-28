@@ -8,3 +8,4 @@ __pycache__/
 .ipynb_checkpoints/
 # The paper stays out of the public repository until it has been marked (brief, Section 10)
 paper/
+SurRoL_2021/
