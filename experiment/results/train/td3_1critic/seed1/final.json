@@ -1,0 +1,9 @@
+{
+  "condition": "td3_1critic",
+  "seed": 1,
+  "steps": 50000,
+  "train_minutes": 14.81,
+  "final_curve_success": 1.0,
+  "final_curve_dist_mm": 1.2146,
+  "finished": "2026-12-27 18:24:05"
+}
