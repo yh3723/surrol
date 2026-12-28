@@ -1,0 +1,643 @@
+Logging to /Users/yasmina/Documents/RL-coursework/feasibility_test/original_code/runs/needlereach_her_seed2
+T: 50
+_Q_lr: 0.001
+_action_l2: 1.0
+_batch_size: 256
+_buffer_size: 1000000
+_clip_obs: 200.0
+_hidden: 256
+_layers: 3
+_max_u: 1.0
+_network_class: baselines.her.actor_critic:ActorCritic
+_norm_clip: 5
+_norm_eps: 0.01
+_pi_lr: 0.001
+_polyak: 0.95
+_relative_goals: False
+_scope: ddpg
+aux_loss_weight: 0.0078
+bc_loss: 0
+ddpg_params: {'buffer_size': 1000000, 'hidden': 256, 'layers': 3, 'network_class': 'baselines.her.actor_critic:ActorCritic', 'polyak': 0.95, 'batch_size': 256, 'Q_lr': 0.001, 'pi_lr': 0.001, 'norm_eps': 0.01, 'norm_clip': 5, 'max_u': 1.0, 'action_l2': 1.0, 'clip_obs': 200.0, 'scope': 'ddpg', 'relative_goals': False}
+demo_batch_size: 128
+env_name: NeedleReach-v0
+gamma: 0.98
+make_env: <function prepare_params.<locals>.make_env at 0x7fc2d88eccb0>
+n_batches: 40
+n_cycles: 20
+n_test_rollouts: 10
+noise_eps: 0.2
+num_demo: 100
+prm_loss_weight: 0.001
+q_filter: 0
+random_eps: 0.3
+replay_k: 4
+replay_strategy: future
+rollout_batch_size: 2
+test_with_polyak: False
+
+*** Warning ***
+You are running HER with just a single MPI worker. This will work, but the experiments that we report in Plappert et al. (2018, https://arxiv.org/abs/1802.09464) were obtained with --num_cpu 19. This makes a significant difference and if you are looking to reproduce those results, be aware of this. Please also refer to https://github.com/openai/baselines/issues/314 for further details.
+****************
+
+Creating a DDPG agent with action space 5 x 1.0...
+Training...
+---------------------------------
+| epoch              | 0        |
+| stats_g/mean       | 2.13     |
+| stats_g/std        | 0.12     |
+| stats_o/mean       | 0.931    |
+| stats_o/std        | 0.0563   |
+| test/episode       | 20       |
+| test/mean_Q        | -2.01    |
+| test/success_rate  | 0        |
+| train/episode      | 40       |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 1        |
+| stats_g/mean       | 2.13     |
+| stats_g/std        | 0.112    |
+| stats_o/mean       | 0.931    |
+| stats_o/std        | 0.0477   |
+| test/episode       | 40       |
+| test/mean_Q        | -2.51    |
+| test/success_rate  | 0.6      |
+| train/episode      | 80       |
+| train/success_rate | 0.025    |
+---------------------------------
+---------------------------------
+| epoch              | 2        |
+| stats_g/mean       | 2.13     |
+| stats_g/std        | 0.111    |
+| stats_o/mean       | 0.931    |
+| stats_o/std        | 0.0605   |
+| test/episode       | 60       |
+| test/mean_Q        | -3.49    |
+| test/success_rate  | 0.05     |
+| train/episode      | 120      |
+| train/success_rate | 0.05     |
+---------------------------------
+---------------------------------
+| epoch              | 3        |
+| stats_g/mean       | 2.12     |
+| stats_g/std        | 0.111    |
+| stats_o/mean       | 0.927    |
+| stats_o/std        | 0.0882   |
+| test/episode       | 80       |
+| test/mean_Q        | -4.2     |
+| test/success_rate  | 0.15     |
+| train/episode      | 160      |
+| train/success_rate | 0.175    |
+---------------------------------
+---------------------------------
+| epoch              | 4        |
+| stats_g/mean       | 2.12     |
+| stats_g/std        | 0.112    |
+| stats_o/mean       | 0.926    |
+| stats_o/std        | 0.0974   |
+| test/episode       | 100      |
+| test/mean_Q        | -3.07    |
+| test/success_rate  | 0.8      |
+| train/episode      | 200      |
+| train/success_rate | 0.2      |
+---------------------------------
+---------------------------------
+| epoch              | 5        |
+| stats_g/mean       | 2.11     |
+| stats_g/std        | 0.112    |
+| stats_o/mean       | 0.926    |
+| stats_o/std        | 0.106    |
+| test/episode       | 120      |
+| test/mean_Q        | -2.14    |
+| test/success_rate  | 0.95     |
+| train/episode      | 240      |
+| train/success_rate | 0.4      |
+---------------------------------
+---------------------------------
+| epoch              | 6        |
+| stats_g/mean       | 2.1      |
+| stats_g/std        | 0.111    |
+| stats_o/mean       | 0.924    |
+| stats_o/std        | 0.112    |
+| test/episode       | 140      |
+| test/mean_Q        | -1.91    |
+| test/success_rate  | 0.9      |
+| train/episode      | 280      |
+| train/success_rate | 0.4      |
+---------------------------------
+---------------------------------
+| epoch              | 7        |
+| stats_g/mean       | 2.1      |
+| stats_g/std        | 0.111    |
+| stats_o/mean       | 0.922    |
+| stats_o/std        | 0.117    |
+| test/episode       | 160      |
+| test/mean_Q        | -0.91    |
+| test/success_rate  | 1        |
+| train/episode      | 320      |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 8        |
+| stats_g/mean       | 2.09     |
+| stats_g/std        | 0.109    |
+| stats_o/mean       | 0.922    |
+| stats_o/std        | 0.122    |
+| test/episode       | 180      |
+| test/mean_Q        | -0.67    |
+| test/success_rate  | 1        |
+| train/episode      | 360      |
+| train/success_rate | 0.5      |
+---------------------------------
+---------------------------------
+| epoch              | 9        |
+| stats_g/mean       | 2.09     |
+| stats_g/std        | 0.108    |
+| stats_o/mean       | 0.921    |
+| stats_o/std        | 0.129    |
+| test/episode       | 200      |
+| test/mean_Q        | -0.58    |
+| test/success_rate  | 1        |
+| train/episode      | 400      |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 10       |
+| stats_g/mean       | 2.08     |
+| stats_g/std        | 0.107    |
+| stats_o/mean       | 0.918    |
+| stats_o/std        | 0.128    |
+| test/episode       | 220      |
+| test/mean_Q        | -0.586   |
+| test/success_rate  | 1        |
+| train/episode      | 440      |
+| train/success_rate | 0.325    |
+---------------------------------
+---------------------------------
+| epoch              | 11       |
+| stats_g/mean       | 2.08     |
+| stats_g/std        | 0.105    |
+| stats_o/mean       | 0.917    |
+| stats_o/std        | 0.129    |
+| test/episode       | 240      |
+| test/mean_Q        | -0.538   |
+| test/success_rate  | 1        |
+| train/episode      | 480      |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 12       |
+| stats_g/mean       | 2.08     |
+| stats_g/std        | 0.103    |
+| stats_o/mean       | 0.917    |
+| stats_o/std        | 0.13     |
+| test/episode       | 260      |
+| test/mean_Q        | -0.47    |
+| test/success_rate  | 1        |
+| train/episode      | 520      |
+| train/success_rate | 0.525    |
+---------------------------------
+---------------------------------
+| epoch              | 13       |
+| stats_g/mean       | 2.08     |
+| stats_g/std        | 0.102    |
+| stats_o/mean       | 0.915    |
+| stats_o/std        | 0.136    |
+| test/episode       | 280      |
+| test/mean_Q        | -0.501   |
+| test/success_rate  | 1        |
+| train/episode      | 560      |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 14       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.1      |
+| stats_o/mean       | 0.915    |
+| stats_o/std        | 0.138    |
+| test/episode       | 300      |
+| test/mean_Q        | -0.471   |
+| test/success_rate  | 1        |
+| train/episode      | 600      |
+| train/success_rate | 0.5      |
+---------------------------------
+---------------------------------
+| epoch              | 15       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.0987   |
+| stats_o/mean       | 0.915    |
+| stats_o/std        | 0.139    |
+| test/episode       | 320      |
+| test/mean_Q        | -0.441   |
+| test/success_rate  | 1        |
+| train/episode      | 640      |
+| train/success_rate | 0.525    |
+---------------------------------
+---------------------------------
+| epoch              | 16       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.0973   |
+| stats_o/mean       | 0.915    |
+| stats_o/std        | 0.138    |
+| test/episode       | 340      |
+| test/mean_Q        | -0.362   |
+| test/success_rate  | 1        |
+| train/episode      | 680      |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 17       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.0961   |
+| stats_o/mean       | 0.914    |
+| stats_o/std        | 0.138    |
+| test/episode       | 360      |
+| test/mean_Q        | -0.389   |
+| test/success_rate  | 1        |
+| train/episode      | 720      |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 18       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.095    |
+| stats_o/mean       | 0.914    |
+| stats_o/std        | 0.138    |
+| test/episode       | 380      |
+| test/mean_Q        | -0.353   |
+| test/success_rate  | 1        |
+| train/episode      | 760      |
+| train/success_rate | 0.4      |
+---------------------------------
+---------------------------------
+| epoch              | 19       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.0939   |
+| stats_o/mean       | 0.914    |
+| stats_o/std        | 0.138    |
+| test/episode       | 400      |
+| test/mean_Q        | -0.361   |
+| test/success_rate  | 1        |
+| train/episode      | 800      |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 20       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0929   |
+| stats_o/mean       | 0.913    |
+| stats_o/std        | 0.136    |
+| test/episode       | 420      |
+| test/mean_Q        | -0.404   |
+| test/success_rate  | 1        |
+| train/episode      | 840      |
+| train/success_rate | 0.425    |
+---------------------------------
+---------------------------------
+| epoch              | 21       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0918   |
+| stats_o/mean       | 0.913    |
+| stats_o/std        | 0.136    |
+| test/episode       | 440      |
+| test/mean_Q        | -0.36    |
+| test/success_rate  | 1        |
+| train/episode      | 880      |
+| train/success_rate | 0.35     |
+---------------------------------
+---------------------------------
+| epoch              | 22       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0909   |
+| stats_o/mean       | 0.913    |
+| stats_o/std        | 0.135    |
+| test/episode       | 460      |
+| test/mean_Q        | -0.326   |
+| test/success_rate  | 1        |
+| train/episode      | 920      |
+| train/success_rate | 0.425    |
+---------------------------------
+---------------------------------
+| epoch              | 23       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0899   |
+| stats_o/mean       | 0.912    |
+| stats_o/std        | 0.135    |
+| test/episode       | 480      |
+| test/mean_Q        | -0.277   |
+| test/success_rate  | 1        |
+| train/episode      | 960      |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 24       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.089    |
+| stats_o/mean       | 0.912    |
+| stats_o/std        | 0.134    |
+| test/episode       | 500      |
+| test/mean_Q        | -0.326   |
+| test/success_rate  | 1        |
+| train/episode      | 1e+03    |
+| train/success_rate | 0.375    |
+---------------------------------
+---------------------------------
+| epoch              | 25       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0882   |
+| stats_o/mean       | 0.912    |
+| stats_o/std        | 0.135    |
+| test/episode       | 520      |
+| test/mean_Q        | -0.311   |
+| test/success_rate  | 1        |
+| train/episode      | 1.04e+03 |
+| train/success_rate | 0.4      |
+---------------------------------
+---------------------------------
+| epoch              | 26       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0873   |
+| stats_o/mean       | 0.912    |
+| stats_o/std        | 0.134    |
+| test/episode       | 540      |
+| test/mean_Q        | -0.315   |
+| test/success_rate  | 1        |
+| train/episode      | 1.08e+03 |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 27       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0865   |
+| stats_o/mean       | 0.912    |
+| stats_o/std        | 0.134    |
+| test/episode       | 560      |
+| test/mean_Q        | -0.323   |
+| test/success_rate  | 1        |
+| train/episode      | 1.12e+03 |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 28       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0857   |
+| stats_o/mean       | 0.912    |
+| stats_o/std        | 0.134    |
+| test/episode       | 580      |
+| test/mean_Q        | -0.326   |
+| test/success_rate  | 1        |
+| train/episode      | 1.16e+03 |
+| train/success_rate | 0.325    |
+---------------------------------
+---------------------------------
+| epoch              | 29       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0851   |
+| stats_o/mean       | 0.912    |
+| stats_o/std        | 0.137    |
+| test/episode       | 600      |
+| test/mean_Q        | -0.315   |
+| test/success_rate  | 1        |
+| train/episode      | 1.2e+03  |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 30       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0845   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.137    |
+| test/episode       | 620      |
+| test/mean_Q        | -0.319   |
+| test/success_rate  | 1        |
+| train/episode      | 1.24e+03 |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 31       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0839   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.138    |
+| test/episode       | 640      |
+| test/mean_Q        | -0.306   |
+| test/success_rate  | 1        |
+| train/episode      | 1.28e+03 |
+| train/success_rate | 0.575    |
+---------------------------------
+---------------------------------
+| epoch              | 32       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0833   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 660      |
+| test/mean_Q        | -0.322   |
+| test/success_rate  | 1        |
+| train/episode      | 1.32e+03 |
+| train/success_rate | 0.35     |
+---------------------------------
+---------------------------------
+| epoch              | 33       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0829   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.138    |
+| test/episode       | 680      |
+| test/mean_Q        | -0.32    |
+| test/success_rate  | 1        |
+| train/episode      | 1.36e+03 |
+| train/success_rate | 0.425    |
+---------------------------------
+---------------------------------
+| epoch              | 34       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0824   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 700      |
+| test/mean_Q        | -0.321   |
+| test/success_rate  | 1        |
+| train/episode      | 1.4e+03  |
+| train/success_rate | 0.5      |
+---------------------------------
+---------------------------------
+| epoch              | 35       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0819   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 720      |
+| test/mean_Q        | -0.345   |
+| test/success_rate  | 1        |
+| train/episode      | 1.44e+03 |
+| train/success_rate | 0.525    |
+---------------------------------
+---------------------------------
+| epoch              | 36       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0813   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.138    |
+| test/episode       | 740      |
+| test/mean_Q        | -0.313   |
+| test/success_rate  | 1        |
+| train/episode      | 1.48e+03 |
+| train/success_rate | 0.25     |
+---------------------------------
+---------------------------------
+| epoch              | 37       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0807   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.138    |
+| test/episode       | 760      |
+| test/mean_Q        | -0.38    |
+| test/success_rate  | 1        |
+| train/episode      | 1.52e+03 |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 38       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0802   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.14     |
+| test/episode       | 780      |
+| test/mean_Q        | -0.314   |
+| test/success_rate  | 1        |
+| train/episode      | 1.56e+03 |
+| train/success_rate | 0.35     |
+---------------------------------
+---------------------------------
+| epoch              | 39       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0797   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 800      |
+| test/mean_Q        | -0.289   |
+| test/success_rate  | 1        |
+| train/episode      | 1.6e+03  |
+| train/success_rate | 0.35     |
+---------------------------------
+---------------------------------
+| epoch              | 40       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0794   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 820      |
+| test/mean_Q        | -0.287   |
+| test/success_rate  | 1        |
+| train/episode      | 1.64e+03 |
+| train/success_rate | 0.3      |
+---------------------------------
+---------------------------------
+| epoch              | 41       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.079    |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 840      |
+| test/mean_Q        | -0.298   |
+| test/success_rate  | 1        |
+| train/episode      | 1.68e+03 |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 42       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0786   |
+| stats_o/mean       | 0.91     |
+| stats_o/std        | 0.139    |
+| test/episode       | 860      |
+| test/mean_Q        | -0.319   |
+| test/success_rate  | 1        |
+| train/episode      | 1.72e+03 |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 43       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0783   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 880      |
+| test/mean_Q        | -0.326   |
+| test/success_rate  | 1        |
+| train/episode      | 1.76e+03 |
+| train/success_rate | 0.375    |
+---------------------------------
+---------------------------------
+| epoch              | 44       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.078    |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 900      |
+| test/mean_Q        | -0.284   |
+| test/success_rate  | 1        |
+| train/episode      | 1.8e+03  |
+| train/success_rate | 0.525    |
+---------------------------------
+---------------------------------
+| epoch              | 45       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0776   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 920      |
+| test/mean_Q        | -0.356   |
+| test/success_rate  | 1        |
+| train/episode      | 1.84e+03 |
+| train/success_rate | 0.325    |
+---------------------------------
+---------------------------------
+| epoch              | 46       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0773   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 940      |
+| test/mean_Q        | -0.323   |
+| test/success_rate  | 1        |
+| train/episode      | 1.88e+03 |
+| train/success_rate | 0.375    |
+---------------------------------
+---------------------------------
+| epoch              | 47       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0769   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 960      |
+| test/mean_Q        | -0.342   |
+| test/success_rate  | 1        |
+| train/episode      | 1.92e+03 |
+| train/success_rate | 0.375    |
+---------------------------------
+---------------------------------
+| epoch              | 48       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0766   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.139    |
+| test/episode       | 980      |
+| test/mean_Q        | -0.34    |
+| test/success_rate  | 1        |
+| train/episode      | 1.96e+03 |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 49       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0761   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.14     |
+| test/episode       | 1e+03    |
+| test/mean_Q        | -0.274   |
+| test/success_rate  | 1        |
+| train/episode      | 2e+03    |
+| train/success_rate | 0.475    |
+---------------------------------

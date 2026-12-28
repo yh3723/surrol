@@ -190,3 +190,57 @@ Pushed before it: commit 5c255f2 (predictions for the value-estimate ablations a
   file under NumPy >= 1.16.3 (`allow_pickle`); skip the Linux-only EGL renderer on macOS. The authors'
   demonstration script opens a simulator window; `make_demos.py` runs it without one. It sets no random seed, so
   the demonstration file is saved with the runs (`runs/data_NeedlePick-v0_random_100.npz`, with its md5).
+
+## 28 Dec 17:40 to 29 Dec 01:27: results of the two long batches (both run by Yasmina on the Mac)
+
+### A. `run_tonight.sh` (17:40 to 20:37)
+
+1. NeedlePick on the 2021 release files, our code (`needlepick.py`, DDPG + HER + demonstrations, 100,000 steps,
+   about 19 min per run; 200 test episodes, start seeds 40000 to 40199): seed 0 9.5%, seed 1 55.5%, seed 2 25.5%,
+   seed 3 24.5%, seed 4 50.0%; mean 33.0% (95% seed-bootstrap interval 19 to 48). Scripted controller 99.5%.
+   Same code on the default-branch files (27 Dec): mean 67.3% (53 to 77). Difference -34 points (-53 to -14).
+   The warning "Joint position out of valid range!" (printed by `surrol/robots/arm.py`) occurs 3 to 55 times per run
+   on the 2021 files and 0 times on the default-branch files.
+2. NeedleReach on the 2021 release files, our code: `td3_clean` and `ddpg_clean`, 5 seeds each, all at 100% in the
+   last training check (about 8 min per run). Planned 50-episode test, mean success over seeds, default-branch
+   files -> 2021 files:
+   td3_clean: none 100->100; jitter 1/2/3/5/8 mm 100->100, 100->100, 86->87, 44->47, 16->20;
+   offset 1/2/3/5/8 mm 100->100, 81->80, 50->52, 17->20, 5->7.
+   ddpg_clean: none 100->100; jitter 96->100, 98->100, 95->96, 51->52, 32->33; offset 83->83, 56->54, 34->34,
+   13->14, 5->3.
+   td3_clean + running mean: none 100->100; jitter 100->100, 100->100, 100->100, 100->100, 98->99; offset as td3_clean.
+   scripted: none 100->100; jitter 100->100, 100->100, 98->98, 84->84, 52->54; offset 100->100, 84->80, 50->52,
+   20->20, 4->4.
+   (The 2021 policies are newly trained on the 2021 files; the test seeds and error draws are the same.)
+3. Value-estimate ablations (15 training runs, all at 100% in the last check; 200 confirmation episodes without
+   error; table `results/tables/value_estimates_ablations.csv`, figure `fig_value_ablations`). Critic's first
+   estimate minus the return obtained, mean of 5 seeds [95% seed-bootstrap interval]; difference from the parent:
+   ddpg_clean +0.04 [0.02, 0.06]; ddpg_nocap +0.39 [0.25, 0.59], difference +0.35 [0.21, 0.54];
+   td3_clean -3.39 [-3.52, -3.27]; td3_1critic -3.06, difference +0.33 [0.16, 0.51];
+   td3_delay1 -3.54 [-3.66, -3.41], difference -0.15 [-0.33, +0.02];
+   td3_notargetnoise -0.01 [-0.06, +0.03], difference +3.38 [3.25, 3.51]. Success without error 100% everywhere.
+   Against the predictions written before the runs: V1 (target noise, at least +1.5) supported; V2 (delay, within
+   1.0) supported; V3 (cap, at least +0.5) NOT met at the stated threshold: the direction is as predicted and the
+   interval excludes 0, but the size is +0.35.
+
+### B. `run_original_code.sh` (20:42 to 01:27): the authors' own code (Baselines ea25b9e, TensorFlow 1.14.0, SurRoL a903fa6)
+
+Environment as printed: Python 3.7.12 x86_64 (Rosetta), gym 0.15.6, NumPy 1.21.6. 100,000 steps = 50 epochs; success on
+20 test episodes after each epoch (`runs/<run>/progress.csv`). Demonstration file md5 4bb55946aa7b031b1273b03793d4e86a.
+- NeedleReach, HER, seeds 0-4: first epoch (counted from 0) with 100% test success: 3, 4, 7, 2, 2. After that every
+  epoch is at 100% except one (seed 3, last epoch, 65%). Paper, Fig. 5 read by eye: 100% at about epoch 13 to 14.
+- NeedlePick, HER + demonstrations, command unchanged (batch of 256 in effect): last epoch 65, 75, 70, 70, 80%
+  (mean 72%); mean of the last 5 epochs per seed 66, 69, 71, 42, 69% (mean 63.4%, interval 53 to 70).
+- NeedlePick, batch size forced to 1024: last epoch 80, 80, 45, 80, 90% (mean 75%); last 5 epochs 71, 74, 45, 81,
+  77% (mean 69.6%, interval 57 to 78). Difference 1024 minus 256 (last 5 epochs): +6 points (-8 to +20).
+- Paper: about 55% at 50 epochs (Fig. 5, by eye); 81.3 +/- 1.5% in Table III (200 episodes, training length not given).
+- "Joint position out of valid range!" warnings per run: 0 in NeedleReach; 3 to 242 in NeedlePick (also present in
+  our native runs on the 2021 files, see A1, so not specific to Rosetta).
+
+### What this shows, and what is open
+
+- NeedleReach: the authors' code, our code on the default-branch files and our code on the 2021 files agree.
+- NeedlePick: on the same 2021 files the authors' code reaches about 63 to 72%, our re-implementation 33%. The
+  re-implementation therefore does NOT match the authors' code on NeedlePick. On the default-branch files it
+  reaches 67%. Cause not yet known. The NeedlePick tests with position errors (N1 to N3) used our policies on the
+  default-branch files. To do: compare the two implementations line by line; decide what the paper reports.

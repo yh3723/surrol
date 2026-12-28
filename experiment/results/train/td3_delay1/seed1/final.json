@@ -1,0 +1,9 @@
+{
+  "condition": "td3_delay1",
+  "seed": 1,
+  "steps": 50000,
+  "train_minutes": 14.91,
+  "final_curve_success": 1.0,
+  "final_curve_dist_mm": 2.2657,
+  "finished": "2026-12-28 19:54:09"
+}

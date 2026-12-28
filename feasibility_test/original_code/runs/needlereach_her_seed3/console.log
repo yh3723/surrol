@@ -1,0 +1,687 @@
+pybullet build time: Jul 21 2022 19:52:47
+Logging to /Users/yasmina/Documents/RL-coursework/feasibility_test/original_code/runs/needlereach_her_seed3
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/run.py:106: The name tf.ConfigProto is deprecated. Please use tf.compat.v1.ConfigProto instead.
+
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/common/tf_util.py:53: The name tf.get_default_session is deprecated. Please use tf.compat.v1.get_default_session instead.
+
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/common/tf_util.py:70: The name tf.InteractiveSession is deprecated. Please use tf.compat.v1.InteractiveSession instead.
+
+2026-12-28 21:18:03.989620: I tensorflow/core/platform/cpu_feature_guard.cc:142] Your CPU supports instructions that this TensorFlow binary was not compiled to use: AVX2 FMA
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/common/misc_util.py:58: The name tf.set_random_seed is deprecated. Please use tf.compat.v1.set_random_seed instead.
+
+env_type: robotics
+pybullet build time: Jul 21 2022 19:52:47
+pybullet build time: Jul 21 2022 19:52:47
+Training her on robotics:NeedleReach-v0 with arguments 
+{'n_cycles': 20, 'network': 'mlp'}
+T: 50
+_Q_lr: 0.001
+_action_l2: 1.0
+_batch_size: 256
+_buffer_size: 1000000
+_clip_obs: 200.0
+_hidden: 256
+_layers: 3
+_max_u: 1.0
+_network_class: baselines.her.actor_critic:ActorCritic
+_norm_clip: 5
+_norm_eps: 0.01
+_pi_lr: 0.001
+_polyak: 0.95
+_relative_goals: False
+_scope: ddpg
+aux_loss_weight: 0.0078
+bc_loss: 0
+ddpg_params: {'buffer_size': 1000000, 'hidden': 256, 'layers': 3, 'network_class': 'baselines.her.actor_critic:ActorCritic', 'polyak': 0.95, 'batch_size': 256, 'Q_lr': 0.001, 'pi_lr': 0.001, 'norm_eps': 0.01, 'norm_clip': 5, 'max_u': 1.0, 'action_l2': 1.0, 'clip_obs': 200.0, 'scope': 'ddpg', 'relative_goals': False}
+demo_batch_size: 128
+env_name: NeedleReach-v0
+gamma: 0.98
+make_env: <function prepare_params.<locals>.make_env at 0x7f95f1734cb0>
+n_batches: 40
+n_cycles: 20
+n_test_rollouts: 10
+noise_eps: 0.2
+num_demo: 100
+prm_loss_weight: 0.001
+q_filter: 0
+random_eps: 0.3
+replay_k: 4
+replay_strategy: future
+rollout_batch_size: 2
+test_with_polyak: False
+
+*** Warning ***
+You are running HER with just a single MPI worker. This will work, but the experiments that we report in Plappert et al. (2018, https://arxiv.org/abs/1802.09464) were obtained with --num_cpu 19. This makes a significant difference and if you are looking to reproduce those results, be aware of this. Please also refer to https://github.com/openai/baselines/issues/314 for further details.
+****************
+
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/her/ddpg.py:87: The name tf.variable_scope is deprecated. Please use tf.compat.v1.variable_scope instead.
+
+Creating a DDPG agent with action space 5 x 1.0...
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/her/util.py:66: dense (from tensorflow.python.layers.core) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use keras.layers.dense instead.
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a54cd10>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a54cd10>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdfd50>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdfd50>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdfd50>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdfd50>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f1d4d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f1d4d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a54cc90>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a54cc90>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f99c50>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f99c50>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f99c50>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f99c50>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1d59650>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1d59650>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f99c50>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f99c50>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdff10>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdff10>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f99c50>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619f99c50>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdff10>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdff10>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1ed5ed0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1ed5ed0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2ea610>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2ea610>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2f5c10>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2f5c10>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2f5c10>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2f5c10>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2eab90>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2eab90>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1ed5a50>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1ed5a50>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1ed5a50>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1ed5a50>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1ed5f90>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f95f1ed5f90>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619ef0bd0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619ef0bd0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619ef0bd0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9619ef0bd0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdf310>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f9609fdf310>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2eab90>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7f960a2eab90>>: AttributeError: module 'gast' has no attribute 'Index'
+Training...
+---------------------------------
+| epoch              | 0        |
+| stats_g/mean       | 2.12     |
+| stats_g/std        | 0.128    |
+| stats_o/mean       | 0.928    |
+| stats_o/std        | 0.0539   |
+| test/episode       | 20       |
+| test/mean_Q        | -1.94    |
+| test/success_rate  | 0        |
+| train/episode      | 40       |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 1        |
+| stats_g/mean       | 2.12     |
+| stats_g/std        | 0.116    |
+| stats_o/mean       | 0.929    |
+| stats_o/std        | 0.0454   |
+| test/episode       | 40       |
+| test/mean_Q        | -2.7     |
+| test/success_rate  | 0.3      |
+| train/episode      | 80       |
+| train/success_rate | 0.025    |
+---------------------------------
+---------------------------------
+| epoch              | 2        |
+| stats_g/mean       | 2.12     |
+| stats_g/std        | 0.117    |
+| stats_o/mean       | 0.928    |
+| stats_o/std        | 0.0636   |
+| test/episode       | 60       |
+| test/mean_Q        | -2.28    |
+| test/success_rate  | 1        |
+| train/episode      | 120      |
+| train/success_rate | 0.175    |
+---------------------------------
+---------------------------------
+| epoch              | 3        |
+| stats_g/mean       | 2.11     |
+| stats_g/std        | 0.117    |
+| stats_o/mean       | 0.927    |
+| stats_o/std        | 0.0773   |
+| test/episode       | 80       |
+| test/mean_Q        | -2.13    |
+| test/success_rate  | 1        |
+| train/episode      | 160      |
+| train/success_rate | 0.125    |
+---------------------------------
+---------------------------------
+| epoch              | 4        |
+| stats_g/mean       | 2.1      |
+| stats_g/std        | 0.116    |
+| stats_o/mean       | 0.923    |
+| stats_o/std        | 0.104    |
+| test/episode       | 100      |
+| test/mean_Q        | -1.33    |
+| test/success_rate  | 1        |
+| train/episode      | 200      |
+| train/success_rate | 0.325    |
+---------------------------------
+---------------------------------
+| epoch              | 5        |
+| stats_g/mean       | 2.1      |
+| stats_g/std        | 0.115    |
+| stats_o/mean       | 0.923    |
+| stats_o/std        | 0.113    |
+| test/episode       | 120      |
+| test/mean_Q        | -0.483   |
+| test/success_rate  | 1        |
+| train/episode      | 240      |
+| train/success_rate | 0.4      |
+---------------------------------
+---------------------------------
+| epoch              | 6        |
+| stats_g/mean       | 2.09     |
+| stats_g/std        | 0.113    |
+| stats_o/mean       | 0.919    |
+| stats_o/std        | 0.126    |
+| test/episode       | 140      |
+| test/mean_Q        | -0.5     |
+| test/success_rate  | 1        |
+| train/episode      | 280      |
+| train/success_rate | 0.525    |
+---------------------------------
+---------------------------------
+| epoch              | 7        |
+| stats_g/mean       | 2.08     |
+| stats_g/std        | 0.111    |
+| stats_o/mean       | 0.916    |
+| stats_o/std        | 0.135    |
+| test/episode       | 160      |
+| test/mean_Q        | -0.342   |
+| test/success_rate  | 1        |
+| train/episode      | 320      |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 8        |
+| stats_g/mean       | 2.08     |
+| stats_g/std        | 0.108    |
+| stats_o/mean       | 0.915    |
+| stats_o/std        | 0.137    |
+| test/episode       | 180      |
+| test/mean_Q        | -0.349   |
+| test/success_rate  | 1        |
+| train/episode      | 360      |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 9        |
+| stats_g/mean       | 2.08     |
+| stats_g/std        | 0.106    |
+| stats_o/mean       | 0.914    |
+| stats_o/std        | 0.145    |
+| test/episode       | 200      |
+| test/mean_Q        | -0.355   |
+| test/success_rate  | 1        |
+| train/episode      | 400      |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 10       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.104    |
+| stats_o/mean       | 0.912    |
+| stats_o/std        | 0.153    |
+| test/episode       | 220      |
+| test/mean_Q        | -0.349   |
+| test/success_rate  | 1        |
+| train/episode      | 440      |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 11       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.102    |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.155    |
+| test/episode       | 240      |
+| test/mean_Q        | -0.29    |
+| test/success_rate  | 1        |
+| train/episode      | 480      |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 12       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.0996   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.154    |
+| test/episode       | 260      |
+| test/mean_Q        | -0.327   |
+| test/success_rate  | 1        |
+| train/episode      | 520      |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 13       |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.0979   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.155    |
+| test/episode       | 280      |
+| test/mean_Q        | -0.37    |
+| test/success_rate  | 1        |
+| train/episode      | 560      |
+| train/success_rate | 0.5      |
+---------------------------------
+---------------------------------
+| epoch              | 14       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0964   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.153    |
+| test/episode       | 300      |
+| test/mean_Q        | -0.345   |
+| test/success_rate  | 1        |
+| train/episode      | 600      |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 15       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0949   |
+| stats_o/mean       | 0.91     |
+| stats_o/std        | 0.154    |
+| test/episode       | 320      |
+| test/mean_Q        | -0.384   |
+| test/success_rate  | 1        |
+| train/episode      | 640      |
+| train/success_rate | 0.35     |
+---------------------------------
+---------------------------------
+| epoch              | 16       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0934   |
+| stats_o/mean       | 0.911    |
+| stats_o/std        | 0.155    |
+| test/episode       | 340      |
+| test/mean_Q        | -0.367   |
+| test/success_rate  | 1        |
+| train/episode      | 680      |
+| train/success_rate | 0.525    |
+---------------------------------
+---------------------------------
+| epoch              | 17       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0921   |
+| stats_o/mean       | 0.91     |
+| stats_o/std        | 0.156    |
+| test/episode       | 360      |
+| test/mean_Q        | -0.361   |
+| test/success_rate  | 1        |
+| train/episode      | 720      |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 18       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0909   |
+| stats_o/mean       | 0.91     |
+| stats_o/std        | 0.156    |
+| test/episode       | 380      |
+| test/mean_Q        | -0.365   |
+| test/success_rate  | 1        |
+| train/episode      | 760      |
+| train/success_rate | 0.4      |
+---------------------------------
+---------------------------------
+| epoch              | 19       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0897   |
+| stats_o/mean       | 0.909    |
+| stats_o/std        | 0.156    |
+| test/episode       | 400      |
+| test/mean_Q        | -0.29    |
+| test/success_rate  | 1        |
+| train/episode      | 800      |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 20       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0884   |
+| stats_o/mean       | 0.909    |
+| stats_o/std        | 0.157    |
+| test/episode       | 420      |
+| test/mean_Q        | -0.358   |
+| test/success_rate  | 1        |
+| train/episode      | 840      |
+| train/success_rate | 0.5      |
+---------------------------------
+---------------------------------
+| epoch              | 21       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0875   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.158    |
+| test/episode       | 440      |
+| test/mean_Q        | -0.305   |
+| test/success_rate  | 1        |
+| train/episode      | 880      |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 22       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0865   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.158    |
+| test/episode       | 460      |
+| test/mean_Q        | -0.308   |
+| test/success_rate  | 1        |
+| train/episode      | 920      |
+| train/success_rate | 0.625    |
+---------------------------------
+---------------------------------
+| epoch              | 23       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0856   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.16     |
+| test/episode       | 480      |
+| test/mean_Q        | -0.295   |
+| test/success_rate  | 1        |
+| train/episode      | 960      |
+| train/success_rate | 0.525    |
+---------------------------------
+---------------------------------
+| epoch              | 24       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0847   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.158    |
+| test/episode       | 500      |
+| test/mean_Q        | -0.341   |
+| test/success_rate  | 1        |
+| train/episode      | 1e+03    |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 25       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0841   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.158    |
+| test/episode       | 520      |
+| test/mean_Q        | -0.348   |
+| test/success_rate  | 1        |
+| train/episode      | 1.04e+03 |
+| train/success_rate | 0.425    |
+---------------------------------
+---------------------------------
+| epoch              | 26       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0834   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.157    |
+| test/episode       | 540      |
+| test/mean_Q        | -0.261   |
+| test/success_rate  | 1        |
+| train/episode      | 1.08e+03 |
+| train/success_rate | 0.425    |
+---------------------------------
+---------------------------------
+| epoch              | 27       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0826   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.156    |
+| test/episode       | 560      |
+| test/mean_Q        | -0.312   |
+| test/success_rate  | 1        |
+| train/episode      | 1.12e+03 |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 28       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0819   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.155    |
+| test/episode       | 580      |
+| test/mean_Q        | -0.324   |
+| test/success_rate  | 1        |
+| train/episode      | 1.16e+03 |
+| train/success_rate | 0.375    |
+---------------------------------
+---------------------------------
+| epoch              | 29       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0812   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.155    |
+| test/episode       | 600      |
+| test/mean_Q        | -0.312   |
+| test/success_rate  | 1        |
+| train/episode      | 1.2e+03  |
+| train/success_rate | 0.325    |
+---------------------------------
+---------------------------------
+| epoch              | 30       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0807   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.155    |
+| test/episode       | 620      |
+| test/mean_Q        | -0.341   |
+| test/success_rate  | 1        |
+| train/episode      | 1.24e+03 |
+| train/success_rate | 0.325    |
+---------------------------------
+---------------------------------
+| epoch              | 31       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0802   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.154    |
+| test/episode       | 640      |
+| test/mean_Q        | -0.327   |
+| test/success_rate  | 1        |
+| train/episode      | 1.28e+03 |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 32       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0796   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.153    |
+| test/episode       | 660      |
+| test/mean_Q        | -0.366   |
+| test/success_rate  | 1        |
+| train/episode      | 1.32e+03 |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 33       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0791   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.153    |
+| test/episode       | 680      |
+| test/mean_Q        | -0.296   |
+| test/success_rate  | 1        |
+| train/episode      | 1.36e+03 |
+| train/success_rate | 0.475    |
+---------------------------------
+---------------------------------
+| epoch              | 34       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0786   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.154    |
+| test/episode       | 700      |
+| test/mean_Q        | -0.357   |
+| test/success_rate  | 1        |
+| train/episode      | 1.4e+03  |
+| train/success_rate | 0.275    |
+---------------------------------
+---------------------------------
+| epoch              | 35       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0781   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.154    |
+| test/episode       | 720      |
+| test/mean_Q        | -0.309   |
+| test/success_rate  | 1        |
+| train/episode      | 1.44e+03 |
+| train/success_rate | 0.35     |
+---------------------------------
+---------------------------------
+| epoch              | 36       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0775   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.154    |
+| test/episode       | 740      |
+| test/mean_Q        | -0.372   |
+| test/success_rate  | 1        |
+| train/episode      | 1.48e+03 |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 37       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0772   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.154    |
+| test/episode       | 760      |
+| test/mean_Q        | -0.295   |
+| test/success_rate  | 1        |
+| train/episode      | 1.52e+03 |
+| train/success_rate | 0.35     |
+---------------------------------
+---------------------------------
+| epoch              | 38       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0767   |
+| stats_o/mean       | 0.908    |
+| stats_o/std        | 0.153    |
+| test/episode       | 780      |
+| test/mean_Q        | -0.291   |
+| test/success_rate  | 1        |
+| train/episode      | 1.56e+03 |
+| train/success_rate | 0.4      |
+---------------------------------
+---------------------------------
+| epoch              | 39       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0762   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.153    |
+| test/episode       | 800      |
+| test/mean_Q        | -0.353   |
+| test/success_rate  | 1        |
+| train/episode      | 1.6e+03  |
+| train/success_rate | 0.325    |
+---------------------------------
+---------------------------------
+| epoch              | 40       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0757   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.153    |
+| test/episode       | 820      |
+| test/mean_Q        | -0.306   |
+| test/success_rate  | 1        |
+| train/episode      | 1.64e+03 |
+| train/success_rate | 0.425    |
+---------------------------------
+---------------------------------
+| epoch              | 41       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0754   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.154    |
+| test/episode       | 840      |
+| test/mean_Q        | -0.292   |
+| test/success_rate  | 1        |
+| train/episode      | 1.68e+03 |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 42       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.075    |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.154    |
+| test/episode       | 860      |
+| test/mean_Q        | -0.275   |
+| test/success_rate  | 1        |
+| train/episode      | 1.72e+03 |
+| train/success_rate | 0.525    |
+---------------------------------
+---------------------------------
+| epoch              | 43       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0746   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.154    |
+| test/episode       | 880      |
+| test/mean_Q        | -0.334   |
+| test/success_rate  | 1        |
+| train/episode      | 1.76e+03 |
+| train/success_rate | 0.35     |
+---------------------------------
+---------------------------------
+| epoch              | 44       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0744   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.154    |
+| test/episode       | 900      |
+| test/mean_Q        | -0.338   |
+| test/success_rate  | 1        |
+| train/episode      | 1.8e+03  |
+| train/success_rate | 0.425    |
+---------------------------------
+---------------------------------
+| epoch              | 45       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.074    |
+| stats_o/mean       | 0.906    |
+| stats_o/std        | 0.155    |
+| test/episode       | 920      |
+| test/mean_Q        | -0.343   |
+| test/success_rate  | 1        |
+| train/episode      | 1.84e+03 |
+| train/success_rate | 0.5      |
+---------------------------------
+---------------------------------
+| epoch              | 46       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0737   |
+| stats_o/mean       | 0.906    |
+| stats_o/std        | 0.155    |
+| test/episode       | 940      |
+| test/mean_Q        | -0.285   |
+| test/success_rate  | 1        |
+| train/episode      | 1.88e+03 |
+| train/success_rate | 0.45     |
+---------------------------------
+---------------------------------
+| epoch              | 47       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0733   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.154    |
+| test/episode       | 960      |
+| test/mean_Q        | -0.307   |
+| test/success_rate  | 1        |
+| train/episode      | 1.92e+03 |
+| train/success_rate | 0.55     |
+---------------------------------
+---------------------------------
+| epoch              | 48       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.073    |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.154    |
+| test/episode       | 980      |
+| test/mean_Q        | -0.363   |
+| test/success_rate  | 1        |
+| train/episode      | 1.96e+03 |
+| train/success_rate | 0.35     |
+---------------------------------
+---------------------------------
+| epoch              | 49       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0728   |
+| stats_o/mean       | 0.907    |
+| stats_o/std        | 0.154    |
+| test/episode       | 1e+03    |
+| test/mean_Q        | -1.31    |
+| test/success_rate  | 0.65     |
+| train/episode      | 2e+03    |
+| train/success_rate | 0.6      |
+---------------------------------

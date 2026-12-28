@@ -1,0 +1,9 @@
+{
+  "condition": "ddpg_nocap",
+  "seed": 3,
+  "steps": 50000,
+  "train_minutes": 14.9,
+  "final_curve_success": 1.0,
+  "final_curve_dist_mm": 3.3295,
+  "finished": "2026-12-28 20:24:56"
+}

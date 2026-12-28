@@ -1,0 +1,1070 @@
+pybullet build time: Jul 21 2022 19:52:47
+Logging to /Users/yasmina/Documents/RL-coursework/feasibility_test/original_code/runs/needlepick_herdemo_seed2
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/run.py:106: The name tf.ConfigProto is deprecated. Please use tf.compat.v1.ConfigProto instead.
+
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/common/tf_util.py:53: The name tf.get_default_session is deprecated. Please use tf.compat.v1.get_default_session instead.
+
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/common/tf_util.py:70: The name tf.InteractiveSession is deprecated. Please use tf.compat.v1.InteractiveSession instead.
+
+2026-12-28 21:52:35.552583: I tensorflow/core/platform/cpu_feature_guard.cc:142] Your CPU supports instructions that this TensorFlow binary was not compiled to use: AVX2 FMA
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/common/misc_util.py:58: The name tf.set_random_seed is deprecated. Please use tf.compat.v1.set_random_seed instead.
+
+env_type: robotics
+pybullet build time: Jul 21 2022 19:52:47
+pybullet build time: Jul 21 2022 19:52:47
+Training her on robotics:NeedlePick-v0 with arguments 
+{'policy_save_interval': 5, 'demo_file': '/Users/yasmina/Documents/RL-coursework/SurRoL_2021/surrol/data/demo/data_NeedlePick-v0_random_100.npz', 'bc_loss': 1, 'q_filter': 1, 'num_demo': 100, 'demo_batch_size': 128, 'prm_loss_weight': 0.001, 'aux_loss_weight': 0.0078, 'n_cycles': 20, 'batch_size': 1024, 'random_eps': 0.1, 'noise_eps': 0.1, 'network': 'mlp'}
+T: 50
+_Q_lr: 0.001
+_action_l2: 1.0
+_batch_size: 256
+_buffer_size: 1000000
+_clip_obs: 200.0
+_hidden: 256
+_layers: 3
+_max_u: 1.0
+_network_class: baselines.her.actor_critic:ActorCritic
+_norm_clip: 5
+_norm_eps: 0.01
+_pi_lr: 0.001
+_polyak: 0.95
+_relative_goals: False
+_scope: ddpg
+aux_loss_weight: 0.0078
+batch_size: 1024
+bc_loss: 1
+ddpg_params: {'buffer_size': 1000000, 'hidden': 256, 'layers': 3, 'network_class': 'baselines.her.actor_critic:ActorCritic', 'polyak': 0.95, 'batch_size': 256, 'Q_lr': 0.001, 'pi_lr': 0.001, 'norm_eps': 0.01, 'norm_clip': 5, 'max_u': 1.0, 'action_l2': 1.0, 'clip_obs': 200.0, 'scope': 'ddpg', 'relative_goals': False}
+demo_batch_size: 128
+env_name: NeedlePick-v0
+gamma: 0.98
+make_env: <function prepare_params.<locals>.make_env at 0x7fe159056cb0>
+n_batches: 40
+n_cycles: 20
+n_test_rollouts: 10
+noise_eps: 0.1
+num_demo: 100
+prm_loss_weight: 0.001
+q_filter: 1
+random_eps: 0.1
+replay_k: 4
+replay_strategy: future
+rollout_batch_size: 2
+test_with_polyak: False
+
+*** Warning ***
+You are running HER with just a single MPI worker. This will work, but the experiments that we report in Plappert et al. (2018, https://arxiv.org/abs/1802.09464) were obtained with --num_cpu 19. This makes a significant difference and if you are looking to reproduce those results, be aware of this. Please also refer to https://github.com/openai/baselines/issues/314 for further details.
+****************
+
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/her/ddpg.py:87: The name tf.variable_scope is deprecated. Please use tf.compat.v1.variable_scope instead.
+
+Creating a DDPG agent with action space 5 x 1.0...
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/baselines/her/util.py:66: dense (from tensorflow.python.layers.core) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use keras.layers.dense instead.
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b473590>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b473590>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13ac450d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13ac450d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13ac450d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13ac450d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5af850>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5af850>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe1289164d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe1289164d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b2f1a10>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b2f1a10>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe12893c650>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe12893c650>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b52d610>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b52d610>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13adc31d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13adc31d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13adc31d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13adc31d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5af850>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5af850>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b456e50>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b456e50>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13ae72290>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13ae72290>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5f31d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5f31d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b328e90>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b328e90>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b2e47d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b2e47d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13ad99dd0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe13ad99dd0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5aedd0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5aedd0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5ec050>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5ec050>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5aedd0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5aedd0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14af7d5d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14af7d5d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5ec050>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5ec050>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14af7d5d0>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14af7d5d0>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:Entity <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5ec050>> could not be transformed and will be executed as-is. Please report this to the AutgoGraph team. When filing the bug, set the verbosity to 10 (on Linux, `export AUTOGRAPH_VERBOSITY=10`) and attach the full output. Cause: converting <bound method Dense.call of <tensorflow.python.layers.core.Dense object at 0x7fe14b5ec050>>: AttributeError: module 'gast' has no attribute 'Index'
+WARNING:tensorflow:From /opt/anaconda3/envs/surrol37/lib/python3.7/site-packages/tensorflow/python/ops/array_ops.py:1354: add_dispatch_support.<locals>.wrapper (from tensorflow.python.ops.array_ops) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use tf.where in 2.0, which has the same broadcast rule as np.where
+Training...
+Demo buffer size:  5000
+---------------------------------
+| epoch              | 0        |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.0701   |
+| stats_o/mean       | 0.985    |
+| stats_o/std        | 0.183    |
+| test/episode       | 20       |
+| test/mean_Q        | -2.07    |
+| test/success_rate  | 0        |
+| train/episode      | 40       |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 1        |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.0704   |
+| stats_o/mean       | 0.979    |
+| stats_o/std        | 0.182    |
+| test/episode       | 40       |
+| test/mean_Q        | -2.81    |
+| test/success_rate  | 0        |
+| train/episode      | 80       |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 2        |
+| stats_g/mean       | 2.07     |
+| stats_g/std        | 0.0709   |
+| stats_o/mean       | 0.98     |
+| stats_o/std        | 0.189    |
+| test/episode       | 60       |
+| test/mean_Q        | -3.6     |
+| test/success_rate  | 0        |
+| train/episode      | 120      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 3        |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0702   |
+| stats_o/mean       | 0.978    |
+| stats_o/std        | 0.192    |
+| test/episode       | 80       |
+| test/mean_Q        | -4.39    |
+| test/success_rate  | 0        |
+| train/episode      | 160      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 4        |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0695   |
+| stats_o/mean       | 0.98     |
+| stats_o/std        | 0.188    |
+| test/episode       | 100      |
+| test/mean_Q        | -5.15    |
+| test/success_rate  | 0        |
+| train/episode      | 200      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 5        |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0689   |
+| stats_o/mean       | 0.979    |
+| stats_o/std        | 0.186    |
+| test/episode       | 120      |
+| test/mean_Q        | -5.99    |
+| test/success_rate  | 0        |
+| train/episode      | 240      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 6        |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0681   |
+| stats_o/mean       | 0.98     |
+| stats_o/std        | 0.186    |
+| test/episode       | 140      |
+| test/mean_Q        | -6.71    |
+| test/success_rate  | 0        |
+| train/episode      | 280      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 7        |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.0678   |
+| stats_o/mean       | 0.978    |
+| stats_o/std        | 0.185    |
+| test/episode       | 160      |
+| test/mean_Q        | -7.38    |
+| test/success_rate  | 0        |
+| train/episode      | 320      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 8        |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0674   |
+| stats_o/mean       | 0.976    |
+| stats_o/std        | 0.185    |
+| test/episode       | 180      |
+| test/mean_Q        | -6.97    |
+| test/success_rate  | 0        |
+| train/episode      | 360      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 9        |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0677   |
+| stats_o/mean       | 0.975    |
+| stats_o/std        | 0.189    |
+| test/episode       | 200      |
+| test/mean_Q        | -7.96    |
+| test/success_rate  | 0        |
+| train/episode      | 400      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 10       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0676   |
+| stats_o/mean       | 0.973    |
+| stats_o/std        | 0.193    |
+| test/episode       | 220      |
+| test/mean_Q        | -9.08    |
+| test/success_rate  | 0        |
+| train/episode      | 440      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 11       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0675   |
+| stats_o/mean       | 0.972    |
+| stats_o/std        | 0.196    |
+| test/episode       | 240      |
+| test/mean_Q        | -8.91    |
+| test/success_rate  | 0.05     |
+| train/episode      | 480      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 12       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0695   |
+| stats_o/mean       | 0.971    |
+| stats_o/std        | 0.202    |
+| test/episode       | 260      |
+| test/mean_Q        | -9.4     |
+| test/success_rate  | 0.05     |
+| train/episode      | 520      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 13       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0696   |
+| stats_o/mean       | 0.971    |
+| stats_o/std        | 0.202    |
+| test/episode       | 280      |
+| test/mean_Q        | -10.7    |
+| test/success_rate  | 0        |
+| train/episode      | 560      |
+| train/success_rate | 0.025    |
+---------------------------------
+---------------------------------
+| epoch              | 14       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0703   |
+| stats_o/mean       | 0.971    |
+| stats_o/std        | 0.207    |
+| test/episode       | 300      |
+| test/mean_Q        | -8.61    |
+| test/success_rate  | 0.3      |
+| train/episode      | 600      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 15       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0711   |
+| stats_o/mean       | 0.972    |
+| stats_o/std        | 0.212    |
+| test/episode       | 320      |
+| test/mean_Q        | -10.9    |
+| test/success_rate  | 0        |
+| train/episode      | 640      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 16       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.071    |
+| stats_o/mean       | 0.972    |
+| stats_o/std        | 0.216    |
+| test/episode       | 340      |
+| test/mean_Q        | -11.9    |
+| test/success_rate  | 0.05     |
+| train/episode      | 680      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 17       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0733   |
+| stats_o/mean       | 0.973    |
+| stats_o/std        | 0.222    |
+| test/episode       | 360      |
+| test/mean_Q        | -11.3    |
+| test/success_rate  | 0.1      |
+| train/episode      | 720      |
+| train/success_rate | 0.025    |
+---------------------------------
+---------------------------------
+| epoch              | 18       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.0735   |
+| stats_o/mean       | 0.973    |
+| stats_o/std        | 0.225    |
+| test/episode       | 380      |
+| test/mean_Q        | -11      |
+| test/success_rate  | 0.15     |
+| train/episode      | 760      |
+| train/success_rate | 0.025    |
+---------------------------------
+Joint position out of valid range!
+Set joint: [ 0.5088829  -0.6318169   0.24045521 -1.98318487 -0.7473943  -0.28094694]
+Joint position out of valid range!
+Set joint: [ 0.50884818 -0.63197021  0.24046277 -1.9888756  -0.74865112 -0.27720123]
+Joint position out of valid range!
+Set joint: [ 0.50866513 -0.63267073  0.24049609 -2.01500298 -0.75417402 -0.2599482 ]
+Joint position out of valid range!
+Set joint: [ 0.50900542 -0.63118785  0.24042322 -1.95992057 -0.7420531  -0.29621191]
+Joint position out of valid range!
+Set joint: [ 0.50914109 -0.6301085   0.24036456 -1.92023813 -0.73217504 -0.32205845]
+Joint position out of valid range!
+Set joint: [ 0.50916996 -0.62856308  0.24027195 -1.86361843 -0.71635011 -0.35846526]
+Joint position out of valid range!
+Set joint: [ 0.50916722 -0.62850578  0.24026832 -1.86151769 -0.71572272 -0.35980433]
+Joint position out of valid range!
+Set joint: [ 0.50916711 -0.62850351  0.24026817 -1.86143427 -0.71569774 -0.35985747]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850346  0.24026817 -1.8614326  -0.71569725 -0.35985856]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850346  0.24026817 -1.86143267 -0.71569726 -0.3598585 ]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850346  0.24026817 -1.86143261 -0.71569725 -0.35985854]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850346  0.24026817 -1.86143265 -0.71569725 -0.3598585 ]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850345  0.24026817 -1.86143257 -0.71569726 -0.3598586 ]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850346  0.24026817 -1.86143255 -0.71569725 -0.35985861]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850345  0.24026817 -1.86143258 -0.71569726 -0.35985859]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850345  0.24026817 -1.86143254 -0.71569726 -0.35985863]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850345  0.24026817 -1.86143257 -0.71569727 -0.35985861]
+Joint position out of valid range!
+Set joint: [ 0.5091671  -0.62850346  0.24026817 -1.86143254 -0.71569725 -0.35985861]
+Joint position out of valid range!
+Set joint: [ 0.50477363 -0.63716844  0.24045047 -2.19325934 -0.78037679 -0.1415706 ]
+Joint position out of valid range!
+Set joint: [ 0.50523586 -0.63698372  0.24048689 -2.18519092 -0.77973068 -0.14679176]
+Joint position out of valid range!
+Set joint: [ 0.50457626 -0.63679398  0.24038345 -2.17828532 -0.77842153 -0.15202528]
+Joint position out of valid range!
+Set joint: [ 0.5043606  -0.63669857  0.24034601 -2.17469435 -0.77781746 -0.15465039]
+Joint position out of valid range!
+Set joint: [ 0.50473838 -0.63673766  0.24039732 -2.17582188 -0.77822392 -0.1536013 ]
+Joint position out of valid range!
+Set joint: [ 0.50530686 -0.63697022  0.24049421 -2.18455995 -0.77970301 -0.14717446]
+Joint position out of valid range!
+Set joint: [ 0.50494352 -0.63697783  0.24044984 -2.18529552 -0.77954157 -0.1469334 ]
+Joint position out of valid range!
+Set joint: [ 0.50476285 -0.63687911  0.2404162  -2.1815066  -0.77895217 -0.14967355]
+Joint position out of valid range!
+Set joint: [ 0.50531375 -0.63693069  0.24049059 -2.18294805 -0.7795109  -0.14827946]
+Joint position out of valid range!
+Set joint: [ 0.50498538 -0.63696149  0.24045319 -2.18458276 -0.77948372 -0.14739363]
+Joint position out of valid range!
+Set joint: [ 0.50518491 -0.63691778  0.24047309 -2.18257611 -0.77937615 -0.14862959]
+Joint position out of valid range!
+Set joint: [ 0.50538255 -0.63691416  0.24049729 -2.18219794 -0.77946647 -0.14874577]
+Joint position out of valid range!
+Set joint: [ 0.50502335 -0.63693424  0.24045483 -2.18343289 -0.77936947 -0.14815763]
+Joint position out of valid range!
+Set joint: [ 0.50525714 -0.63695958  0.24048681 -2.18418617 -0.77962313 -0.14746822]
+Joint position out of valid range!
+Set joint: [ 0.50521468 -0.63697443  0.2404832  -2.1848385  -0.77967324 -0.14704999]
+Joint position out of valid range!
+Set joint: [ 0.50474512 -0.6369057   0.240417   -2.18260429 -0.77907528 -0.14893107]
+Joint position out of valid range!
+Set joint: [ 0.50531472 -0.63695416  0.24049337 -2.18389888 -0.77962789 -0.14762403]
+Joint position out of valid range!
+Set joint: [ 0.50899578 -0.62700923  0.24016787 -1.80641784 -0.69820449 -0.39459379]
+Joint position out of valid range!
+Set joint: [ 0.50860329 -0.62545737  0.24005167 -1.74837861 -0.67746177 -0.43047174]
+Joint position out of valid range!
+Set joint: [ 0.50857617 -0.62537574  0.24004519 -1.74528625 -0.67628841 -0.43235902]
+Joint position out of valid range!
+Set joint: [ 0.50908045 -0.62755141  0.2402055  -1.82644526 -0.70481129 -0.38202529]
+Joint position out of valid range!
+Set joint: [ 0.54700972 -0.93951553  0.16500578  2.85346199 -0.79443245  0.76788639]
+Joint position out of valid range!
+Set joint: [ 0.5475345  -0.93953164  0.16498909  2.8494836  -0.79157469  0.77123416]
+Joint position out of valid range!
+Set joint: [ 0.54746976 -0.9395429   0.16498232  2.84919214 -0.79141001  0.7713809 ]
+Joint position out of valid range!
+Set joint: [ 0.54747533 -0.93950925  0.16498126  2.84843887 -0.79085401  0.77191517]
+Joint position out of valid range!
+Set joint: [ 0.54748196 -0.93947588  0.1649803   2.84770039 -0.79030727  0.77243971]
+Joint position out of valid range!
+Set joint: [ 0.54748893 -0.93944312  0.1649794   2.84697953 -0.7897724   0.77295187]
+Joint position out of valid range!
+Set joint: [ 0.5474962  -0.93941091  0.16497854  2.84627394 -0.78924775  0.77345331]
+Joint position out of valid range!
+Set joint: [ 0.54750375 -0.93937914  0.16497773  2.84558174 -0.78873195  0.77394532]
+Joint position out of valid range!
+Set joint: [ 0.54751164 -0.93934768  0.16497695  2.84489977 -0.78822278  0.77443022]
+Joint position out of valid range!
+Set joint: [ 0.54752065 -0.93931566  0.16497626  2.84421381 -0.78770907  0.77491864]
+Joint position out of valid range!
+Set joint: [ 0.54753029 -0.93928354  0.16497561  2.84353022 -0.78719593  0.7754057 ]
+Joint position out of valid range!
+Set joint: [ 0.54754234 -0.93924947  0.1649751   2.84281782 -0.78665906  0.77591483]
+Joint position out of valid range!
+Set joint: [ 0.54755317 -0.93921596  0.16497449  2.84211203 -0.78612704  0.77641792]
+Joint position out of valid range!
+Set joint: [ 0.55338593 -0.92542477  0.16897879 -2.96633564 -0.97873385  0.41044397]
+Joint position out of valid range!
+Set joint: [ 0.55369176 -0.92563606  0.1689613  -2.96861746 -0.97841079  0.4126206 ]
+Joint position out of valid range!
+Set joint: [ 0.55369405 -0.92563739  0.16896122 -2.96863922 -0.97840688  0.41264082]
+Joint position out of valid range!
+Set joint: [ 0.55369424 -0.92563749  0.16896122 -2.96864433 -0.97840576  0.41264524]
+Joint position out of valid range!
+Set joint: [ 0.55369459 -0.92563754  0.16896124 -2.96865127 -0.97840412  0.41265134]
+Joint position out of valid range!
+Set joint: [ 0.55369484 -0.92563763  0.16896124 -2.96865599 -0.9784031   0.41265548]
+Joint position out of valid range!
+Set joint: [ 0.55369508 -0.9256377   0.16896125 -2.96866204 -0.97840171  0.41266074]
+Joint position out of valid range!
+Set joint: [ 0.55369549 -0.92563775  0.16896128 -2.96866893 -0.97840011  0.41266686]
+Joint position out of valid range!
+Set joint: [ 0.55369577 -0.92563784  0.16896128 -2.96867418 -0.97839895  0.41267148]
+Joint position out of valid range!
+Set joint: [ 0.55369603 -0.92563791  0.16896129 -2.96867964 -0.97839771  0.41267627]
+Joint position out of valid range!
+Set joint: [ 0.55369628 -0.92563798  0.1689613  -2.96868541 -0.9783964   0.41268129]
+Joint position out of valid range!
+Set joint: [ 0.55369659 -0.92563802  0.16896132 -2.968691   -0.97839513  0.41268623]
+Joint position out of valid range!
+Set joint: [ 0.55369688 -0.92563811  0.16896133 -2.96869718 -0.97839373  0.41269164]
+Joint position out of valid range!
+Set joint: [ 0.55369716 -0.92563819  0.16896134 -2.96870222 -0.97839258  0.4126961 ]
+Joint position out of valid range!
+Set joint: [ 0.55369748 -0.92563823  0.16896136 -2.96870886 -0.97839108  0.41270192]
+Joint position out of valid range!
+Set joint: [ 0.55369768 -0.92563833  0.16896136 -2.96871316 -0.9783901   0.41270567]
+Joint position out of valid range!---------------------------------
+| epoch              | 19       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.114    |
+| stats_o/mean       | 0.974    |
+| stats_o/std        | 0.24     |
+| test/episode       | 400      |
+| test/mean_Q        | -9.12    |
+| test/success_rate  | 0        |
+| train/episode      | 800      |
+| train/success_rate | 0        |
+---------------------------------
+Joint position out of valid range!
+Set joint: [ 0.50577041 -0.63810683  0.24068647 -2.23105093 -0.7851116  -0.11469211]
+Joint position out of valid range!
+Set joint: [ 0.50590051 -0.63794339  0.24068264 -2.22401602 -0.78449952 -0.11947212]
+Joint position out of valid range!
+Set joint: [ 0.50578675 -0.63808652  0.240686   -2.23017393 -0.78503669 -0.11528811]
+Joint position out of valid range!
+Set joint: [ 0.50570169 -0.63819162  0.2406884  -2.23471928 -0.7854206  -0.11219878]
+Joint position out of valid range!
+Set joint: [ 0.5056306  -0.63827824  0.24069034 -2.23848094 -0.78573019 -0.10964144]
+Joint position out of valid range!
+Set joint: [ 0.50561644 -0.63829535  0.24069072 -2.23922589 -0.78579063 -0.10913492]
+Joint position out of valid range!
+Set joint: [ 0.50560185 -0.63831295  0.2406911  -2.2399925  -0.78585256 -0.10861369]
+Joint position out of valid range!
+Set joint: [ 0.50562028 -0.63829072  0.24069061 -2.23902411 -0.7857743  -0.10927214]
+Joint position out of valid range!
+Set joint: [ 0.50561231 -0.63830035  0.24069083 -2.23944329 -0.78580822 -0.1089871 ]
+Joint position out of valid range!
+Set joint: [ 0.50560054 -0.63831453  0.24069114 -2.24006134 -0.78585809 -0.10856686]
+Joint position out of valid range!
+Set joint: [ 0.50561994 -0.63829113  0.24069062 -2.23904212 -0.78577576 -0.10925989]
+Joint position out of valid range!
+Set joint: [ 0.50562518 -0.63828478  0.24069048 -2.23876605 -0.7857534  -0.10944764]
+Joint position out of valid range!
+Set joint: [ 0.50560583 -0.63830816  0.240691   -2.23978371 -0.78583573 -0.10875566]
+Joint position out of valid range!
+Set joint: [ 0.50560262 -0.63831203  0.24069108 -2.23995215 -0.78584931 -0.10864112]
+Joint position out of valid range!
+Set joint: [ 0.50562184 -0.63828883  0.24069057 -2.23894188 -0.78576764 -0.10932805]
+Joint position out of valid range!
+Set joint: [ 0.50560715 -0.63830657  0.24069096 -2.2397143  -0.78583013 -0.10880285]
+Joint position out of valid range!
+Set joint: [ 0.50561682 -0.63829489  0.24069071 -2.23920591 -0.78578904 -0.10914853]
+Joint position out of valid range!
+Set joint: [ 0.50560896 -0.63830439  0.24069091 -2.23961939 -0.78582246 -0.10886739]
+Joint position out of valid range!
+Set joint: [ 0.50560426 -0.63831004  0.24069104 -2.23986581 -0.78584236 -0.10869984]
+Joint position out of valid range!
+Set joint: [ 0.50561565 -0.63829631  0.24069074 -2.23926768 -0.78579403 -0.10910653]
+Joint position out of valid range!
+Set joint: [ 0.50560817 -0.63830533  0.24069094 -2.23966047 -0.78582579 -0.10883946]
+Joint position out of valid range!
+Set joint: [ 0.50561538 -0.63829663  0.24069074 -2.23928152 -0.78579516 -0.10909713]
+Joint position out of valid range!
+Set joint: [ 0.50867548 -0.62568527  0.24006957 -1.7569876  -0.68069155 -0.42520422]
+Joint position out of valid range!
+Set joint: [ 0.50868359 -0.62571192  0.24007164 -1.75799234 -0.68106499 -0.42458822]
+Joint position out of valid range!
+Set joint: [ 0.5085185  -0.62520861  0.24003179 -1.73893958 -0.67385808 -0.43622411]
+Joint position out of valid range!
+Set joint: [ 0.5091442  -0.62815245  0.24024556 -1.8485531  -0.71178578 -0.36804847]
+Joint position out of valid range!
+Set joint: [ 0.5089575  -0.62680726  0.24015347 -1.79893109 -0.69566322 -0.39926851]
+Joint position out of valid range!
+Set joint: [ 0.50883973 -0.62627953  0.24011485 -1.77928471 -0.68880691 -0.41147163]
+Joint position out of valid range!
+Set joint: [ 0.48087137 -0.64531119  0.24002348  0.06902848  0.67234704 -0.43859836]
+Joint position out of valid range!
+Set joint: [ 0.44665307 -0.96781048  0.1567077  -2.76191193 -1.02912266  0.12620606]
+Joint position out of valid range!
+Set joint: [ 0.43586925 -0.95926596  0.1542754  -2.77259171 -1.01851716  0.12640993]
+Joint position out of valid range!
+Set joint: [ 0.43527689 -0.96004895  0.15481132 -2.92316722 -1.00373476  0.25337939]
+Joint position out of valid range!
+Set joint: [ 0.44709975 -0.9560944   0.15451826 -2.81776582 -1.01428928  0.17639627]
+Joint position out of valid range!
+Set joint: [ 0.4679337  -0.9563351   0.1558796  -2.74261242 -1.02498885  0.1327083 ]
+Joint position out of valid range!
+Set joint: [ 0.456564   -0.95886675  0.15552205 -2.71735697 -1.02608262  0.09952925]
+Joint position out of valid range!
+Set joint: [ 0.44317806 -0.96392137  0.15554951 -2.64826323 -1.02933825  0.02626524]
+Joint position out of valid range!
+Set joint: [ 0.45409383 -0.95922601  0.15544495 -2.73318319 -1.02495248  0.11058323]
+Joint position out of valid range!
+Set joint: [ 0.45238579 -0.95739142  0.15487891 -2.66379161 -1.02582205  0.05000555]
+Joint position out of valid range!
+Set joint: [ 0.45736777 -0.95098866  0.15407313 -2.74196941 -1.01791759  0.12295465]
+Joint position out of valid range!
+Set joint: [ 0.39009853 -0.96430276  0.15559198  2.85129964 -0.86557076  0.6210427 ]
+Joint position out of valid range!
+Set joint: [ 0.3847726  -0.96596618  0.15532958  2.8838791  -0.88311434  0.5911055 ]
+Joint position out of valid range!
+Set joint: [ 0.398567   -0.96454559  0.15600248  2.87961209 -0.87673172  0.60773775]
+Joint position out of valid range!
+Set joint: [ 0.40581778 -0.96610564  0.1563231   2.94666393 -0.90503992  0.56297141]
+Joint position out of valid range!
+Set joint: [ 0.42057716 -0.96613382  0.15701838  2.99604338 -0.92164628  0.53855043]
+Joint position out of valid range!
+Set joint: [ 0.39220652 -0.96552627  0.15568707  2.89047422 -0.88390004  0.59325988]
+Joint position out of valid range!
+Set joint: [ 0.41313981 -0.96452789  0.15671367  2.92017636 -0.89136469  0.59073773]
+Joint position out of valid range!
+Set joint: [ 0.39411202 -0.96155288  0.15576332  2.79243812 -0.83207638  0.66856976]
+Joint position out of valid range!
+Set joint: [ 0.39542843 -0.96585035  0.15583588  2.90866228 -0.89127218  0.58238135]
+Joint position out of valid range!
+Set joint: [ 0.42150862 -0.96416921  0.15713186  2.93511759 -0.89576554  0.58732585]
+Joint position out of valid range!
+Set joint: [ 0.4188314  -0.96539154  0.15696635  2.96485652 -0.90942213  0.56147088]
+Joint position out of valid range!
+Set joint: [ 0.39822664 -0.96583515  0.15596924  2.91599675 -0.89375917  0.57943274]
+Joint position out of valid range!
+Set joint: [ 0.28327063 -0.93432527  0.1552984   0.11503665  0.9506551  -0.19016463]
+Joint position out of valid range!
+Set joint: [ 0.28347707 -0.93447997  0.15527258  0.12022933  0.95139513 -0.18613309]
+Joint position out of valid range!
+Set joint: [ 0.28344904 -0.93442417  0.15527781  0.1204474   0.95136253 -0.18593148]
+Joint position out of valid range!
+Set joint: [ 0.28342595 -0.93438081  0.1552819   0.12058671  0.95133379 -0.18579804]
+Joint position out of valid range!
+Set joint: [ 0.28340754 -0.93434743  0.15528503  0.12069214  0.95131139 -0.18569618]
+Joint position out of valid range!
+Set joint: [ 0.28339247 -0.93432143  0.15528744  0.12077339  0.95129381 -0.18561681]
+Joint position out of valid range!
+Set joint: [ 0.28338025 -0.93430114  0.15528931  0.12083462  0.95127981 -0.18555619]
+Joint position out of valid range!
+Set joint: [ 0.2833702  -0.93428531  0.15529075  0.12088128  0.95126862 -0.1855093 ]
+Joint position out of valid range!
+Set joint: [ 0.28336194 -0.93427291  0.15529186  0.12091642  0.95125987 -0.18547332]
+Joint position out of valid range!
+Set joint: [ 0.28335512 -0.93426321  0.15529271  0.12094318  0.95125283 -0.1854454 ]
+Joint position out of valid range!
+Set joint: [ 0.28334918 -0.93425539  0.15529339  0.12096394  0.95124699 -0.18542313]
+Joint position out of valid range!
+Set joint: [ 0.28334418 -0.93424918  0.15529391  0.12097935  0.95124228 -0.18540603]
+Joint position out of valid range!
+Set joint: [ 0.2833398  -0.93424404  0.15529433  0.12099131  0.95123832 -0.18539227]
+Joint position out of valid range!
+Set joint: [ 0.28333615 -0.93424012  0.15529465  0.12100036  0.95123511 -0.18538155]
+Joint position out of valid range!
+Set joint: [ 0.28333285 -0.93423679  0.15529491  0.12100699  0.95123238 -0.18537309]
+Joint position out of valid range!
+Set joint: [ 0.28333008 -0.93423414  0.15529511  0.12101189  0.95123013 -0.18536652]
+Joint position out of valid range!
+Set joint: [ 0.28332743 -0.93423183  0.15529528  0.12101585  0.95122809 -0.18536083]
+Joint position out of valid range!---------------------------------
+| epoch              | 20       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.113    |
+| stats_o/mean       | 0.974    |
+| stats_o/std        | 0.242    |
+| test/episode       | 420      |
+| test/mean_Q        | -7.97    |
+| test/success_rate  | 0.05     |
+| train/episode      | 840      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 21       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.112    |
+| stats_o/mean       | 0.974    |
+| stats_o/std        | 0.245    |
+| test/episode       | 440      |
+| test/mean_Q        | -9.54    |
+| test/success_rate  | 0        |
+| train/episode      | 880      |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 22       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.111    |
+| stats_o/mean       | 0.975    |
+| stats_o/std        | 0.248    |
+| test/episode       | 460      |
+| test/mean_Q        | -7.64    |
+| test/success_rate  | 0.35     |
+| train/episode      | 920      |
+| train/success_rate | 0.025    |
+---------------------------------
+---------------------------------
+| epoch              | 23       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.11     |
+| stats_o/mean       | 0.974    |
+| stats_o/std        | 0.249    |
+| test/episode       | 480      |
+| test/mean_Q        | -8.98    |
+| test/success_rate  | 0.4      |
+| train/episode      | 960      |
+| train/success_rate | 0.025    |
+---------------------------------
+---------------------------------
+| epoch              | 24       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.11     |
+| stats_o/mean       | 0.974    |
+| stats_o/std        | 0.25     |
+| test/episode       | 500      |
+| test/mean_Q        | -11      |
+| test/success_rate  | 0.15     |
+| train/episode      | 1e+03    |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 25       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.109    |
+| stats_o/mean       | 0.974    |
+| stats_o/std        | 0.25     |
+| test/episode       | 520      |
+| test/mean_Q        | -8.88    |
+| test/success_rate  | 0.4      |
+| train/episode      | 1.04e+03 |
+| train/success_rate | 0.05     |
+---------------------------------
+---------------------------------
+| epoch              | 26       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.108    |
+| stats_o/mean       | 0.975    |
+| stats_o/std        | 0.251    |
+| test/episode       | 540      |
+| test/mean_Q        | -11.4    |
+| test/success_rate  | 0.15     |
+| train/episode      | 1.08e+03 |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 27       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.107    |
+| stats_o/mean       | 0.974    |
+| stats_o/std        | 0.252    |
+| test/episode       | 560      |
+| test/mean_Q        | -9.39    |
+| test/success_rate  | 0.25     |
+| train/episode      | 1.12e+03 |
+| train/success_rate | 0.05     |
+---------------------------------
+---------------------------------
+| epoch              | 28       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.106    |
+| stats_o/mean       | 0.975    |
+| stats_o/std        | 0.253    |
+| test/episode       | 580      |
+| test/mean_Q        | -10      |
+| test/success_rate  | 0.35     |
+| train/episode      | 1.16e+03 |
+| train/success_rate | 0.025    |
+---------------------------------
+---------------------------------
+| epoch              | 29       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.162    |
+| stats_o/mean       | 0.975    |
+| stats_o/std        | 0.279    |
+| test/episode       | 600      |
+| test/mean_Q        | -10.9    |
+| test/success_rate  | 0        |
+| train/episode      | 1.2e+03  |
+| train/success_rate | 0        |
+---------------------------------
+---------------------------------
+| epoch              | 30       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.16     |
+| stats_o/mean       | 0.975    |
+| stats_o/std        | 0.28     |
+| test/episode       | 620      |
+| test/mean_Q        | -9.73    |
+| test/success_rate  | 0.2      |
+| train/episode      | 1.24e+03 |
+| train/success_rate | 0.025    |
+---------------------------------
+---------------------------------
+| epoch              | 31       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.159    |
+| stats_o/mean       | 0.975    |
+| stats_o/std        | 0.28     |
+| test/episode       | 640      |
+| test/mean_Q        | -8.57    |
+| test/success_rate  | 0.25     |
+| train/episode      | 1.28e+03 |
+| train/success_rate | 0.05     |
+---------------------------------
+---------------------------------
+| epoch              | 32       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.158    |
+| stats_o/mean       | 0.975    |
+| stats_o/std        | 0.282    |
+| test/episode       | 660      |
+| test/mean_Q        | -6.69    |
+| test/success_rate  | 0.5      |
+| train/episode      | 1.32e+03 |
+| train/success_rate | 0.05     |
+---------------------------------
+---------------------------------
+| epoch              | 33       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.156    |
+| stats_o/mean       | 0.976    |
+| stats_o/std        | 0.282    |
+| test/episode       | 680      |
+| test/mean_Q        | -6.95    |
+| test/success_rate  | 0.35     |
+| train/episode      | 1.36e+03 |
+| train/success_rate | 0.05     |
+---------------------------------
+---------------------------------
+| epoch              | 34       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.155    |
+| stats_o/mean       | 0.977    |
+| stats_o/std        | 0.283    |
+| test/episode       | 700      |
+| test/mean_Q        | -7.67    |
+| test/success_rate  | 0.45     |
+| train/episode      | 1.4e+03  |
+| train/success_rate | 0.025    |
+---------------------------------
+---------------------------------
+| epoch              | 35       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.153    |
+| stats_o/mean       | 0.977    |
+| stats_o/std        | 0.283    |
+| test/episode       | 720      |
+| test/mean_Q        | -6.97    |
+| test/success_rate  | 0.5      |
+| train/episode      | 1.44e+03 |
+| train/success_rate | 0.075    |
+---------------------------------
+---------------------------------
+| epoch              | 36       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.152    |
+| stats_o/mean       | 0.978    |
+| stats_o/std        | 0.283    |
+| test/episode       | 740      |
+| test/mean_Q        | -4.83    |
+| test/success_rate  | 0.65     |
+| train/episode      | 1.48e+03 |
+| train/success_rate | 0.175    |
+---------------------------------
+---------------------------------
+| epoch              | 37       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.151    |
+| stats_o/mean       | 0.979    |
+| stats_o/std        | 0.284    |
+| test/episode       | 760      |
+| test/mean_Q        | -9       |
+| test/success_rate  | 0.3      |
+| train/episode      | 1.52e+03 |
+| train/success_rate | 0.05     |
+---------------------------------
+---------------------------------
+| epoch              | 38       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.15     |
+| stats_o/mean       | 0.98     |
+| stats_o/std        | 0.285    |
+| test/episode       | 780      |
+| test/mean_Q        | -8.1     |
+| test/success_rate  | 0.25     |
+| train/episode      | 1.56e+03 |
+| train/success_rate | 0.05     |
+---------------------------------
+---------------------------------
+| epoch              | 39       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.149    |
+| stats_o/mean       | 0.981    |
+| stats_o/std        | 0.285    |
+| test/episode       | 800      |
+| test/mean_Q        | -7.14    |
+| test/success_rate  | 0.55     |
+| train/episode      | 1.6e+03  |
+| train/success_rate | 0.075    |
+---------------------------------
+---------------------------------
+| epoch              | 40       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.148    |
+| stats_o/mean       | 0.982    |
+| stats_o/std        | 0.286    |
+| test/episode       | 820      |
+| test/mean_Q        | -6.45    |
+| test/success_rate  | 0.75     |
+| train/episode      | 1.64e+03 |
+| train/success_rate | 0.1      |
+---------------------------------
+---------------------------------
+| epoch              | 41       |
+| stats_g/mean       | 2.05     |
+| stats_g/std        | 0.147    |
+| stats_o/mean       | 0.983    |
+| stats_o/std        | 0.287    |
+| test/episode       | 840      |
+| test/mean_Q        | -5.45    |
+| test/success_rate  | 0.9      |
+| train/episode      | 1.68e+03 |
+| train/success_rate | 0.075    |
+---------------------------------
+---------------------------------
+| epoch              | 42       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.146    |
+| stats_o/mean       | 0.983    |
+| stats_o/std        | 0.287    |
+| test/episode       | 860      |
+| test/mean_Q        | -4.83    |
+| test/success_rate  | 0.85     |
+| train/episode      | 1.72e+03 |
+| train/success_rate | 0.275    |
+---------------------------------
+---------------------------------
+| epoch              | 43       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.145    |
+| stats_o/mean       | 0.984    |
+| stats_o/std        | 0.287    |
+| test/episode       | 880      |
+| test/mean_Q        | -6.06    |
+| test/success_rate  | 0.7      |
+| train/episode      | 1.76e+03 |
+| train/success_rate | 0.125    |
+---------------------------------
+---------------------------------
+| epoch              | 44       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.144    |
+| stats_o/mean       | 0.984    |
+| stats_o/std        | 0.287    |
+| test/episode       | 900      |
+| test/mean_Q        | -4.45    |
+| test/success_rate  | 0.85     |
+| train/episode      | 1.8e+03  |
+| train/success_rate | 0.2      |
+---------------------------------
+---------------------------------
+| epoch              | 45       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.143    |
+| stats_o/mean       | 0.984    |
+| stats_o/std        | 0.287    |
+| test/episode       | 920      |
+| test/mean_Q        | -5.39    |
+| test/success_rate  | 0.8      |
+| train/episode      | 1.84e+03 |
+| train/success_rate | 0.325    |
+---------------------------------
+---------------------------------
+| epoch              | 46       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.142    |
+| stats_o/mean       | 0.985    |
+| stats_o/std        | 0.287    |
+| test/episode       | 940      |
+| test/mean_Q        | -4.92    |
+| test/success_rate  | 0.6      |
+| train/episode      | 1.88e+03 |
+| train/success_rate | 0.225    |
+---------------------------------
+---------------------------------
+| epoch              | 47       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.148    |
+| stats_o/mean       | 0.986    |
+| stats_o/std        | 0.291    |
+| test/episode       | 960      |
+| test/mean_Q        | -5.53    |
+| test/success_rate  | 0.7      |
+| train/episode      | 1.92e+03 |
+| train/success_rate | 0.275    |
+---------------------------------
+---------------------------------
+| epoch              | 48       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.148    |
+| stats_o/mean       | 0.986    |
+| stats_o/std        | 0.292    |
+| test/episode       | 980      |
+| test/mean_Q        | -4.94    |
+| test/success_rate  | 0.75     |
+| train/episode      | 1.96e+03 |
+| train/success_rate | 0.1      |
+---------------------------------
+---------------------------------
+| epoch              | 49       |
+| stats_g/mean       | 2.06     |
+| stats_g/std        | 0.147    |
+| stats_o/mean       | 0.986    |
+| stats_o/std        | 0.293    |
+| test/episode       | 1e+03    |
+| test/mean_Q        | -6.77    |
+| test/success_rate  | 0.7      |
+| train/episode      | 2e+03    |
+| train/success_rate | 0.125    |
+---------------------------------
+
+Set joint: [ 0.28332517 -0.93422995  0.15529541  0.12101844  0.95122636 -0.1853566 ]
+Joint position out of valid range!
+Set joint: [ 0.28332304 -0.93422827  0.15529552  0.1210208   0.95122483 -0.18535267]
+Joint position out of valid range!
+Set joint: [ 0.28332108 -0.93422686  0.15529561  0.12102202  0.95122344 -0.18534982]
+Joint position out of valid range!
+Set joint: [ 0.28331958 -0.93422579  0.15529568  0.12102323  0.95122244 -0.18534741]
+Joint position out of valid range!
+Set joint: [ 0.2833179  -0.93422466  0.15529574  0.12102388  0.95122129 -0.18534528]
+Joint position out of valid range!
+Set joint: [ 0.28331644 -0.93422374  0.1552958   0.12102447  0.95122035 -0.18534342]
+Joint position out of valid range!
+Set joint: [ 0.25908368 -0.94995255  0.15267214  2.98377656 -0.91852801  0.38609984]
+Joint position out of valid range!
+Set joint: [ 0.26818265 -0.9470552   0.15233604  3.02084238 -0.92352815  0.36540744]
+Joint position out of valid range!
+Set joint: [ 0.26996896 -0.94874099  0.15324229  2.97628545 -0.91417354  0.40275371]
+Joint position out of valid range!
+Set joint: [ 0.27079693 -0.94692559  0.15334031  2.88762879 -0.88632885  0.47282422]
+Joint position out of valid range!
+Set joint: [ 0.26390968 -0.94966329  0.15291695  3.04352631 -0.93154755  0.34316424]
+Joint position out of valid range!
+Set joint: [ 0.31102738 -0.92884586  0.1463899   2.5416077  -0.67527931  0.75202144]
+Joint position out of valid range!
+Set joint: [ 0.3283702  -0.92989647  0.1480778   2.69189687 -0.76478795  0.66906278]
+Joint position out of valid range!
+Set joint: [ 0.33323519 -0.93408429  0.14907893  2.57576353 -0.69245364  0.75251186]
+Joint position out of valid range!
+Set joint: [ 0.29875848 -0.93703559  0.14716501  2.59890402 -0.73096249  0.70727033]
+Joint position out of valid range!
+Set joint: [ 0.27324159 -0.94070761  0.1471606   2.57896699 -0.73622563  0.6987361 ]
+Joint position out of valid range!
+Set joint: [ 0.31304997 -0.92985226  0.14721952  2.60668895 -0.72011465  0.71242965]
+Joint position out of valid range!
+Set joint: [ 0.29032946 -0.93390834  0.1468756   2.5303041  -0.68605217  0.74303097]
+Joint position out of valid range!
+Set joint: [ 0.32453222 -0.92880211  0.14876834  2.62596079 -0.72535589  0.70983099]
+Joint position out of valid range!
+Set joint: [ 0.18149777 -0.93477413  0.1502628   2.6185527  -0.7947718   0.58429694]
+Joint position out of valid range!
+Set joint: [ 0.67453429 -0.92596504  0.16945157  0.9719276   1.07488628  0.1642342 ]
+Joint position out of valid range!
+Set joint: [ 0.65860044 -0.93243277  0.16865611  0.85612834  1.07842583  0.07869457]
+Joint position out of valid range!
+Set joint: [ 0.70258503 -0.92676496  0.17299764 -2.40946668 -1.09342879  0.07271896]
+Joint position out of valid range!
+Set joint: [ 0.70330625 -0.92540106  0.17610442 -3.00245604 -0.9860878   0.58955404]
+Joint position out of valid range!
+Set joint: [ 0.69406165 -0.92874454  0.17502049 -2.95127058 -1.00541316  0.5371154 ]
+Joint position out of valid range!
+Set joint: [ 0.70370378 -0.92653083  0.17589381 -2.94552085 -1.00680682  0.54204063]
+Joint position out of valid range!
+Set joint: [ 0.48867635 -0.64628529  0.24043432  0.3068279   0.74391015 -0.29101872]
+Joint position out of valid range!
+Set joint: [ 0.4847408  -0.64614775  0.24025262  0.18926167  0.71300951 -0.36551481]
+Joint position out of valid range!
+Set joint: [ 0.48691195 -0.64630493  0.24035849  0.25434322  0.73114614 -0.32459702]
+Joint position out of valid range!
+Set joint: [ 0.4883419  -0.64629887  0.24042061  0.29688453  0.74161637 -0.2974167 ]
+Joint position out of valid range!
+Set joint: [ 0.50869342 -0.63201901  0.24009202  0.96017625  0.77839252  0.14397408]
+
+Set joint: [ 0.55369796 -0.92563839  0.16896137 -2.96871917 -0.97838875  0.41271093]
+Joint position out of valid range!
+Set joint: [ 0.40804073 -0.94003542  0.15514539 -0.70688865  0.51440106 -0.89974441]
+Joint position out of valid range!
+Set joint: [ 0.40804545 -0.94002951  0.15514507 -0.70696954  0.51430081 -0.89978459]
+Joint position out of valid range!
+Set joint: [ 0.40804546 -0.94002951  0.15514507 -0.70697012  0.51429999 -0.89978479]
+Joint position out of valid range!
+Set joint: [ 0.40804556 -0.94002941  0.15514507 -0.70697005  0.51430011 -0.89978491]
+Joint position out of valid range!
+Set joint: [ 0.40804545 -0.94002952  0.15514507 -0.70697003  0.51430011 -0.89978474]
+Joint position out of valid range!
+Set joint: [ 0.40804551 -0.94002946  0.15514507 -0.70697008  0.51430011 -0.89978487]
+Joint position out of valid range!
+Set joint: [ 0.40804549 -0.94002941  0.15514507 -0.70697018  0.51430004 -0.89978491]
+Joint position out of valid range!
+Set joint: [ 0.40804547 -0.94002946  0.15514507 -0.70697028  0.51429993 -0.89978493]
+Joint position out of valid range!
+Set joint: [ 0.40804552 -0.94002951  0.15514507 -0.70697009  0.51429997 -0.89978483]
+Joint position out of valid range!
+Set joint: [ 0.40804548 -0.94002947  0.15514507 -0.70697015  0.51430003 -0.89978486]
+Joint position out of valid range!
+Set joint: [ 0.40804548 -0.94002941  0.15514507 -0.70697027  0.51429995 -0.89978496]
+Joint position out of valid range!
+Set joint: [ 0.40804546 -0.94002947  0.15514507 -0.70697002  0.51430024 -0.89978481]
+Joint position out of valid range!
+Set joint: [ 0.40804552 -0.94002946  0.15514507 -0.70697007  0.5143001  -0.89978487]
+Joint position out of valid range!
+Set joint: [ 0.40804549 -0.94002942  0.15514507 -0.7069701   0.51430014 -0.89978487]
+Joint position out of valid range!
+Set joint: [ 0.40804553 -0.94002946  0.15514507 -0.70697006  0.5143001  -0.89978488]
+Joint position out of valid range!
+Set joint: [ 0.40804558 -0.94002947  0.15514507 -0.70697     0.51430008 -0.89978487]
+Joint position out of valid range!
+Set joint: [ 0.40804546 -0.94002947  0.15514507 -0.70697002  0.51430024 -0.89978481]
+Joint position out of valid range!
+Set joint: [ 0.40804546 -0.94002952  0.15514507 -0.70697005  0.51430009 -0.89978476]
+Joint position out of valid range!
+Set joint: [ 0.40804557 -0.94002947  0.15514507 -0.70696996  0.51430019 -0.89978486]
+Joint position out of valid range!
+Set joint: [ 0.40804553 -0.94002946  0.15514507 -0.70697006  0.5143001  -0.89978488]
+Joint position out of valid range!
+Set joint: [ 0.40804557 -0.94002951  0.15514507 -0.70696998  0.51430005 -0.89978481]

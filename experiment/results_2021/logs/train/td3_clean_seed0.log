@@ -1,0 +1,24 @@
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[td3_clean seed0] 2000 steps (epoch 1) | 0.3 min | success 0.00 | final distance 72.1 mm
+[td3_clean seed0] 4000 steps (epoch 2) | 0.6 min | success 0.00 | final distance 83.8 mm
+[td3_clean seed0] 6000 steps (epoch 3) | 0.9 min | success 0.00 | final distance 60.4 mm
+[td3_clean seed0] 8000 steps (epoch 4) | 1.2 min | success 0.65 | final distance 21.3 mm
+[td3_clean seed0] 10000 steps (epoch 5) | 1.6 min | success 0.95 | final distance 4.0 mm
+[td3_clean seed0] 12000 steps (epoch 6) | 2.0 min | success 1.00 | final distance 1.6 mm
+[td3_clean seed0] 14000 steps (epoch 7) | 2.4 min | success 1.00 | final distance 1.1 mm
+[td3_clean seed0] 16000 steps (epoch 8) | 2.8 min | success 1.00 | final distance 2.0 mm
+[td3_clean seed0] 18000 steps (epoch 9) | 3.2 min | success 1.00 | final distance 0.5 mm
+[td3_clean seed0] 20000 steps (epoch 10) | 3.6 min | success 1.00 | final distance 1.7 mm
+[td3_clean seed0] 30000 steps (epoch 15) | 5.1 min | success 1.00 | final distance 0.8 mm
+[td3_clean seed0] 40000 steps (epoch 20) | 6.6 min | success 1.00 | final distance 1.2 mm
+[td3_clean seed0] 50000 steps (epoch 25) | 8.1 min | success 1.00 | final distance 1.4 mm
+[td3_clean seed0] finished: 50000 steps in 8.1 min, success 1.00
