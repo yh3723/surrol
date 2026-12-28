@@ -244,3 +244,12 @@ Environment as printed: Python 3.7.12 x86_64 (Rosetta), gym 0.15.6, NumPy 1.21.6
   re-implementation therefore does NOT match the authors' code on NeedlePick. On the default-branch files it
   reaches 67%. Cause not yet known. The NeedlePick tests with position errors (N1 to N3) used our policies on the
   default-branch files. To do: compare the two implementations line by line; decide what the paper reports.
+
+## 29 Dec 2026, 02:25: decided before running: the whole NeedleReach study repeated on the 2021 release
+
+`experiment/run_2021_full.sh`: trains `td3_jit2`, `td3_jit5` and `td3_1critic` on the 2021 files (5 seeds each) and
+runs the planned test, the confirmation test, the plane/height test and the traces there, into `results_2021/`.
+Same hypotheses H1 to H3 with the same thresholds, same seeds and error draws. Known at this point: on the 2021
+files `td3_clean`, `ddpg_clean`, the running-mean filter and the scripted controller give the same planned-test
+success as on the default-branch files (within 4 points); the noise-trained conditions have not been run there.
+Both versions will be reported whatever the outcome.
