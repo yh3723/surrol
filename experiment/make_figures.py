@@ -57,12 +57,18 @@ STYLE = {
     "td3_clean_avg": ("TD3 without error + running mean",  "#0072B2", "^", "--"),
     "scripted":      ("Scripted controller",               "#6B6B6B", "X", "-."),
     "td3_1critic":   ("TD3 with one critic, no error",     "#806000", "P", ":"),
+    "td3_delay1":    ("TD3, actor updated every step",     "#806000", "P", ":"),
+    "td3_notargetnoise": ("TD3 without target noise",      "#806000", "P", ":"),
+    "ddpg_nocap":    ("DDPG without the cap on the target", "#806000", "P", ":"),
     # NeedlePick controllers
     "policy":        ("DDPG + HER + demonstrations",       "#0072B2", "o", "-"),
     "policy_mean":   ("  with running mean",               "#D55E00", "s", "--"),
     "policy_ema":    ("  with exponential average",        "#009E73", "D", "--"),
 }
 EXTRA = ["td3_1critic"]        # ablation added 27 Dec; used when its files exist
+VALUE_ABL = ["td3_notargetnoise", "td3_delay1", "ddpg_nocap"]   # ablations added 28 Dec, tested without error only (eval_values/)
+PARENT = {"td3_1critic": "td3_clean", "td3_notargetnoise": "td3_clean", "td3_delay1": "td3_clean", "ddpg_nocap": "ddpg_clean"}
+VALUE_ORDER = ["ddpg_clean", "ddpg_nocap", "td3_clean", "td3_1critic", "td3_delay1", "td3_notargetnoise"]
 NP_SIGMAS = [0.5, 1.0, 2.0, 3.0, 5.0]
 NP_GROUPS = ["policy", "policy_mean", "policy_ema", "scripted"]
 PAPER_TABLE3 = 0.813           # Xu et al. (2021), Table III: NeedlePick, trained and tested with physical interaction
@@ -70,7 +76,8 @@ PAPER_FIG5_AT_50_EPOCHS = 0.55  # Xu et al. (2021), Fig. 5: NeedlePick, HER + de
 LIFT_MM = 5.0                  # the needle counts as lifted when it has risen more than this above its start
 XLABEL = "Target error, SD per axis (mm)"
 SHORT = {"td3_clean": "TD3\nno error", "ddpg_clean": "DDPG\nno error", "td3_jit2": "TD3\n2 mm jitter", "td3_jit5": "TD3\n5 mm jitter",
-         "td3_1critic": "TD3\none critic"}
+         "td3_1critic": "TD3\none critic", "td3_delay1": "TD3\nno delay", "td3_notargetnoise": "TD3\nno target\nnoise",
+         "ddpg_nocap": "DDPG\nno cap"}
 LEARNED = ["td3_clean", "ddpg_clean", "td3_jit2", "td3_jit5"]
 GROUPS = LEARNED + ["td3_clean_avg", "scripted"]
 
@@ -243,15 +250,44 @@ def training_table(root):
     return pd.DataFrame(rows)
 
 
-def value_table(data):
+def load_values(folder):
+    """{ablation: DataFrame} for results/eval_values (no-error episodes only); a group is used when all seeds exist."""
+    out = {}
+    for g in VALUE_ABL:
+        files = [os.path.join(folder, f"{g}_seed{k}.csv") for k in SEEDS]
+        if all(os.path.exists(f) for f in files):
+            out[g] = pd.concat([pd.read_csv(f).assign(seed=k) for k, f in enumerate(files)], ignore_index=True)
+    return out
+
+
+def value_ablation_table(vt, rng):
+    """Per controller: mean over seeds of (critic's value - return obtained) and of success without error, with a 95%
+    seed-bootstrap interval, and the difference from the parent method (different training runs, so not paired)."""
+    rows = []
+    per = {g: vt[vt.controller == g].sort_values("seed") for g in VALUE_ORDER if g in set(vt.controller)}
+    for g, d in per.items():
+        v = d.q_minus_return.to_numpy()
+        lo, hi = np.percentile(v[rng.integers(0, len(v), (B, len(v)))].mean(axis=1), [2.5, 97.5])
+        row = dict(controller=g, changed_from=PARENT.get(g, ""), n_seeds=len(v), q_minus_return_mean=v.mean(), ci_lo=lo, ci_hi=hi,
+                   success_no_error=d.success.mean(), per_seed=" ".join(f"{x:.2f}" for x in v))
+        p = PARENT.get(g)
+        if p in per:
+            w = per[p].q_minus_return.to_numpy()
+            diff = v[rng.integers(0, len(v), (B, len(v)))].mean(axis=1) - w[rng.integers(0, len(w), (B, len(w)))].mean(axis=1)
+            row.update(diff_from_parent=v.mean() - w.mean(), diff_ci_lo=np.percentile(diff, 2.5), diff_ci_hi=np.percentile(diff, 97.5))
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def value_table(data, groups=None):
     """Critic's value at the first step against the discounted return actually obtained (no error)."""
     rows = []
-    for g in LEARNED + EXTRA:
+    for g in (groups or LEARNED + EXTRA):
         if g not in data or "q_start" not in data[g]:
             continue
         d = data[g][data[g].noise_type == "none"]
         for k, dk in d.groupby("seed"):
-            rows.append(dict(controller=g, seed=k, n_episodes=len(dk), q_start_mean=dk.q_start.mean(),
+            rows.append(dict(controller=g, seed=k, n_episodes=len(dk), success=dk.success.mean(), q_start_mean=dk.q_start.mean(),
                              return_mean=dk.disc_return.mean(), q_minus_return=(dk.q_start - dk.disc_return).mean()))
     return pd.DataFrame(rows)
 
@@ -473,10 +509,10 @@ def fig_traces(root, folder):
     save(fig, folder, "fig_traces")
 
 
-def fig_values(vt, folder):
+def fig_values(vt, folder, groups=None, name="fig_value_estimates", width=3.5):
     """Critic's estimate at the first step against the discounted return obtained, one point per seed."""
-    groups = [g for g in LEARNED + EXTRA if g in set(vt.controller)]
-    fig, ax = plt.subplots(figsize=(3.5, 2.7), layout="constrained")
+    groups = [g for g in (groups or LEARNED + EXTRA) if g in set(vt.controller)]
+    fig, ax = plt.subplots(figsize=(width, 2.7), layout="constrained")
     for i, g in enumerate(groups):
         d = vt[vt.controller == g].sort_values("seed"); label, col, mk, ls = STYLE[g]
         x = i + np.linspace(-0.16, 0.16, len(d))
@@ -484,9 +520,9 @@ def fig_values(vt, folder):
         ax.plot([i - 0.25, i + 0.25], [d.q_minus_return.mean()] * 2, color=col, lw=2)
     ax.axhline(0, color="black", lw=0.6)
     ax.set_xticks(range(len(groups))); ax.set_xticklabels([SHORT[g] for g in groups])
-    ax.set(ylabel="Critic's value minus return obtained", xlim=(-0.5, len(groups) - 0.5))
+    ax.set(ylabel="Critic's value minus return", xlim=(-0.5, len(groups) - 0.5))
     ax.margins(y=0.15)
-    save(fig, folder, "fig_value_estimates")
+    save(fig, folder, name)
 
 
 def fig_profile(data, folder, tag):
@@ -759,6 +795,13 @@ def main():
         vt = value_table(data)
         if len(vt):
             fig_values(vt, figs)
+        if tag == "confirm":      # ablations of the value estimate (28 Dec): same 200 no-error episodes, own folder
+            vals = load_values(os.path.join(root, "eval_values"))
+            if vals:
+                vt2 = value_table({**data, **vals}, groups=VALUE_ORDER)
+                write(vt2, "value_estimates_ablations_per_seed.csv")
+                write(value_ablation_table(vt2, np.random.default_rng(40)), "value_estimates_ablations.csv")
+                fig_values(vt2, figs, groups=VALUE_ORDER, name="fig_value_ablations", width=7.2)
 
     axes = load_set(os.path.join(root, "eval_axes"))
     if all(g in axes for g in ("td3_clean", "td3_jit2", "td3_jit5", "scripted")):

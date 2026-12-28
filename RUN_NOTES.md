@@ -134,3 +134,26 @@ Notes for the paper: (1) the NeedlePick-with-demonstrations cell comes from a di
 coarse (one episode = 3.3 points) and the last check of a run swings between checks (best checks of the GauzeRetrieve
 runs: 76.7, 93.3, 80.0, 86.7, 93.3 %). (3) Paper, Fig. 5 read by eye: HER alone 0 on both tasks; HER+DEMO about
 0.78 on GauzeRetrieve and about 0.55 on NeedlePick at 50 epochs. (4) `train_surrol_herdemo.py` saves no policies.
+
+## 28 Dec 2026, afternoon: code prepared, not yet run (predictions written before the runs)
+
+- `experiment.py`: three new conditions, each one change from its parent, to explain the critic's value estimates
+  (exploratory): `td3_notargetnoise` (TD3 without noise on the target action), `td3_delay1` (TD3 with the actor
+  updated on every step), `ddpg_nocap` (DDPG whose critic target is not capped at 0; lower limit kept). New command
+  `values`: tests them without position error on the 200 confirmation episodes, into `results/eval_values/`.
+  Checked on Claude's machine: the existing conditions (`td3_clean`, `ddpg_clean`, `td3_1critic`) give identical
+  learning-curve output with the old and the new file (same seed, 400 steps).
+- Predictions (also in the design document, section "Additions of 28 December"): V1 removing the target noise moves
+  TD3's gap (critic's first estimate minus return obtained; -3.39 for TD3) towards zero by at least 1.5; V2 removing
+  the delay changes it by less than 1.0; V3 removing the cap makes DDPG's estimate (+0.04) more positive by at least
+  0.5. Thresholds chosen before the runs, arbitrary. All three reported whatever the outcome.
+- `make_figures.py`: adds `tables/value_estimates_ablations.csv`, `value_estimates_ablations_per_seed.csv` and
+  `figures/fig_value_ablations` when `results/eval_values/` is complete. Tested with made-up numbers only.
+- `experiment/run_tonight.sh`: runs `run_2021_check.sh`, then the ablations (train, values), then `make_figures.py`.
+- `feasibility_test/original_code/setup_original_code.sh`: sets up the authors' own stack (Python 3.7, TensorFlow
+  1.14, OpenAI Baselines ea25b9e, SurRoL branch main a903fa6) on the Mac as Intel builds under Rosetta and runs a
+  2-epoch NeedleReach test. `run_baselines.py` now also skips the Linux-only EGL renderer where it is missing.
+  Tested on Linux only (2 epochs: test success 0.55, 0.45); not tested on a Mac.
+- The first authors'-code run on Claude's Linux machine (see above) was stopped by the system at epoch 15 of 50:
+  test success 1.00 from epoch 4 to epoch 15.
+- Reference checklist and Lecture 8 Sections 3 and 4 covered with Yasmina today.
