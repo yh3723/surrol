@@ -1,0 +1,24 @@
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Joint position out of valid range!
+Set joint: [ 0.50918223 -0.62907594  0.24030385  1.25918259  0.72183288  0.34644844]
+Joint position out of valid range!
+Set joint: [ 0.5091526  -0.62995678  0.24035593  1.22691681  0.73071173  0.32566077]
+Joint position out of valid range!
+Set joint: [ 0.50916901 -0.62967458  0.2403396   1.23725734  0.72793905  0.33234323]
+Joint position out of valid range!
+Set joint: [ 0.50918227 -0.62909859  0.24030523  1.2583536   0.72206935  0.34591665]
+Joint position out of valid range!
+Set joint: [ 0.50916408 -0.62844628  0.24026453  1.28225671  0.71506808  0.36119417]
+Joint position out of valid range!
+Set joint: [ 0.50915961 -0.62836978  0.24025963  1.2850631   0.71422131  0.36298039]
+Joint position out of valid range!
+Set joint: [ 0.50916057 -0.62838544  0.24026063  1.28448845  0.71439512  0.36261477]
+Joint position out of valid range!
+Set joint: [ 0.50916048 -0.62838401  0.24026054  1.28454061  0.71437936  0.36264797]
+Joint position out of valid range!
+Set joint: [ 0.50916046 -0.62838362  0.24026051  1.2845549   0.71437505  0.36265706]
+evaluated policy_seed0.csv: 2200 episodes

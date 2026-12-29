@@ -320,3 +320,105 @@ default-branch files first, 2021 files second.
   exclude 0"; of 69 in the confirmation test, 57. Every comparison where the two versions differ is at most about
   6 points in size on both versions. No comparison of 10 points or more changes sign or loses its interval.
 - Reading: the NeedleReach findings do not depend on which of the two versions of the SurRoL files is used.
+
+## 29 Dec 2026, 13:00: a second defect check, and exploratory additions decided BEFORE running them
+
+### Found by reading the code (no run): the reproduction table of 26 to 28 Dec has the same normalisation defect
+
+`feasibility_test/train_surrol_herdemo.py` (GauzeRetrieve with and without demonstrations, NeedlePick without
+demonstrations) normalises the desired goal with its own statistics, as `needlepick.py` did before the correction of
+29 Dec. In GauzeRetrieve the goal height is also the same in every episode (`_sample_goal` in the task file). The
+numbers of that table (GauzeRetrieve 66.7% with demonstrations, 0% without; NeedlePick 0% without) were therefore
+obtained with the defect. They stay in the repository as they are. To do (30 Dec): corrected runs for these cells.
+
+### Exploratory additions (`experiment/run_additions.sh`), written before any of them was run
+
+Reason: a reader from outside would ask these questions and the study did not answer them. All are labelled
+exploratory in the paper: they were added after the main results were known. Tests: the 200-episode confirmation
+test set (same start seeds and error draws as `eval_confirm/`), results in `eval_additions/`. New training is done
+on the IROS 2021 release only (5 seeds each, settings otherwise unchanged); the tests of existing policies also on
+the default-branch files. What is expected is written here so that the outcome can be held against it; a
+difference "within 5 points" means that its 95% interval over seeds includes 0 or that it is smaller than 5 points.
+
+- E1, which of TD3's three changes causes the difference between DDPG and TD3 under position errors. Known: DDPG
+  is 8 to 28 points worse than TD3 under offsets of 1 to 3 mm and 7 to 9 points better under jitter of 3 to 5 mm
+  (confirmation test, both versions); TD3 with one critic is within 5 points of TD3. Not yet tested with errors:
+  TD3 without the delay (`td3_delay1`) and TD3 without target noise (`td3_notargetnoise`). Expected: the version
+  without target noise behaves like DDPG (within 5 points of DDPG at offset 2 mm and at jitter 5 mm), the version
+  without the delay like TD3, because target noise was also what changed the critic's value estimate.
+- E2, training with jitter for DDPG (`ddpg_jit2`, `ddpg_jit5`); H3 used TD3 only. Expected: as for TD3, a gain of
+  at least 10 points over `ddpg_clean` under an offset of 3 mm, and no loss without error.
+- E3, training with an offset instead of jitter (`td3_off2`, `td3_off5`: one error drawn per training episode for
+  acting, and one per sampled transition, the same on state and next state, for learning). Expected: a gain under
+  an offset of 3 mm at least as large as with jitter training (at least 15 points over `td3_clean`), and success
+  under an offset of 5 mm still below 50%, because the policy cannot observe the offset.
+- E4, training twice as long (`td3_clean_100k`, 100,000 steps = the 50 epochs of the paper's Fig. 5). Expected:
+  within 5 points of `td3_clean` at every setting.
+- E5, the running-mean filter on other policies (tests only): on `td3_jit5` policies and on `ddpg_clean` policies.
+  Expected: at least 95% success under jitter of 5 mm for both; under an offset of 3 mm the filtered `td3_jit5`
+  policies keep a gain of at least 10 points over the filtered `td3_clean` policies.
+- Also trained on the 2021 release, so that every analysis exists on the paper's version of the code: the three
+  value-estimate ablations (`td3_notargetnoise`, `td3_delay1`, `ddpg_nocap`), with the value test. Expected: V1 to
+  V3 read as on the default-branch files.
+- Code: `experiment.py` gains these conditions, offset training, a training length per condition and the command
+  `additions`; `make_figures.py` gains the tables `success_additions.csv`, `comparisons_additions.csv` and the
+  figures `fig_ablations`, `fig_training_noise`. Checked before delivery: `td3_jit2` and `ddpg_clean` give the same
+  learning-curve file with the old and the new script (seed 3, 400 steps); all 17 existing tables come out identical.
+- Not done and stated as limits: other kinds of error (delay, orientation, errors on the robot's own state), other
+  tasks, image input, a real robot, and tests of the authors'-code policies under position errors.
+
+### Rule of 27 Dec that may now apply (NeedlePick)
+
+The design fixed on 27 Dec says: if N1 is supported, five more seeds are trained with 2 mm jitter on the needle
+position (N4, N5). N1 was missed by 0.3 points with the defective code. P2 re-tests N1 to N3 on the corrected
+policies; if N1 is supported there, the follow-up runs are due by that rule. `needlepick.py` has no training with
+noise yet; to be written on 30 Dec if needed.
+
+## 29 Dec 2026, 14:00: corrected NeedlePick on the 2021 release (read from the Mac's files while the run continued)
+
+`run_needlepick_corrected.sh` had finished its 2021 part (training, tests with errors, plane/height test) and was
+training on the default-branch files. Tables computed by Claude from a copy of the result files with
+`make_figures.py --results results_2021` and `make_comparison.py`; the run writes the same tables at its end.
+
+- Success of the corrected code, 200 test episodes per seed: 83.5, 87.0, 63.5, 54.5, 43.0%; mean 66.3%
+  (95% interval over seeds 51.7 to 80.9). First code, same files: 33.0%. Difference +33.3 points (11.9 to 54.4).
+  **P1 is met** (mean at least 50% and at least 15 points above 33.0%).
+- Against the authors' code on the same files (mean of the last 5 epochs): +2.9 points (-14.1 to +21.1) against
+  the runs as published (batch 256), -3.3 points (-21.3 to +15.9) against batch 1024. No difference shown; the
+  intervals are wide (5 seeds each).
+- P2, hypotheses N1 to N3 on the corrected policies (2021 files), thresholds unchanged:
+  N1 not met: jitter of 2 mm lowers success by 15.8 points (10.3 to 21.7); threshold 20.
+  N2 met at 2 mm (offset 17.8 points below jitter, 11.2 to 24.0) and not at 3 mm (9.7 points, 6.3 to 13.2);
+  threshold 10. Same reading as with the first code.
+  N3: running mean lowers success without error by 66.2 points (met, threshold 20); exponential average lowers it
+  by 3.6 points (met, at most 5); exponential average under jitter of 2 mm gains 5.5 points (3.6 to 7.7), NOT the
+  10 points required. N3 is therefore met in two of its three parts. With the first code all three parts were met:
+  this conclusion changes with the correction and is reported so.
+- Decided now, before the default-branch tests of the corrected policies exist: the rule of 27 Dec (train with
+  noise only if N1 is supported) is applied to the 2021 release, the paper's version of the code. N1 is not
+  supported there, so the rule does not call for NeedlePick policies trained with noise. Because a reader would
+  still ask whether training with noise helps on the second task, such runs may be added as an exploratory
+  addition (code not written yet; decision on 30 Dec), and would be reported as not required by the rule.
+
+## 29 Dec 2026, 14:05: two more batches prepared (written before running)
+
+- `experiment/run_reproduction_corrected.sh`: the other cells of the reproduction table with the corrected
+  normalisation: GauzeRetrieve with and without demonstrations, NeedlePick without; 5 seeds, 100,000 steps, 200 test
+  episodes per seed; 2021 release, then default-branch files. Code: `experiment/needlepick_tasks.py`, which is
+  `needlepick.py` plus two switches (`NP_TASK=gauzeretrieve`, `NP_DEMOS=0`). It is a separate file only because
+  `needlepick.py` was in use by a running job when it was delivered; checked: without the switches it gives the
+  same test file as `needlepick.py` (seed 2, 600 steps, 2021 files). The two files will be merged on 30 Dec.
+  Without demonstrations the Baselines defaults are used (batch 256, noise 0.2, random actions 0.3, actor loss
+  not scaled); the first version of these cells had kept the actor-loss weight 0.001.
+  Expected: GauzeRetrieve with demonstrations at least 63% on the 2021 files (paper's Fig. 5: about 0.78 read by
+  eye; first version on the default-branch files: 66.7%); without demonstrations below 10% for both tasks (paper: 0).
+- `feasibility_test/original_code/test_original_policies.py` (+ `run_test_original_policies.sh`): the 15 policies
+  saved by the authors' code are tested on our fixed test episodes (200 per policy; NeedlePick start seeds
+  40000-40199, NeedleReach 30000-30199), so that both kinds of policy are compared on the same episodes. Checked on
+  Claude's machine: a policy trained there with the authors' code (NeedleReach, 4 epochs, 100% in its own tests)
+  loads and reaches 100% of 30 fixed episodes; the same start seed gives the same needle and target position in
+  both software environments (NeedlePick, seed 40000). Expected: NeedlePick within 10 points of the last-5-epoch
+  means (63.4% and 69.6%); NeedleReach at least 95%, except possibly seed 3, whose last training epoch tested at 65%.
+- `experiment/run_night_29dec.sh` runs the additions (E1 to E5), these two batches, and the tables, in this order.
+- `make_comparison.py` now also lists these cells and the same-episode comparison in `reproduction_table.csv` and
+  `reproduction_differences.csv`.

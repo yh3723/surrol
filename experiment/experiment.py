@@ -77,15 +77,34 @@ CONDITIONS = {                  # name: (algorithm, training jitter in mm)
     "td3_notargetnoise": ("td3_notargetnoise", 0.0),   # TD3 without noise on the target action (TD3's third change removed)
     "td3_delay1": ("td3_delay1", 0.0),                 # TD3 with the actor updated on every step (TD3's second change removed)
     "ddpg_nocap": ("ddpg_nocap", 0.0),                 # DDPG whose critic target is not capped at 0 (lower limit kept)
+    # added 29 Dec (exploratory, written down in RUN_NOTES.md before running): questions an outside reader would ask
+    "ddpg_jit2": ("ddpg", 2.0),                        # training with jitter for DDPG as well (H3 used TD3 only)
+    "ddpg_jit5": ("ddpg", 5.0),
+    "td3_off2": ("td3", 2.0),                          # training with an OFFSET (one error for the whole episode) of SD 2 mm
+    "td3_off5": ("td3", 5.0),                          #   and 5 mm per axis, instead of jitter
+    "td3_clean_100k": ("td3", 0.0),                    # td3_clean trained twice as long: 100,000 steps = 50 epochs, as in the paper's Fig. 5
 }
+TRAIN_OFFSET = ("td3_off2", "td3_off5")                # conditions whose training error is an offset; all others: jitter
+BUDGET_OF = {"td3_clean_100k": 100_000}                # training steps where they differ from BUDGET
 VALUE_ONLY = ("td3_notargetnoise", "td3_delay1", "ddpg_nocap")   # tested without position error only (command "values")
 ADDED_LATER = ("td3_1critic",) + VALUE_ONLY  # not part of the planned 50-episode test
+EXPLORATORY = ("ddpg_jit2", "ddpg_jit5", "td3_off2", "td3_off5", "td3_clean_100k")   # added 29 Dec
+NOT_STANDARD = VALUE_ONLY + EXPLORATORY          # not in the planned, confirmation, plane/height or trace tests
+# Tested with position errors by the command "additions" (confirmation test set, folder eval_additions/):
+# name of the result file -> (condition, filter). The first two complete the TD3 ablation (each change removed alone).
+ADDITIONS = {c: (c, "none") for c in ("td3_notargetnoise", "td3_delay1") + EXPLORATORY}
+ADDITIONS.update({"td3_jit5_avg": ("td3_jit5", "mean"), "ddpg_clean_avg": ("ddpg_clean", "mean")})   # the filter on other policies
 if V2021:                       # version check: the two conditions trained without noise, unless ONLY_CONDS names others
     _only = os.environ.get("ONLY_CONDS", "td3_clean,ddpg_clean").split(",")
     CONDITIONS = {k: v for k, v in CONDITIONS.items() if k in _only}
+elif os.environ.get("ONLY_CONDS"):
+    CONDITIONS = {k: v for k, v in CONDITIONS.items() if k in os.environ["ONLY_CONDS"].split(",")}
+else:                           # default-branch files: the conditions of 29 Dec are run on the 2021 release only
+    CONDITIONS = {k: v for k, v in CONDITIONS.items() if k not in EXPLORATORY}
 SEEDS = [0, 1, 2, 3, 4]
 BUDGET = 50_000
 EVAL_AT = sorted(set(list(range(2000, 20001, 2000)) + list(range(30000, BUDGET + 1, 10000))))  # epochs 1-10, 15, 20, 25
+EVAL_AT_LONG = EVAL_AT + list(range(BUDGET + 10000, 100_001, 10000))                             # and 30, 35, ..., 50
 CURVE_EPISODES, CURVE_SEED0 = 20, 20_000
 TEST_EPISODES, TEST_SEED0 = 50, 10_000
 TEST_SIGMAS = [1.0, 2.0, 3.0, 5.0, 8.0]
@@ -238,6 +257,9 @@ def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPIS
     from stable_baselines3.common.utils import polyak_update
     th.set_num_threads(2)
     algo, train_sigma_mm = CONDITIONS[cond]
+    train_offset = cond in TRAIN_OFFSET and train_sigma_mm > 0
+    if budget == BUDGET and eval_at is None and cond in BUDGET_OF:      # a condition with its own training length
+        budget, eval_at = BUDGET_OF[cond], [x for x in EVAL_AT_LONG if x <= BUDGET_OF[cond]]
     eval_at = EVAL_AT if eval_at is None else eval_at
     out = run_dir(cond, seed); os.makedirs(out, exist_ok=True)
     clip_return = 1.0 / (1.0 - HP["gamma"])
@@ -251,15 +273,20 @@ def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPIS
 
     class HerAgent(TD3):
         """TD3/DDPG with the baselines-HER update schedule and optional observation noise on the target."""
+        _ep_offset = None        # offset training: the error of the current training episode
+
         def _noisy(self, obs):   # obs: dict of raw numpy arrays (batch first) -> noisy copy
-            if train_sigma_mm <= 0:
+            if train_sigma_mm <= 0 or train_offset:
                 return obs
             obs = {k: v.copy() for k, v in obs.items()}
             obs["desired_goal"] = obs["desired_goal"] + noise_rng.normal(0.0, train_sigma_mm * MM, obs["desired_goal"].shape)
             return obs
 
-        def _prep(self, obs_t):  # raw torch dict from the buffer -> noisy (if training with noise), normalised torch dict
+        def _prep(self, obs_t, add=None):  # raw torch dict from the buffer -> noisy (if training with noise), normalised torch dict
             obs = self._noisy({k: v.cpu().numpy() for k, v in obs_t.items()})
+            if add is not None:  # offset training: the same error on the state and on the next state of a transition
+                obs = {k: v.copy() for k, v in obs.items()}
+                obs["desired_goal"] = obs["desired_goal"] + add
             obs = normalize(obs, live_stats(self._vec_normalize_env))
             return {k: th.as_tensor(v, dtype=th.float32, device=self.device) for k, v in obs.items()}
 
@@ -267,7 +294,13 @@ def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPIS
             if self.num_timesteps < learning_starts:
                 a = np.array([self.action_space.sample() for _ in range(n_envs)], dtype=np.float32)
                 return a, a
-            obs = normalize(self._noisy(self._last_original_obs), live_stats(self._vec_normalize_env))
+            raw = self._noisy(self._last_original_obs)
+            if train_offset:     # one error per training episode; episodes are exactly MAX_T steps long (one environment)
+                if self._ep_offset is None or self.num_timesteps % MAX_T == 0:
+                    self._ep_offset = noise_rng.normal(0.0, train_sigma_mm * MM, raw["desired_goal"].shape)
+                raw = {k: v.copy() for k, v in raw.items()}
+                raw["desired_goal"] = raw["desired_goal"] + self._ep_offset
+            obs = normalize(raw, live_stats(self._vec_normalize_env))
             a, _ = self.predict(obs, deterministic=True)
             a = np.clip(a + action_noise(), -1, 1)
             rand = np.random.rand(n_envs) < HP["random_eps"]
@@ -280,7 +313,8 @@ def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPIS
             for _ in range(gradient_steps):
                 self._n_updates += 1
                 d = self.replay_buffer.sample(batch_size, env=None)   # raw observations; normalised below
-                obs, nobs = self._prep(d.observations), self._prep(d.next_observations)
+                add = noise_rng.normal(0.0, train_sigma_mm * MM, tuple(d.observations["desired_goal"].shape)) if train_offset else None
+                obs, nobs = self._prep(d.observations, add), self._prep(d.next_observations, add)
                 with th.no_grad():
                     na = self.actor_target(nobs)
                     if self.target_policy_noise > 0:
@@ -337,7 +371,8 @@ def train_one(cond, seed, budget=BUDGET, eval_at=None, curve_episodes=CURVE_EPIS
                 print(f"[{cond} seed{seed}] {self.num_timesteps} steps (epoch {self.num_timesteps/2000:g}) | {mins:.1f} min | success {sr:.2f} | final distance {dist:.1f} mm", flush=True)
             return True
 
-    config = dict(condition=cond, algorithm=algo, train_jitter_mm=train_sigma_mm, seed=seed, budget_steps=budget,
+    config = dict(condition=cond, algorithm=algo, train_jitter_mm=0.0 if train_offset else train_sigma_mm,
+                  train_offset_mm=train_sigma_mm if train_offset else 0.0, seed=seed, budget_steps=budget,
                   algorithm_settings=dict(n_critics=n_critics, policy_delay=policy_delay, target_noise=target_noise,
                                           target_cap=None if target_cap == float("inf") else target_cap, target_floor=-clip_return),
                   eval_at=eval_at, curve_episodes=curve_episodes, hyperparameters=HP, versions=versions(),
@@ -500,14 +535,14 @@ def pending_training():
 def eval_targets():
     """(name, controller, filter). td3_clean_avg = the clean-trained TD3 policies with running-mean filtering."""
     t = [("scripted", "scripted", "none"), ("random", "random", "none")]
-    t += [(f"{c}_seed{s}", run_dir(c, s), "none") for c in CONDITIONS if c not in VALUE_ONLY for s in SEEDS]
+    t += [(f"{c}_seed{s}", run_dir(c, s), "none") for c in CONDITIONS if c not in NOT_STANDARD for s in SEEDS]
     t += [(f"td3_clean_avg_seed{s}", run_dir("td3_clean", s), "mean") for s in SEEDS]
     return t
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["train", "evaluate", "confirm", "axes", "trace", "values", "status", "train-one", "eval-one"])
+    ap.add_argument("command", choices=["train", "evaluate", "confirm", "axes", "trace", "values", "additions", "status", "train-one", "eval-one"])
     ap.add_argument("--parallel", type=int, default=3)
     ap.add_argument("--cond"); ap.add_argument("--seed", type=int)
     ap.add_argument("--controller"); ap.add_argument("--out")
@@ -535,7 +570,7 @@ def main():
         left = pending_training()
         print("all training runs finished" if not left else f"{len(left)} runs not finished: {left}", flush=True)
     elif a.command == "evaluate":
-        missing = [m for m in pending_training() if m[0] not in VALUE_ONLY]
+        missing = [m for m in pending_training() if m[0] not in NOT_STANDARD]
         if missing:
             sys.exit(f"train first: {len(missing)} runs not finished, e.g. {missing[:3]}")
         os.makedirs(os.path.join(RESULTS, "eval"), exist_ok=True)
@@ -549,7 +584,7 @@ def main():
         print("evaluation finished", flush=True)
     elif a.command in ("confirm", "axes", "trace"):
         # Added 26 Dec, after the planned results had been seen (see the design document's change log).
-        missing = [m for m in pending_training() if m[0] not in VALUE_ONLY]
+        missing = [m for m in pending_training() if m[0] not in NOT_STANDARD]
         if missing:
             sys.exit(f"train first: {len(missing)} runs not finished, e.g. {missing[:3]}")
         export_stats()
@@ -596,6 +631,27 @@ def main():
         print(f"values: {len(jobs)} evaluations to do, {a.parallel} at a time", flush=True)
         run_jobs(jobs, a.parallel, os.path.join(RESULTS, "logs", "eval_values"))
         print("values finished", flush=True)
+    elif a.command == "additions":
+        # Added 29 Dec (exploratory, written down in RUN_NOTES.md before running). The confirmation test (200 episodes
+        # per setting, same start seeds and error draws as eval_confirm) for the policies in ADDITIONS:
+        # the two TD3 ablations that had only been tested without error, the conditions added on 29 Dec, and the
+        # running-mean filter on two more kinds of policy. Entries whose 5 training runs are not all finished are left out.
+        untrained = {c for c, _ in pending_training()}
+        todo = {n: v for n, v in ADDITIONS.items() if v[0] in CONDITIONS and v[0] not in untrained}
+        print("additions: testing", ", ".join(todo) or "nothing", "| left out (not trained here):",
+              ", ".join(n for n in ADDITIONS if n not in todo) or "none", flush=True)
+        export_stats()
+        os.makedirs(os.path.join(RESULTS, "eval_additions"), exist_ok=True)
+        jobs = []
+        for name, (c, filt) in todo.items():
+            for sd in SEEDS:
+                out = os.path.join(RESULTS, "eval_additions", f"{name}_seed{sd}.csv")
+                if not os.path.exists(out):
+                    jobs.append((f"{name}_seed{sd}", ["eval-one", "--controller", run_dir(c, sd), "--out", out, "--filter", filt,
+                                                      "--test_set", "confirm"]))
+        print(f"additions: {len(jobs)} evaluations to do, {a.parallel} at a time", flush=True)
+        run_jobs(jobs, a.parallel, os.path.join(RESULTS, "logs", "eval_additions"))
+        print("additions finished", flush=True)
     elif a.command == "status":
         for c in CONDITIONS:
             line = []
@@ -611,7 +667,8 @@ def main():
         planned = [n for n, _, _ in eval_targets() if not n.startswith(ADDED_LATER)]
         ev = [n for n in planned if os.path.exists(os.path.join(RESULTS, "eval", n + ".csv"))]
         print(f"evaluations done: {len(ev)}/{len(planned)}")
-        for folder, n in (("eval_confirm", len(eval_targets())), ("eval_axes", 16), ("traces", 4), ("eval_values", 5 * len([c for c in VALUE_ONLY if c in CONDITIONS]))):
+        for folder, n in (("eval_confirm", len(eval_targets())), ("eval_axes", 16), ("traces", 4), ("eval_values", 5 * len([c for c in VALUE_ONLY if c in CONDITIONS])),
+                          ("eval_additions", 5 * len([n for n, v in ADDITIONS.items() if v[0] in CONDITIONS]))):
             d = os.path.join(RESULTS, folder)
             k = len([f for f in os.listdir(d) if f.endswith(".csv")]) if os.path.isdir(d) else 0
             print(f"{folder}: {k}/{n}")

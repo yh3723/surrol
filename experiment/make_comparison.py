@@ -101,15 +101,21 @@ def original_tables(orig, rng):
     return pd.DataFrame(per_seed), pd.DataFrame(summary)
 
 
+def original_fixed_test(prefix, n=200):
+    """Per-seed success of the authors'-code policies on our fixed test episodes (test_original_policies.py), or None."""
+    files = [os.path.join(ORIG, f"{prefix}_seed{k}", f"test_{n}.csv") for k in SEEDS]
+    return np.array([pd.read_csv(f).success.mean() for f in files]) if all(os.path.exists(f) for f in files) else None
+
+
 # ----------------------------------------------------------------------------- 2. our runs
 def our_curves(root, sub, cond):
     files = [os.path.join(root, sub, "train", cond, f"seed{k}", "learning_curve.csv") for k in SEEDS]
     return [pd.read_csv(f) for f in files] if all(os.path.exists(f) for f in files) else None
 
 
-def np_final(root, sub):
-    """Per-seed success in the 200-episode test of our NeedlePick policies, or None."""
-    files = [os.path.join(root, sub, "train", "ddpg_herdemo", f"seed{k}", "final_test.csv") for k in SEEDS]
+def np_final(root, sub, cond="ddpg_herdemo"):
+    """Per-seed success in the 200-episode test of our policies (needlepick.py), or None."""
+    files = [os.path.join(root, sub, "train", cond, f"seed{k}", "final_test.csv") for k in SEEDS]
     return np.array([pd.read_csv(f).success.mean() for f in files]) if all(os.path.exists(f) for f in files) else None
 
 
@@ -130,12 +136,50 @@ OUR_NP = [  # results root, sub-folder, label
 ]
 
 
+# Added 29 Dec: the other cells of the reproduction table. First version = feasibility_test/train_surrol_herdemo.py
+# (default-branch files, goal normalisation defect, last 30-episode check of each run); corrected = needlepick.py with
+# NP_NORM=shared and NP_TASK / NP_DEMOS (200 test episodes per seed).
+FIRST_CELLS = [("GauzeRetrieve", "gauzeretrieve_ddpgherdemo", "with demonstrations"), ("GauzeRetrieve", "gauzeretrieve_ddpgher", "without demonstrations"),
+               ("NeedlePick", "needlepick_ddpgher", "without demonstrations")]
+CORRECTED_CELLS = [("GauzeRetrieve", "gauzeretrieve_sharednorm", "ddpg_herdemo", "with demonstrations"),
+                   ("GauzeRetrieve", "gauzeretrieve_sharednorm", "ddpg_her", "without demonstrations"),
+                   ("NeedlePick", "needlepick_sharednorm", "ddpg_her", "without demonstrations")]
+
+
+def first_version_cell(prefix):
+    files = [os.path.join(REPO, "feasibility_test", f"{prefix}_seed{k}.csv") for k in SEEDS]
+    if not all(os.path.exists(f) for f in files):
+        return None
+    return np.array([float(pd.read_csv(f).success_rate.iloc[-1]) for f in files])
+
+
+def other_cells(rng):
+    rows = [dict(task="GauzeRetrieve", condition="Paper, Fig. 5 (HER + demonstrations, 3 seeds; read by eye)", metric="success at 50 epochs", mean=mf.PAPER_FIG5_GAUZE),
+            dict(task="GauzeRetrieve / NeedlePick", condition="Paper, Fig. 5 (HER without demonstrations)", metric="success at 50 epochs", mean=0.0)]
+    for task, prefix, what in FIRST_CELLS:
+        x = first_version_cell(prefix)
+        if x is not None:
+            rows.append(summary_row(f"Ours, default-branch files, first version (goal normalisation defect), {what}",
+                                    "success, last check of 30 episodes per seed, after 50 epochs", x, rng, task=task))
+    for root, where in ((R_2021, "2021 files"), (R_DEFAULT, "default-branch files")):
+        for task, sub, cond, what in CORRECTED_CELLS:
+            x = np_final(root, sub, cond)
+            if x is not None:
+                rows.append(summary_row(f"Ours, {where}, corrected normalisation, {what}",
+                                        "success, 200 test episodes per seed, after 50 epochs", x, rng, task=task))
+    return rows
+
+
 def reproduction_table(orig_summary, rng):
     """One table for the paper's reproduction part: paper, authors' code, ours."""
     rows = [dict(task="NeedleReach", condition="Paper, Fig. 5 (HER, 3 seeds; read by eye)", metric="success at 50 epochs", mean=1.0),
             dict(task="NeedlePick", condition="Paper, Fig. 5 (HER + demonstrations, 3 seeds; read by eye)", metric="success at 50 epochs", mean=mf.PAPER_FIG5_AT_50_EPOCHS),
             dict(task="NeedlePick", condition="Paper, Table III (3 policies, 200 episodes each; training length not given)", metric="success", seeds=3, mean=mf.PAPER_TABLE3, sd=0.015)]
     rows += orig_summary[orig_summary.metric.str.startswith("success")].to_dict("records") if len(orig_summary) else []
+    for prefix, task, label in ORIG_VARIANTS:       # the same policies on our fixed test episodes (added 29 Dec)
+        x = original_fixed_test(prefix)
+        if x is not None:
+            rows.append(summary_row(label, "success, our 200 fixed test episodes per seed, after 50 epochs", x, rng, task=task))
     for root, label in ((R_2021, "Ours (DDPG + HER), 2021 files"), (R_DEFAULT, "Ours (DDPG + HER), default-branch files")):
         x = reach_final(root, "ddpg_clean")
         if x is not None:
@@ -144,6 +188,7 @@ def reproduction_table(orig_summary, rng):
         x = np_final(root, sub)
         if x is not None:
             rows.append(summary_row(label, "success, 200 test episodes per seed, after 50 epochs", x, rng, task="NeedlePick"))
+    rows += other_cells(rng)
     df = pd.DataFrame(rows)
     return df.sort_values("task", kind="stable")[["task", "condition", "metric", "seeds", "mean", "sd", "ci_lo", "ci_hi", "per_seed"]]
 
@@ -164,6 +209,11 @@ def reproduction_differences(orig, rng):
         if root == R_2021:
             add(f"{label} minus authors' code, batch 256", x, a256)
             add(f"{label} minus authors' code, batch 1024", x, a1024)
+    t256, t1024 = original_fixed_test("needlepick_herdemo"), original_fixed_test("needlepick_herdemo_batch1024")
+    ours = np_final(R_2021, "needlepick_sharednorm")
+    add("same 200 test episodes, 2021 files: ours (corrected) minus authors' code, batch 256", ours, t256)
+    add("same 200 test episodes, 2021 files: ours (corrected) minus authors' code, batch 1024", ours, t1024)
+    add("same 200 test episodes, 2021 files: authors' code, batch 1024 minus batch 256", t1024, t256)
     for root in (R_2021, R_DEFAULT):
         where = "2021 files" if root == R_2021 else "default-branch files"
         add(f"ours, {where}: corrected minus first run", np_final(root, "needlepick_sharednorm"), np_final(root, "needlepick"))

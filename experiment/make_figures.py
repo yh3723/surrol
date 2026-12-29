@@ -76,6 +76,7 @@ NP_SIGMAS = [0.5, 1.0, 2.0, 3.0, 5.0]
 NP_GROUPS = ["policy", "policy_mean", "policy_ema", "scripted"]
 PAPER_TABLE3 = 0.813           # Xu et al. (2021), Table III: NeedlePick, trained and tested with physical interaction
 PAPER_FIG5_AT_50_EPOCHS = 0.55  # Xu et al. (2021), Fig. 5: NeedlePick, HER + demonstrations, read by eye from the figure
+PAPER_FIG5_GAUZE = 0.78         # Xu et al. (2021), Fig. 5: GauzeRetrieve, HER + demonstrations at 50 epochs, read by eye
 LIFT_MM = 5.0                  # the needle counts as lifted when it has risen more than this above its start
 XLABEL = "Target error, SD per axis (mm)"
 SHORT = {"td3_clean": "TD3\nno error", "ddpg_clean": "DDPG\nno error", "td3_jit2": "TD3\n2 mm jitter", "td3_jit5": "TD3\n5 mm jitter",
@@ -251,6 +252,108 @@ def training_table(root):
                 rows.append(dict(condition=c, seed=k, steps=j["steps"], train_minutes=j["train_minutes"],
                                  final_curve_success=j["final_curve_success"], final_curve_dist_mm=j["final_curve_dist_mm"]))
     return pd.DataFrame(rows)
+
+
+def load_groups(folder, groups):
+    """{group: DataFrame with a 'seed' column}; a group is used only when the files of all seeds exist."""
+    out = {}
+    for g in groups:
+        files = [os.path.join(folder, f"{g}_seed{k}.csv") for k in SEEDS]
+        if all(os.path.exists(f) for f in files):
+            out[g] = pd.concat([pd.read_csv(f).assign(seed=k) for k, f in enumerate(files)], ignore_index=True)
+    return out
+
+
+ADD_REF = ["td3_clean", "ddpg_clean", "td3_1critic", "td3_jit2", "td3_jit5", "td3_clean_avg"]      # from eval_confirm/
+ADD_NEW = ["td3_delay1", "td3_notargetnoise", "ddpg_jit2", "ddpg_jit5", "td3_off2", "td3_off5", "td3_clean_100k",
+           "td3_jit5_avg", "ddpg_clean_avg"]                                                       # from eval_additions/
+ADD_LABEL = {"td3_clean": "TD3", "ddpg_clean": "DDPG", "td3_1critic": "TD3 with one critic", "td3_delay1": "TD3 without the delay",
+             "td3_notargetnoise": "TD3 without target noise", "td3_jit2": "TD3 trained with 2 mm jitter",
+             "td3_jit5": "TD3 trained with 5 mm jitter", "td3_clean_avg": "TD3 + running mean",
+             "ddpg_jit2": "DDPG trained with 2 mm jitter", "ddpg_jit5": "DDPG trained with 5 mm jitter",
+             "td3_off2": "TD3 trained with 2 mm offset", "td3_off5": "TD3 trained with 5 mm offset",
+             "td3_clean_100k": "TD3 trained for 100,000 steps", "td3_jit5_avg": "TD3 trained with 5 mm jitter + running mean",
+             "ddpg_clean_avg": "DDPG + running mean"}
+# question -> list of (A, B, paired): success of A minus success of B. paired = the same trained policies in A and B.
+ADD_COMPARISONS = {
+    "TD3 ablation: one change removed, against TD3": [("td3_1critic", "td3_clean", False), ("td3_delay1", "td3_clean", False),
+                                                      ("td3_notargetnoise", "td3_clean", False), ("ddpg_clean", "td3_clean", False)],
+    "TD3 ablation: one change removed, against DDPG": [("td3_1critic", "ddpg_clean", False), ("td3_delay1", "ddpg_clean", False),
+                                                       ("td3_notargetnoise", "ddpg_clean", False)],
+    "training with jitter, DDPG": [("ddpg_jit2", "ddpg_clean", False), ("ddpg_jit5", "ddpg_clean", False)],
+    "training with an offset, TD3": [("td3_off2", "td3_clean", False), ("td3_off5", "td3_clean", False),
+                                     ("td3_off2", "td3_jit2", False), ("td3_off5", "td3_jit5", False)],
+    "training twice as long": [("td3_clean_100k", "td3_clean", False)],
+    "running-mean filter on other policies": [("td3_jit5_avg", "td3_jit5", True), ("ddpg_clean_avg", "ddpg_clean", True),
+                                              ("td3_jit5_avg", "td3_clean_avg", False)],
+}
+ADD_FIGS = {   # figure name -> (groups, styles: colour, marker, dash)
+    "fig_ablations": (["td3_clean", "td3_1critic", "td3_delay1", "td3_notargetnoise", "ddpg_clean"],
+                      [("#0072B2", "o", "-"), ("#806000", "P", ":"), ("#009E73", "D", "--"), ("#AA4499", "v", "-."), ("#D55E00", "s", "-")]),
+    "fig_training_noise": (["td3_clean", "td3_jit5", "td3_off5", "ddpg_clean", "ddpg_jit5"],
+                           [("#0072B2", "o", "-"), ("#AA4499", "v", "-."), ("#009E73", "D", "--"), ("#D55E00", "s", "-"), ("#806000", "P", ":")]),
+}
+
+
+def additions(root, write, figs):
+    """Exploratory tests added 29 Dec (command "additions" of experiment.py), all on the 200-episode confirmation test:
+    each of TD3's three changes removed alone; training with jitter for DDPG; training with an offset; training
+    twice as long; the running-mean filter on other policies. Groups whose files are not complete are left out."""
+    data = load_groups(os.path.join(root, "eval_confirm"), ADD_REF)
+    new = load_groups(os.path.join(root, "eval_additions"), ADD_NEW)
+    if not new or "td3_clean" not in data:
+        print("additions (29 Dec): not run yet, skipped"); return
+    data.update(new)
+    print("additions (29 Dec):", ", ".join(new))
+    rng = np.random.default_rng(45)
+    rows = []
+    for g in ADD_REF + ADD_NEW:
+        if g not in data:
+            continue
+        for t, s in settings_of(data):
+            m = matrix(data[g], t, s)
+            if m is None:
+                continue
+            per_seed = m.mean(axis=1); sl, sh = boot_seed(m, rng); cl, ch = boot_crossed(m, rng)
+            rows.append(dict(controller=g, label=ADD_LABEL[g], source="eval_additions" if g in new else "eval_confirm", noise_type=t, sigma_mm=s,
+                             n_seeds=m.shape[0], n_episodes=m.shape[1], success_mean=per_seed.mean(), success_sd=per_seed.std(ddof=1),
+                             seed_min=per_seed.min(), seed_max=per_seed.max(), ci_seed_lo=sl, ci_seed_hi=sh, ci_crossed_lo=cl, ci_crossed_hi=ch,
+                             per_seed=" ".join(f"{v:.3f}" for v in per_seed)))
+    table = pd.DataFrame(rows)
+    comp = []
+    for question, pairs in ADD_COMPARISONS.items():
+        for a, b, paired in pairs:
+            if a not in data or b not in data:
+                continue
+            for t, s in settings_of(data):
+                ma, mb = matrix(data[a], t, s), matrix(data[b], t, s)
+                if ma is not None and mb is not None:
+                    comp.append(dict(question=question, comparison=f"{ADD_LABEL[a]} minus {ADD_LABEL[b]}", a=a, b=b, noise_type=t, sigma_mm=s,
+                                     **diff_stats(ma, mb, rng, paired)))
+    write(table, "success_additions.csv"); write(pd.DataFrame(comp), "comparisons_additions.csv")
+    for name, (groups, styles) in ADD_FIGS.items():
+        groups_here = [g for g in groups if g in data]
+        if not any(g in new for g in groups_here):
+            continue
+        fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.9), layout="constrained", sharey=True)
+        for ax, t in zip(axs, ("jitter", "offset")):
+            hs = []
+            for j, g in enumerate(groups_here):
+                d = table[(table.controller == g) & (table.noise_type.isin(["none", t]))].sort_values("sigma_mm")
+                col, mk, ls = styles[groups.index(g)]
+                x = d.sigma_mm.to_numpy() + (j - (len(groups_here) - 1) / 2) * 0.09
+                y = 100 * d.success_mean.to_numpy()
+                err = np.vstack([y - 100 * d.ci_crossed_lo.to_numpy(), 100 * d.ci_crossed_hi.to_numpy() - y])
+                hs.append(ax.errorbar(x, y, yerr=err, color=col, marker=mk, ls=ls, capsize=1.5, elinewidth=0.8, label=ADD_LABEL[g]))
+            ax.set_xticks([0] + SIGMAS); ax.set_xticklabels(["0"] + [f"{s:g}" for s in SIGMAS])
+            ax.set(ylim=(-4, 104), xlim=(-0.4, max(SIGMAS) + 0.4), xlabel=XLABEL)
+            ax.yaxis.grid(True, color="#DDDDDD", lw=0.5); ax.set_axisbelow(True)
+        axs[0].set(ylabel="Success rate (%)", title="Jitter: a new error at every step")
+        axs[1].set(title="Offset: one error for the whole episode"); axs[1].tick_params(labelleft=False)
+        for ax, s_ in zip(axs, "ab"):
+            letter(ax, s_)
+        fig.legend(handles=hs, loc="outside lower center", ncols=3)
+        save(fig, figs, name)
 
 
 def load_values(folder):
@@ -816,6 +919,7 @@ def main():
     else:
         print("axes: not complete yet, skipped")
     fig_traces(root, figs)
+    additions(root, write, figs)
     needlepick(root, write, figs)
     if os.path.isdir(os.path.join(root, "needlepick_sharednorm")):      # corrected goal normalisation (29 Dec)
         needlepick(root, write, figs, sub="needlepick_sharednorm", tag="needlepick_corrected")
