@@ -59,7 +59,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V2021 = os.environ.get("SURROL_VERSION", "") == "2021"
 SURROL = os.path.join(os.path.dirname(HERE), "SurRoL_2021") if V2021 else os.path.join(os.path.dirname(HERE), "SurRoL", "Benchmark", "state_based")
 SURROL_REPO = SURROL if V2021 else os.path.dirname(os.path.dirname(SURROL))
-RESULTS = os.path.join(HERE, "results_2021" if V2021 else "results", "needlepick")
+# Added 29 Dec (correction): NP_NORM=shared normalises the desired goal with the statistics of the achieved goal
+# (and a variance floor of 1e-4), as experiment.py does for NeedleReach and as the authors' Baselines code does with
+# its single goal normaliser. Without it (the version of 25 to 28 Dec) the desired goal has its own statistics; the
+# lift target's height is the same in every episode, so its standard deviation is about 0.03 mm and every hindsight
+# goal more than about 0.16 mm from that height is clipped to the same value. Results of the corrected version go to
+# needlepick_sharednorm/. Nothing in needlepick/ is read or changed in that mode.
+SHARED = os.environ.get("NP_NORM", "") == "shared"
+RESULTS = os.path.join(HERE, "results_2021" if V2021 else "results", "needlepick_sharednorm" if SHARED else "needlepick")
 
 MAX_T = 50
 MM = 0.005                       # 1 mm of the real scene in simulator units (SCALING = 5)
@@ -139,9 +146,15 @@ def make_env():
     return NeedlePickEnv()
 
 
+# which statistics normalise which part of the observation, and the variance floor
+STAT_KEY = {"observation": "observation", "achieved_goal": "achieved_goal", "desired_goal": "achieved_goal" if SHARED else "desired_goal"}
+NORM_EPS = 1e-4 if SHARED else HP["norm_eps"]
+
+
 def normalize(obs, stats):
-    """VecNormalize's formula: clip((x - mean) / sqrt(var + eps), -clip, clip), separately for each part."""
-    return {k: np.clip((obs[k] - stats["mean"][k]) / np.sqrt(stats["var"][k] + HP["norm_eps"]),
+    """VecNormalize's formula: clip((x - mean) / sqrt(var + eps), -clip, clip). Default: separately for each part.
+    With NP_NORM=shared the desired goal uses the statistics of the achieved goal."""
+    return {k: np.clip((obs[k] - stats["mean"][STAT_KEY[k]]) / np.sqrt(stats["var"][STAT_KEY[k]] + NORM_EPS),
                        -HP["norm_clip"], HP["norm_clip"]).astype(np.float32) for k in obs}
 
 
@@ -243,7 +256,19 @@ def train_one(seed, budget=BUDGET, n_demos=None, eval_every=EVAL_EVERY, curve_ep
     class HerDemo(TD3):          # SB3's TD3 class with one critic, no target noise and no delay is DDPG
         demo_buffer = None
 
+        def _prep(self, obs_t):  # raw torch dict from a buffer -> normalised torch dict (shared goal statistics)
+            obs = normalize({k: v.cpu().numpy() for k, v in obs_t.items()}, live_stats(self._vec_normalize_env))
+            return {k: th.as_tensor(v, dtype=th.float32, device=self.device) for k, v in obs.items()}
+
         def _sample_action(self, learning_starts, action_noise=None, n_envs=1):
+            if SHARED and self.num_timesteps >= learning_starts:
+                # the actor must see observations normalised as in training, so SB3's own (per-part) normalisation is bypassed
+                a, _ = self.predict(normalize(self._last_original_obs, live_stats(self._vec_normalize_env)), deterministic=True)
+                a = np.clip(a + action_noise(), -1, 1)
+                m = np.random.rand(n_envs) < HP["random_eps"]
+                r = np.random.uniform(-1, 1, a.shape)
+                a = np.where(m[:, None], r, a).astype(np.float32)
+                return a, a
             a, ba = super()._sample_action(learning_starts, action_noise, n_envs)
             if self.num_timesteps >= learning_starts and HP["random_eps"] > 0:
                 m = np.random.rand(n_envs) < HP["random_eps"]
@@ -256,14 +281,17 @@ def train_one(seed, budget=BUDGET, n_demos=None, eval_every=EVAL_EVERY, curve_ep
             nd = HP["demo_batch"] if self.demo_buffer is not None else 0
             for _ in range(gradient_steps):
                 self._n_updates += 1
-                d = self.replay_buffer.sample(batch_size - nd, env=self._vec_normalize_env)
+                norm_env = None if SHARED else self._vec_normalize_env      # shared: raw samples, normalised below
+                d = self.replay_buffer.sample(batch_size - nd, env=norm_env)
                 if nd:
-                    e = self.demo_buffer.sample(nd, env=self._vec_normalize_env)
+                    e = self.demo_buffer.sample(nd, env=norm_env)
                     obs = {k: th.cat([d.observations[k], e.observations[k]]) for k in d.observations}
                     nobs = {k: th.cat([d.next_observations[k], e.next_observations[k]]) for k in d.observations}
                     act = th.cat([d.actions, e.actions]); rew = th.cat([d.rewards, e.rewards])
                 else:
                     obs, nobs, act, rew = d.observations, d.next_observations, d.actions, d.rewards
+                if SHARED:
+                    obs, nobs = self._prep(obs), self._prep(nobs)
                 with th.no_grad():
                     na = self.actor_target(nobs)
                     nq, _ = th.min(th.cat(self.critic_target(nobs, na), dim=1), dim=1, keepdim=True)
@@ -329,8 +357,9 @@ def train_one(seed, budget=BUDGET, n_demos=None, eval_every=EVAL_EVERY, curve_ep
     state = np.random.get_state()                 # check: our normalisation formula must equal VecNormalize's own
     o0, _ = eval_env.reset(seed=CURVE_SEED0)
     np.random.set_state(state)
-    mine, theirs = normalize(o0, live_stats(venv)), venv.normalize_obs(o0)
-    assert all(np.allclose(mine[k], theirs[k], atol=1e-6) for k in mine), "normalisation mismatch"
+    if not SHARED:
+        mine, theirs = normalize(o0, live_stats(venv)), venv.normalize_obs(o0)
+        assert all(np.allclose(mine[k], theirs[k], atol=1e-6) for k in mine), "normalisation mismatch"
 
     curve_path = os.path.join(out, "learning_curve.csv")
     with open(curve_path, "w") as f:
@@ -338,6 +367,8 @@ def train_one(seed, budget=BUDGET, n_demos=None, eval_every=EVAL_EVERY, curve_ep
     config = dict(task="NeedlePick", condition=CONDITION, algorithm="DDPG + HER + demonstrations (Q-filtered behaviour cloning)",
                   seed=seed, budget_steps=budget, eval_every=eval_every, curve_episodes=curve_episodes, test_episodes=test_episodes,
                   demos_collected=len(episodes), scripted_episodes_tried=tries, hyperparameters=HP, versions=versions(),
+                  goal_normalisation=("shared: desired goal uses the achieved goal's statistics, variance floor 1e-4" if SHARED
+                                      else "separate statistics for each part, variance floor 1e-8"),
                   started=time.strftime("%Y-%m-%d %H:%M:%S"))
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump(config, f, indent=2)

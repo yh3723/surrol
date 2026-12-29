@@ -15,6 +15,9 @@ Test sets
     axes    : results/eval_axes/     errors on the table plane only or on height only (exploratory, added 26 Dec)
     traces  : results/traces/        tip position at every step (illustration only)
     NeedlePick (second task, added 27 Dec): results/needlepick/train, eval and eval_axes
+    NeedlePick with the corrected goal normalisation (added 29 Dec): results/needlepick_sharednorm/, same layout;
+                 its tables and figures start with needlepick_corrected. The first runs stay as they are.
+    Comparisons between the two simulator versions and with the authors' code: make_comparison.py
 
 Uncertainty
     One training run (seed) is one sample. All policies are tested on the SAME episodes, so
@@ -649,7 +652,7 @@ def np_axes_tables(axes, rng):
     return pd.DataFrame(rows), pd.DataFrame(comp)
 
 
-def fig_np_training(root, tt, folder, rng):
+def fig_np_training(root, tt, folder, rng, name="fig_needlepick_training"):
     """a: success in the check episodes during training (30 episodes per check). b: the 200-episode test of each policy."""
     curves = [pd.read_csv(os.path.join(root, "train", "ddpg_herdemo", f"seed{k}", "learning_curve.csv")) for k in SEEDS]
     label, col, mk, ls = STYLE["policy"]
@@ -679,10 +682,10 @@ def fig_np_training(root, tt, folder, rng):
     ax.set(xlim=(-0.6, 0.6), title="200 test episodes"); ax.set_xticks([0]); ax.set_xticklabels(["5 policies\n(bar: mean)"]); ax.tick_params(labelleft=False)
     letter(ax, "b")
     fig.legend(handles=hs, loc="outside lower center", ncols=1)
-    save(fig, folder, "fig_needlepick_training")
+    save(fig, folder, name)
 
 
-def fig_np_robustness(table, folder):
+def fig_np_robustness(table, folder, name="fig_needlepick_robustness"):
     """NeedlePick success against the size of the error on the needle position. Bars: 95% interval, seeds and episodes resampled."""
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.9), layout="constrained", sharey=True)
     groups = [g for g in NP_GROUPS if g in set(table.controller)]
@@ -710,10 +713,10 @@ def fig_np_robustness(table, folder):
     for ax, sname in zip(axs, "ab"):
         letter(ax, sname)
     fig.legend(handles=hs, loc="outside lower center", ncols=2)
-    save(fig, folder, "fig_needlepick_robustness")
+    save(fig, folder, name)
 
 
-def fig_np_axes(tab, folder):
+def fig_np_axes(tab, folder, name="fig_needlepick_axes"):
     kinds = [("jitter_xy", "Jitter, table plane"), ("jitter_z", "Jitter, height"), ("offset_xy", "Offset, table plane"), ("offset_z", "Offset, height")]
     groups = [g for g in ("policy", "scripted") if g in set(tab.controller)]
     sig = sorted(tab.sigma_mm.unique())
@@ -733,29 +736,31 @@ def fig_np_axes(tab, folder):
             ax.tick_params(labelleft=False)
     axs[0].set(ylabel="Success rate (%)")
     fig.legend(handles=hs, loc="outside lower center", ncols=2)
-    save(fig, folder, "fig_needlepick_axes")
+    save(fig, folder, name)
 
 
-def needlepick(root, tabs_write, figs):
-    root = os.path.join(root, "needlepick")
+def needlepick(root, tabs_write, figs, sub="needlepick", tag="needlepick"):
+    """sub: results sub-folder; tag: start of the table and figure names.
+    needlepick/ = runs of 25 to 28 Dec (goal normalisation defect); needlepick_sharednorm/ = corrected code."""
+    root = os.path.join(root, sub)
     tt = np_training_table(root)
     if tt.empty:
-        print("NeedlePick: training not complete, skipped"); return
-    print("NeedlePick:")
-    tabs_write(tt, "needlepick_training.csv")
-    fig_np_training(root, tt, figs, np.random.default_rng(40))
+        print(f"NeedlePick ({sub}): training not complete, skipped"); return
+    print(f"NeedlePick ({sub}):")
+    tabs_write(tt, f"{tag}_training.csv")
+    fig_np_training(root, tt, figs, np.random.default_rng(40), name=f"fig_{tag}_training")
     data = np_load(os.path.join(root, "eval"))
     if all(g in data for g in NP_GROUPS):
         rng = np.random.default_rng(41)
-        st = np_success_table(data, rng); tabs_write(st, "needlepick_success.csv")
-        tabs_write(np_comparison_table(data, rng), "needlepick_comparisons.csv")
-        fig_np_robustness(st, figs)
+        st = np_success_table(data, rng); tabs_write(st, f"{tag}_success.csv")
+        tabs_write(np_comparison_table(data, rng), f"{tag}_comparisons.csv")
+        fig_np_robustness(st, figs, name=f"fig_{tag}_robustness")
     else:
         print("  NeedlePick tests with errors: not complete yet, skipped")
     axes = np_load(os.path.join(root, "eval_axes"))
     if "policy" in axes and "scripted" in axes:
-        at, ac = np_axes_tables(axes, np.random.default_rng(42)); tabs_write(at, "needlepick_success_axes.csv"); tabs_write(ac, "needlepick_comparisons_axes.csv")
-        fig_np_axes(at, figs)
+        at, ac = np_axes_tables(axes, np.random.default_rng(42)); tabs_write(at, f"{tag}_success_axes.csv"); tabs_write(ac, f"{tag}_comparisons_axes.csv")
+        fig_np_axes(at, figs, name=f"fig_{tag}_axes")
     else:
         print("  NeedlePick plane/height test: not complete yet, skipped")
 
@@ -812,6 +817,8 @@ def main():
         print("axes: not complete yet, skipped")
     fig_traces(root, figs)
     needlepick(root, write, figs)
+    if os.path.isdir(os.path.join(root, "needlepick_sharednorm")):      # corrected goal normalisation (29 Dec)
+        needlepick(root, write, figs, sub="needlepick_sharednorm", tag="needlepick_corrected")
     print("done. Tables in", tabs, "and figures in", figs)
 
 

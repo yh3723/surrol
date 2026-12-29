@@ -253,3 +253,70 @@ Same hypotheses H1 to H3 with the same thresholds, same seeds and error draws. K
 files `td3_clean`, `ddpg_clean`, the running-mean filter and the scripted controller give the same planned-test
 success as on the default-branch files (within 4 points); the noise-trained conditions have not been run there.
 Both versions will be reported whatever the outcome.
+
+## 29 Dec 2026, 02:30 to 02:45: a defect found in our NeedlePick training code (not yet re-run)
+
+Looking for the reason why our NeedlePick code reaches 33% on the 2021 files where the authors' code reaches 63 to 72%.
+- Found by comparing `experiment/needlepick.py` with `baselines/her` and by reading the saved normalisation numbers
+  (`obs_stats.json` of the trained policies): our code normalised the desired goal with its own statistics. The lift
+  target has the same height in every episode, so the standard deviation of that component was 0.000157 simulator
+  units (0.03 mm). With the clip at 5 standard deviations, every hindsight goal more than about 0.16 mm away from the
+  target height was clipped to the same value: the networks could not tell goal heights apart. The authors' code has
+  one goal normaliser fed by relabelled goals, and `experiment.py` (NeedleReach) already used shared goal statistics
+  for this reason. `needlepick.py` kept the per-part normalisation of the first test script of 25 Dec. This is a
+  defect of our re-implementation (written by Claude), present in all NeedlePick runs of 25 to 28 Dec, on both
+  versions of the simulator.
+- Whether it explains the gap is not yet known. Correction prepared: `NP_NORM=shared` (desired goal normalised with
+  the achieved goal's statistics, variance floor 1e-4, as in `experiment.py`); results go to `needlepick_sharednorm/`;
+  without the variable the code behaves exactly as before (checked: identical test file for the same seed).
+- Planned run (`experiment/run_needlepick_corrected.sh`): corrected code, 5 seeds, on the 2021 files and on the
+  default-branch files, then the tests with position errors and the plane/height test on both.
+  Written before the run: (P1) on the 2021 files the corrected code reaches a mean success of at least 50%, at least
+  15 points above the 33.0% of the uncorrected code; (P2) hypotheses N1 to N3 are tested again on the corrected
+  policies with their thresholds unchanged. The uncorrected results stay in the repository and are reported as such.
+  While this was written, one diagnostic run of the corrected code (seed 0, 2021 files) was in progress on Claude's
+  machine; its outcome was not yet known.
+
+## 29 Dec 2026, 03:35: outcome of the diagnostic run, and analysis code added (no reported result here)
+
+- Diagnostic run on Claude's Linux machine, NOT a result for the paper: corrected code (`NP_NORM=shared`), 2021 files,
+  seed 0, 100,000 steps. Success in the 30 check episodes, every 5,000 steps:
+  0.00 0.17 0.23 0.23 0.43 0.27 0.27 0.40 0.13 0.37 0.50 0.63 0.60 0.80 0.73 0.77 0.97 0.93 0.87 0.80;
+  final test 81.5% of 200 episodes. The uncorrected code with the same seed on the Mac: 9.5%; its 5-seed mean: 33.0%.
+  One seed on another computer shows a direction only. Predictions P1 and P2 above were written when this run was
+  at 10,000 steps (success 0.17); they are tested by the 5 seeds of `run_needlepick_corrected.sh` on the Mac.
+- `run_needlepick_corrected.sh` now waits until no other job runs, and at its end rebuilds all tables and figures
+  (`make_figures.py` for `results/` and `results_2021/`) and runs the new `make_comparison.py`.
+- `experiment/make_comparison.py` (new; reads saved files only): tables `original_code_runs.csv`,
+  `original_code_summary.csv`, `reproduction_table.csv`, `reproduction_differences.csv`, `version_success_*.csv`,
+  `version_comparisons_*.csv` and figure `fig_reproduction` (authors' code and ours on the 2021 files).
+  `make_figures.py`: the NeedlePick part now also runs for `needlepick_sharednorm/` (names start with
+  `needlepick_corrected`). Checked: with the files of 28 Dec all 17 existing tables come out identical to before.
+- Epoch numbering of the authors' runs: the entry of 29 Dec above counts epochs from 0 as Baselines prints them
+  (first epoch at 100%: 3, 4, 7, 2, 2). `original_code_runs.csv` counts completed epochs from 1 (4, 5, 8, 3, 3).
+- `docs/settings_table.md` (new): paper / authors' code as it runs / our code, setting by setting, and the
+  differences between the two versions of the simulator files.
+
+## 29 Dec 2026, 02:30 to 06:04: the whole NeedleReach study on the 2021 release (run on the Mac); read 10:40
+
+`run_2021_full.sh` finished at 06:04. All 25 training runs reached 100% in their last check. Tables computed by
+Claude from a copy of the Mac's result files with `make_figures.py --results results_2021` and `make_comparison.py`;
+the same tables are written into the repository when these scripts run on the Mac (end of
+`run_needlepick_corrected.sh`). Differences in success rate, mean of 5 seeds [95% interval over seeds];
+default-branch files first, 2021 files second.
+
+- H1 (clean TD3, jitter 5 mm minus no error, planned test): -0.556 [-0.580, -0.540] and -0.532 [-0.572, -0.496].
+  Supported on both.
+- H2 (offset minus jitter, clean TD3): at 2, 3, 5, 8 mm: -0.188, -0.356, -0.272, -0.108 and -0.200, -0.348, -0.272,
+  -0.132; every interval excludes 0 on both. Supported on both.
+- H3 (training with noise minus clean TD3). Offset 3 mm: td3_jit2 +0.188 [0.124, 0.256] and +0.168 [0.112, 0.228];
+  td3_jit5 +0.176 and +0.156. Jitter 5 mm: td3_jit5 +0.096 [0.056, 0.136] and +0.092 [0.032, 0.148]; td3_jit2 +0.040
+  [0.004, 0.076] and +0.032 [-0.016, 0.080]. No cost without error on either. Same reading on both: a gain of at
+  most about 19 points, far below the running-mean filter under jitter (+0.556 and +0.528 at 5 mm).
+- Critic's value minus return at the first step (confirmation episodes): TD3 -3.39 and -3.49; TD3 with one critic
+  -3.06 and -3.16; DDPG +0.04 and -0.04.
+- Plane/height test, offset in height 5 mm, td3_jit2 minus clean TD3: +0.174 [0.134, 0.214] and +0.186 [0.142, 0.236].
+- All comparisons: of 58 in the planned test, 51 give the same answer on both versions to "does the interval
+  exclude 0"; of 69 in the confirmation test, 57. Every comparison where the two versions differ is at most about
+  6 points in size on both versions. No comparison of 10 points or more changes sign or loses its interval.
+- Reading: the NeedleReach findings do not depend on which of the two versions of the SurRoL files is used.
