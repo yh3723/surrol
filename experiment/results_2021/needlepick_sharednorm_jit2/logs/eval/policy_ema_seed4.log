@@ -1,0 +1,46 @@
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Joint position out of valid range!
+Set joint: [ 0.12244477 -0.59929612  0.21614316 -2.34431529  2.61310949 -2.82091827]
+Joint position out of valid range!
+Set joint: [ 0.12249357 -0.59935023  0.21607332 -2.34994898  2.61142594 -2.82376804]
+Joint position out of valid range!
+Set joint: [ 0.12230418 -0.59947104  0.21601604 -2.34995338  2.61144871 -2.82354721]
+Joint position out of valid range!
+Set joint: [ 0.12218783 -0.59954682  0.2159791  -2.35007995  2.61142627 -2.82347325]
+Joint position out of valid range!
+Set joint: [ 0.1221069  -0.59960099  0.21595263 -2.35020033  2.61140025 -2.82343727]
+Joint position out of valid range!
+Set joint: [ 0.12204687 -0.59964186  0.21593258 -2.35030904  2.61137489 -2.82341999]
+Joint position out of valid range!
+Set joint: [ 0.12200069 -0.59967397  0.21591687 -2.35040125  2.61135235 -2.82341062]
+Joint position out of valid range!
+Set joint: [ 0.12196422 -0.59969978  0.21590429 -2.35047606  2.61133363 -2.82340396]
+Joint position out of valid range!
+Set joint: [ 0.23282998 -0.92673624  0.1538242   0.16861575  0.94343955 -0.09703505]
+Joint position out of valid range!
+Set joint: [ 0.24503032 -0.93194603  0.15372159  0.16911655  0.9497721  -0.1082548 ]
+Joint position out of valid range!
+Set joint: [ 0.25002376 -0.93169383  0.15395748  0.1735892   0.95032592 -0.10960879]
+Joint position out of valid range!
+Set joint: [ 0.25219219 -0.93058601  0.15417758  0.17738477  0.94972313 -0.10879034]
+Joint position out of valid range!
+Set joint: [ 0.25351762 -0.93021676  0.15427682  0.17899188  0.94960976 -0.10883938]
+Joint position out of valid range!
+Set joint: [ 0.25417884 -0.93003049  0.15432665  0.17979424  0.94955192 -0.10886366]
+Joint position out of valid range!
+Set joint: [ 0.25450886 -0.92993667  0.15435165  0.18019566  0.9495223  -0.10887514]
+Joint position out of valid range!
+Set joint: [ 0.25467392 -0.92989002  0.15436412  0.18039636  0.94950783 -0.10888091]
+Joint position out of valid range!
+Set joint: [ 0.25475629 -0.92986656  0.15437037  0.18049619  0.94950028 -0.1088841 ]
+Joint position out of valid range!
+Set joint: [ 0.25479773 -0.92985498  0.15437348  0.18054646  0.94949689 -0.1088856 ]
+Joint position out of valid range!
+Set joint: [ 0.25481819 -0.92984893  0.15437506  0.18057172  0.94949489 -0.10888605]
+Joint position out of valid range!
+Set joint: [ 0.25482836 -0.92984595  0.15437584  0.18058398  0.9494939  -0.10888649]
+evaluated policy_ema_seed4.csv: 2200 episodes

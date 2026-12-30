@@ -1,0 +1,3324 @@
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] demonstrations: 100 successful of 100 scripted episodes (1.0 min)
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 5000 steps (epoch 2.5) | 1.6 min | success 0.03
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 10000 steps (epoch 5) | 3.3 min | success 0.07
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 15000 steps (epoch 7.5) | 5.0 min | success 0.43
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 20000 steps (epoch 10) | 6.7 min | success 0.27
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 25000 steps (epoch 12.5) | 8.4 min | success 0.50
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 30000 steps (epoch 15) | 10.2 min | success 0.73
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 35000 steps (epoch 17.5) | 11.9 min | success 0.70
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 40000 steps (epoch 20) | 13.6 min | success 0.53
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 45000 steps (epoch 22.5) | 15.3 min | success 0.63
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 50000 steps (epoch 25) | 17.0 min | success 0.60
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 55000 steps (epoch 27.5) | 18.6 min | success 0.50
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 60000 steps (epoch 30) | 20.2 min | success 0.63
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 65000 steps (epoch 32.5) | 21.8 min | success 0.70
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 70000 steps (epoch 35) | 23.6 min | success 0.83
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 75000 steps (epoch 37.5) | 25.4 min | success 0.80
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 80000 steps (epoch 40) | 27.1 min | success 0.70
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 85000 steps (epoch 42.5) | 28.6 min | success 0.63
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 90000 steps (epoch 45) | 30.3 min | success 0.80
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 95000 steps (epoch 47.5) | 32.1 min | success 0.83
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] 100000 steps (epoch 50) | 33.7 min | success 0.73
+b3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedb3Warning[examples/SharedMemory/PhysicsDirect.cpp,1047]:
+removeConstraint failedgoal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+[seed4] finished: 100000 steps in 33.7 min; final test success 0.715 on 200 episodes
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3
+goal:3

@@ -1,0 +1,9 @@
+{
+  "condition": "ddpg_her",
+  "seed": 0,
+  "steps": 100000,
+  "train_minutes": 14.04,
+  "final_test_success": 0.0,
+  "final_test_episodes": 200,
+  "finished": "2026-12-30 03:04:16"
+}

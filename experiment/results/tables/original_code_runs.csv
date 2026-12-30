@@ -1,0 +1,16 @@
+variant,task,seed,epochs,first_epoch_at_100,best_epoch_success,last_epoch_success,mean_last_5_epochs,epochs_below_100_after_first
+needlereach_her,NeedleReach,0,50,4.0000,1.0000,1.0000,1.0000,0
+needlereach_her,NeedleReach,1,50,5.0000,1.0000,1.0000,1.0000,0
+needlereach_her,NeedleReach,2,50,8.0000,1.0000,1.0000,1.0000,0
+needlereach_her,NeedleReach,3,50,3.0000,1.0000,0.6500,0.9300,1
+needlereach_her,NeedleReach,4,50,3.0000,1.0000,1.0000,1.0000,0
+needlepick_herdemo,NeedlePick,0,50,,0.9000,0.6500,0.6600,0
+needlepick_herdemo,NeedlePick,1,50,,0.7500,0.7500,0.6900,0
+needlepick_herdemo,NeedlePick,2,50,,0.9000,0.7000,0.7100,0
+needlepick_herdemo,NeedlePick,3,50,,0.7000,0.7000,0.4200,0
+needlepick_herdemo,NeedlePick,4,50,,0.8000,0.8000,0.6900,0
+needlepick_herdemo_batch1024,NeedlePick,0,50,,0.9500,0.8000,0.7100,0
+needlepick_herdemo_batch1024,NeedlePick,1,50,,0.9000,0.8000,0.7400,0
+needlepick_herdemo_batch1024,NeedlePick,2,50,,0.7500,0.4500,0.4500,0
+needlepick_herdemo_batch1024,NeedlePick,3,50,,0.9000,0.8000,0.8100,0
+needlepick_herdemo_batch1024,NeedlePick,4,50,,0.9000,0.9000,0.7700,0

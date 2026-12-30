@@ -66,11 +66,28 @@ SURROL_REPO = SURROL if V2021 else os.path.dirname(os.path.dirname(SURROL))
 # goal more than about 0.16 mm from that height is clipped to the same value. Results of the corrected version go to
 # needlepick_sharednorm/. Nothing in needlepick/ is read or changed in that mode.
 SHARED = os.environ.get("NP_NORM", "") == "shared"
-RESULTS = os.path.join(HERE, "results_2021" if V2021 else "results", "needlepick_sharednorm" if SHARED else "needlepick")
+# Added 29 Dec (reproduction table with the corrected normalisation): NP_TASK=gauzeretrieve trains on GauzeRetrieve
+# instead of NeedlePick, and NP_DEMOS=0 trains without demonstrations (plain HER with the Baselines defaults:
+# batch 256, exploration 0.2 / 0.3, actor loss not scaled). Only the commands train, train-one, test-one and status
+# work in these modes; the tests with position errors exist for NeedlePick with demonstrations only.
+# Results: <task>[_sharednorm]/train/ddpg_herdemo or ddpg_her. The default (NeedlePick with demonstrations) is unchanged.
+TASK = os.environ.get("NP_TASK", "needlepick")
+DEMOS = os.environ.get("NP_DEMOS", "1") != "0"
+if TASK not in ("needlepick", "gauzeretrieve"):
+    sys.exit("NP_TASK must be needlepick or gauzeretrieve")
+# Added 30 Dec (exploratory; the rule of 27 Dec did not call for it, see RUN_NOTES.md): NP_TRAIN_JIT=2 trains with
+# jitter of that standard deviation (mm per axis) on the needle position, applied as in the tests (with_error): a new
+# error for every observation the actor acts on and for every state and next state of a training batch.
+# Checks during training and the final test stay without error. Results go to <task>_sharednorm_jit2/.
+TRAIN_JIT = float(os.environ.get("NP_TRAIN_JIT", "0"))
+if TRAIN_JIT > 0 and not (SHARED and TASK == "needlepick" and DEMOS):
+    sys.exit("NP_TRAIN_JIT needs NP_NORM=shared and the default task (NeedlePick with demonstrations)")
+RESULTS = os.path.join(HERE, "results_2021" if V2021 else "results",
+                       TASK + ("_sharednorm" if SHARED else "") + (f"_jit{TRAIN_JIT:g}" if TRAIN_JIT > 0 else ""))
 
 MAX_T = 50
 MM = 0.005                       # 1 mm of the real scene in simulator units (SCALING = 5)
-CONDITION = "ddpg_herdemo"
+CONDITION = "ddpg_herdemo" if DEMOS else "ddpg_her"
 SEEDS = [0, 1, 2, 3, 4]
 BUDGET = 100_000                 # authors: --num_timesteps=1e5 (50 epochs of 2000 steps)
 EVAL_EVERY, CURVE_EPISODES, CURVE_SEED0 = 5000, 30, 20_000
@@ -116,7 +133,12 @@ class NeedlePickEnv(gym.Env):
     observation (19 numbers): tip position 3, tip angles 3, jaw 1, needle position 3, needle minus tip 3,
     grasp-point position 3, grasp-point angles 3.  achieved_goal = grasp point of the needle; desired_goal = lift target."""
     def __init__(self):
-        if V2021:
+        if TASK == "gauzeretrieve":                                  # added 29 Dec, for the reproduction table only
+            if V2021:
+                from surrol.tasks.gauze_retrieve import GauzeRetrieve as NeedlePick
+            else:
+                from surrol.tasks.gauze_retrieve_org import GauzeRetrieve as NeedlePick
+        elif V2021:
             from surrol.tasks.needle_pick import NeedlePick          # the 2021 release has one file per task
         else:
             from surrol.tasks.needle_pick_org import NeedlePick
@@ -147,6 +169,9 @@ def make_env():
 
 
 # which statistics normalise which part of the observation, and the variance floor
+if not DEMOS:      # plain HER: the Baselines defaults, as in feasibility_test/run_reproduction.sh (there prm_w stayed 0.001)
+    HP.update(n_demos=0, batch=256, noise_eps=0.2, random_eps=0.3, prm_w=1.0)
+
 STAT_KEY = {"observation": "observation", "achieved_goal": "achieved_goal", "desired_goal": "achieved_goal" if SHARED else "desired_goal"}
 NORM_EPS = 1e-4 if SHARED else HP["norm_eps"]
 
@@ -253,17 +278,28 @@ def train_one(seed, budget=BUDGET, n_demos=None, eval_every=EVAL_EVERY, curve_ep
     gamma = HP["gamma"]; clip_return = 1.0 / (1.0 - gamma)
     out = run_dir(seed); os.makedirs(out, exist_ok=True)
 
+    noise_rng = np.random.default_rng(700_000 + seed)     # training jitter only; not used when TRAIN_JIT is 0
+
+    def jitter(obs):             # dict of raw numpy arrays (batch first) -> copy with jitter on the needle position
+        if TRAIN_JIT <= 0:
+            return obs
+        o = {k: np.array(v, copy=True) for k, v in obs.items()}
+        e = noise_rng.normal(0.0, TRAIN_JIT * MM, (o["observation"].shape[0], 3)).astype(o["observation"].dtype)
+        o["observation"][:, I_OBJ] += e; o["observation"][:, I_REL] += e; o["observation"][:, I_WP] += e
+        o["achieved_goal"] = o["achieved_goal"] + e
+        return o
+
     class HerDemo(TD3):          # SB3's TD3 class with one critic, no target noise and no delay is DDPG
         demo_buffer = None
 
         def _prep(self, obs_t):  # raw torch dict from a buffer -> normalised torch dict (shared goal statistics)
-            obs = normalize({k: v.cpu().numpy() for k, v in obs_t.items()}, live_stats(self._vec_normalize_env))
+            obs = normalize(jitter({k: v.cpu().numpy() for k, v in obs_t.items()}), live_stats(self._vec_normalize_env))
             return {k: th.as_tensor(v, dtype=th.float32, device=self.device) for k, v in obs.items()}
 
         def _sample_action(self, learning_starts, action_noise=None, n_envs=1):
             if SHARED and self.num_timesteps >= learning_starts:
                 # the actor must see observations normalised as in training, so SB3's own (per-part) normalisation is bypassed
-                a, _ = self.predict(normalize(self._last_original_obs, live_stats(self._vec_normalize_env)), deterministic=True)
+                a, _ = self.predict(normalize(jitter(self._last_original_obs), live_stats(self._vec_normalize_env)), deterministic=True)
                 a = np.clip(a + action_noise(), -1, 1)
                 m = np.random.rand(n_envs) < HP["random_eps"]
                 r = np.random.uniform(-1, 1, a.shape)
@@ -364,9 +400,11 @@ def train_one(seed, budget=BUDGET, n_demos=None, eval_every=EVAL_EVERY, curve_ep
     curve_path = os.path.join(out, "learning_curve.csv")
     with open(curve_path, "w") as f:
         csv.writer(f).writerow(["env_steps", "epoch", "minutes", "success_rate"])
-    config = dict(task="NeedlePick", condition=CONDITION, algorithm="DDPG + HER + demonstrations (Q-filtered behaviour cloning)",
+    config = dict(task={"needlepick": "NeedlePick", "gauzeretrieve": "GauzeRetrieve"}[TASK], condition=CONDITION,
+                  algorithm="DDPG + HER + demonstrations (Q-filtered behaviour cloning)" if DEMOS else "DDPG + HER (no demonstrations)",
                   seed=seed, budget_steps=budget, eval_every=eval_every, curve_episodes=curve_episodes, test_episodes=test_episodes,
                   demos_collected=len(episodes), scripted_episodes_tried=tries, hyperparameters=HP, versions=versions(),
+                  train_jitter_mm=TRAIN_JIT,
                   goal_normalisation=("shared: desired goal uses the achieved goal's statistics, variance floor 1e-4" if SHARED
                                       else "separate statistics for each part, variance floor 1e-8"),
                   started=time.strftime("%Y-%m-%d %H:%M:%S"))
@@ -599,6 +637,8 @@ def main():
     RESULTS = a.results
     episodes = a.episodes or TEST_EPISODES
 
+    if a.command in ("eval-one", "evaluate", "axes") and (TASK != "needlepick" or not DEMOS):
+        sys.exit("the tests with position errors exist for NeedlePick with demonstrations only")
     if a.command == "train-one":
         train_one(a.seed, a.budget, a.n_demos, a.eval_every, a.curve_episodes, episodes)
     elif a.command == "test-one":

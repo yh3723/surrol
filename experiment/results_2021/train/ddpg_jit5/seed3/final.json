@@ -1,0 +1,9 @@
+{
+  "condition": "ddpg_jit5",
+  "seed": 3,
+  "steps": 50000,
+  "train_minutes": 7.73,
+  "final_curve_success": 1.0,
+  "final_curve_dist_mm": 0.9329,
+  "finished": "2026-12-29 21:37:12"
+}

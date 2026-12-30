@@ -1,0 +1,9 @@
+{
+  "condition": "ddpg_herdemo",
+  "seed": 2,
+  "steps": 100000,
+  "train_minutes": 11.83,
+  "final_test_success": 0.88,
+  "final_test_episodes": 200,
+  "finished": "2026-12-30 02:21:06"
+}

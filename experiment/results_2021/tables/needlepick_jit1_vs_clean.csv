@@ -1,0 +1,24 @@
+hypothesis,comparison,paired,diff,seed_lo,seed_hi,cross_lo,cross_hi,prob_improve,prob_lo,prob_hi
+cost without error,trained with 1 mm jitter minus trained without: no error,False,-0.4390,-0.6040,-0.2690,-0.6120,-0.2590,0.0000,0.0000,0.0000
+other settings,trained with 1 mm jitter minus trained without: jitter 0.5 mm,False,-0.4540,-0.5880,-0.3220,-0.5950,-0.3070,0.0000,0.0000,0.0000
+other settings,trained with 1 mm jitter minus trained without: jitter 1 mm,False,-0.3460,-0.5040,-0.1800,-0.5100,-0.1700,0.0400,0.0000,0.2400
+other settings,trained with 1 mm jitter minus trained without: jitter 2 mm,False,-0.1860,-0.3060,-0.0660,-0.3190,-0.0510,0.1000,0.0000,0.3600
+other settings,trained with 1 mm jitter minus trained without: jitter 3 mm,False,0.0230,-0.0620,0.1070,-0.0780,0.1220,0.6000,0.2000,0.9200
+other settings,trained with 1 mm jitter minus trained without: jitter 5 mm,False,0.1820,0.1190,0.2500,0.1030,0.2640,1.0000,1.0000,1.0000
+other settings,trained with 1 mm jitter minus trained without: offset 0.5 mm,False,-0.3920,-0.5580,-0.2250,-0.5650,-0.2170,0.0000,0.0000,0.0000
+other settings,trained with 1 mm jitter minus trained without: offset 1 mm,False,-0.3330,-0.4450,-0.2120,-0.4570,-0.2000,0.0000,0.0000,0.0000
+other settings,trained with 1 mm jitter minus trained without: offset 2 mm,False,-0.1380,-0.2280,-0.0210,-0.2460,-0.0100,0.2000,0.0000,0.6000
+other settings,trained with 1 mm jitter minus trained without: offset 3 mm,False,-0.0400,-0.1250,0.0770,-0.1420,0.0860,0.2400,0.0000,0.6000
+other settings,trained with 1 mm jitter minus trained without: offset 5 mm,False,0.0360,-0.0090,0.0990,-0.0200,0.1070,0.6800,0.3200,1.0000
+N5 (parts),"trained with 1 mm jitter minus trained without: jitter 2 mm, table plane only",False,-0.3180,-0.4380,-0.1880,-0.4600,-0.1620,0.0200,0.0000,0.1200
+N5 (parts),"trained with 1 mm jitter minus trained without: jitter 2 mm, height only",False,-0.2900,-0.4680,-0.1060,-0.4860,-0.0940,0.1000,0.0000,0.3600
+N5,gain on height only minus gain on table plane only: jitter 2 mm,False,0.0280,-0.0940,0.1420,,,,,
+N5 (parts),"trained with 1 mm jitter minus trained without: jitter 3 mm, table plane only",False,-0.1760,-0.3080,-0.0360,-0.3320,-0.0180,0.1600,0.0000,0.4800
+N5 (parts),"trained with 1 mm jitter minus trained without: jitter 3 mm, height only",False,-0.1720,-0.3040,-0.0180,-0.3280,0.0000,0.2200,0.0000,0.6000
+N5,gain on height only minus gain on table plane only: jitter 3 mm,False,0.0040,-0.0940,0.0900,,,,,
+N5 (parts),"trained with 1 mm jitter minus trained without: offset 2 mm, table plane only",False,-0.3060,-0.4400,-0.1680,-0.4640,-0.1460,0.0400,0.0000,0.2400
+N5 (parts),"trained with 1 mm jitter minus trained without: offset 2 mm, height only",False,-0.1940,-0.3240,-0.0480,-0.3480,-0.0280,0.1200,0.0000,0.4000
+N5,gain on height only minus gain on table plane only: offset 2 mm,False,0.1120,0.0080,0.2040,,,,,
+N5 (parts),"trained with 1 mm jitter minus trained without: offset 3 mm, table plane only",False,-0.2000,-0.3240,-0.0620,-0.3400,-0.0460,0.0800,0.0000,0.3200
+N5 (parts),"trained with 1 mm jitter minus trained without: offset 3 mm, height only",False,-0.1780,-0.2680,-0.0780,-0.2980,-0.0500,0.0600,0.0000,0.2400
+N5,gain on height only minus gain on table plane only: offset 3 mm,False,0.0220,-0.0580,0.0980,,,,,

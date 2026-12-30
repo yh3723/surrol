@@ -1,0 +1,8 @@
+condition,metric,seeds,mean,sd,ci_lo,ci_hi,per_seed,task
+"Authors' code, HER","success, last epoch (20 test episodes per seed)",5,0.9300,0.1565,0.7900,1.0000,1.000 1.000 1.000 0.650 1.000,NeedleReach
+"Authors' code, HER","success, mean of last 5 epochs (100 test episodes per seed)",5,0.9860,0.0313,0.9580,1.0000,1.000 1.000 1.000 0.930 1.000,NeedleReach
+"Authors' code, HER",first epoch with 100% test success,5,4.6000,2.0736,3.2000,6.4000,4.000 5.000 8.000 3.000 3.000,NeedleReach
+"Authors' code, HER + demonstrations (as published: batch 256 in effect)","success, last epoch (20 test episodes per seed)",5,0.7200,0.0570,0.6800,0.7600,0.650 0.750 0.700 0.700 0.800,NeedlePick
+"Authors' code, HER + demonstrations (as published: batch 256 in effect)","success, mean of last 5 epochs (100 test episodes per seed)",5,0.6340,0.1210,0.5260,0.6980,0.660 0.690 0.710 0.420 0.690,NeedlePick
+"Authors' code, HER + demonstrations (batch 1024 forced)","success, last epoch (20 test episodes per seed)",5,0.7500,0.1732,0.5900,0.8600,0.800 0.800 0.450 0.800 0.900,NeedlePick
+"Authors' code, HER + demonstrations (batch 1024 forced)","success, mean of last 5 epochs (100 test episodes per seed)",5,0.6960,0.1424,0.5660,0.7820,0.710 0.740 0.450 0.810 0.770,NeedlePick

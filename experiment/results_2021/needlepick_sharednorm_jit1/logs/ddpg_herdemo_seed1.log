@@ -1,0 +1,76 @@
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[seed1] demonstrations: 100 successful of 100 scripted episodes (0.5 min)
+[seed1] 5000 steps (epoch 2.5) | 0.8 min | success 0.00
+[seed1] 10000 steps (epoch 5) | 1.7 min | success 0.00
+[seed1] 15000 steps (epoch 7.5) | 2.5 min | success 0.00
+[seed1] 20000 steps (epoch 10) | 3.4 min | success 0.00
+[seed1] 25000 steps (epoch 12.5) | 4.3 min | success 0.00
+[seed1] 30000 steps (epoch 15) | 5.2 min | success 0.07
+[seed1] 35000 steps (epoch 17.5) | 6.0 min | success 0.00
+[seed1] 40000 steps (epoch 20) | 6.9 min | success 0.13
+[seed1] 45000 steps (epoch 22.5) | 7.7 min | success 0.10
+[seed1] 50000 steps (epoch 25) | 8.5 min | success 0.10
+[seed1] 55000 steps (epoch 27.5) | 9.4 min | success 0.50
+[seed1] 60000 steps (epoch 30) | 10.3 min | success 0.03
+[seed1] 65000 steps (epoch 32.5) | 11.3 min | success 0.30
+[seed1] 70000 steps (epoch 35) | 12.3 min | success 0.17
+[seed1] 75000 steps (epoch 37.5) | 13.3 min | success 0.30
+[seed1] 80000 steps (epoch 40) | 14.3 min | success 0.17
+[seed1] 85000 steps (epoch 42.5) | 15.4 min | success 0.17
+[seed1] 90000 steps (epoch 45) | 16.4 min | success 0.17
+[seed1] 95000 steps (epoch 47.5) | 17.4 min | success 0.33
+[seed1] 100000 steps (epoch 50) | 18.4 min | success 0.13
+[seed1] finished: 100000 steps in 18.4 min; final test success 0.140 on 200 episodes
+Joint position out of valid range!
+Set joint: [ 0.50055024 -0.6426488   0.24072611 -2.45614247 -0.79142945  0.03868495]
+Joint position out of valid range!
+Set joint: [ 0.50267673 -0.64115881  0.24073015 -2.37393937 -0.79207192 -0.0173291 ]
+Joint position out of valid range!
+Set joint: [ 0.4484952  -0.60836828  0.25283401 -2.14729572  2.42486876 -2.94491661]
+Joint position out of valid range!
+Set joint: [ 0.45090389 -0.61090259  0.25215407 -2.13225021  2.42380036 -2.93512616]
+Joint position out of valid range!
+Set joint: [ 0.44887082 -0.61412124  0.25099682 -2.08879664  2.43066418 -2.90315755]
+Joint position out of valid range!
+Set joint: [ 0.45345349 -0.61748568  0.24919792 -2.14652115  2.41546727 -2.94220697]
+Joint position out of valid range!
+Set joint: [ 0.43754709 -0.60671009  0.25125264 -2.21511935  2.42439383 -2.98252386]
+Joint position out of valid range!
+Set joint: [ 0.44038522 -0.60665514  0.25258012 -2.14813122  2.43167267 -2.94077335]
+Joint position out of valid range!
+Set joint: [ 0.44215353 -0.60752291  0.25235997 -2.1508536   2.42941932 -2.94325981]
+Joint position out of valid range!
+Set joint: [ 0.44825815 -0.61437202  0.25089429 -2.08228208  2.43218112 -2.89832764]
+Joint position out of valid range!
+Set joint: [ 0.45171652 -0.61108876  0.24920811 -2.35034442  2.40122157 -3.08125935]
+Joint position out of valid range!
+Set joint: [ 0.45705896 -0.61570996  0.24878697 -2.26863081  2.39991352 -3.02780957]
+Joint position out of valid range!
+Set joint: [ 0.65791041 -0.92705754  0.17275896 -0.13798382  0.85199004 -0.76523527]
+Joint position out of valid range!
+Set joint: [ 0.39290867 -0.93048358  0.14688744 -2.32395248 -0.95859675 -0.28230907]
+Joint position out of valid range!
+Set joint: [ 0.50866611 -0.63290067  0.2404347  -2.06152566 -0.76272354 -0.2280951 ]
+Joint position out of valid range!
+Set joint: [ 0.50982678 -0.62930596  0.24020085 -1.96398475 -0.74255587 -0.29166889]
+Joint position out of valid range!
+Set joint: [ 0.50915342 -0.62994483  0.24035524 -1.91423774 -0.7305956  -0.32594422]
+Joint position out of valid range!
+Set joint: [ 0.50869455 -0.62574836  0.24007447 -1.75936481 -0.68157389 -0.42374627]
+Joint position out of valid range!
+Set joint: [ 0.50906169 -0.62648763  0.2401192  -1.79702906 -0.69498683 -0.40019414]
+Joint position out of valid range!
+Set joint: [ 0.50932876 -0.63118599  0.24030272 -2.02739991 -0.75615678 -0.25003949]
+Joint position out of valid range!
+Set joint: [ 0.5091814  -0.62925207  0.24031453 -1.88886014 -0.72366145 -0.34230804]
+Joint position out of valid range!
+Set joint: [ 0.50827438 -0.62569038  0.24001917 -1.75761872 -0.68053103 -0.42500566]

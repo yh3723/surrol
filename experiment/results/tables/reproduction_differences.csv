@@ -1,0 +1,13 @@
+comparison,diff,ci_lo,ci_hi,n_a,n_b
+authors' code: batch 1024 forced minus batch 256 (2021 files),0.0620,-0.0880,0.2040,5,5
+"Ours, 2021 files, as first run (goal normalisation defect) minus authors' code, batch 256",-0.3040,-0.4790,-0.1180,5,5
+"Ours, 2021 files, as first run (goal normalisation defect) minus authors' code, batch 1024",-0.3660,-0.5480,-0.1740,5,5
+"Ours, 2021 files, corrected normalisation minus authors' code, batch 256",0.0290,-0.1410,0.2110,5,5
+"Ours, 2021 files, corrected normalisation minus authors' code, batch 1024",-0.0330,-0.2130,0.1590,5,5
+"same 200 test episodes, 2021 files: ours (corrected) minus authors' code, batch 256",0.0270,-0.1310,0.1840,5,5
+"same 200 test episodes, 2021 files: ours (corrected) minus authors' code, batch 1024",-0.1210,-0.2740,0.0340,5,5
+"same 200 test episodes, 2021 files: authors' code, batch 1024 minus batch 256",0.1480,0.0710,0.2240,5,5
+"ours, 2021 files: corrected minus first run",0.3330,0.1210,0.5440,5,5
+"ours, default-branch files: corrected minus first run",-0.0090,-0.1180,0.1310,5,5
+"ours, first run: 2021 files minus default-branch files",-0.3430,-0.5260,-0.1440,5,5
+"ours, corrected: 2021 files minus default-branch files",-0.0010,-0.1560,0.1540,5,5

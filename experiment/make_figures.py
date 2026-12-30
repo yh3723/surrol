@@ -868,6 +868,69 @@ def needlepick(root, tabs_write, figs, sub="needlepick", tag="needlepick"):
         print("  NeedlePick plane/height test: not complete yet, skipped")
 
 
+def np_noise_training(root, tabs_write, lvl="2"):
+    """NeedlePick policies trained with jitter of lvl mm on the needle position against policies trained without, both
+    with the corrected code (needlepick_sharednorm_jit<lvl>/ and needlepick_sharednorm/). Exploratory addition of 30 Dec;
+    the predictions N4 and N5 (design of 27 Dec) were made for 2 mm. The two sets are separately trained: unpaired."""
+    a_dir, b_dir = os.path.join(root, f"needlepick_sharednorm_jit{lvl}"), os.path.join(root, "needlepick_sharednorm")
+    rng, rows = np.random.default_rng(46), []
+    A, Bc = np_load(os.path.join(a_dir, "eval")), np_load(os.path.join(b_dir, "eval"))
+    if "policy" not in A or "policy" not in Bc:
+        print(f"NeedlePick trained with {lvl} mm jitter: tests not complete, skipped"); return
+    print(f"NeedlePick trained with {lvl} mm jitter against trained without:")
+    for t, sg in [("none", 0.0)] + [(t, sg) for t in ("jitter", "offset") for sg in NP_SIGMAS]:
+        ma, mb = matrix(A["policy"], t, sg), matrix(Bc["policy"], t, sg)
+        if ma is not None and mb is not None:
+            hyp = "N4" if (t, sg, lvl) == ("jitter", 2.0, "2") else ("cost without error" if t == "none" else "other settings")
+            rows.append(dict(hypothesis=hyp, comparison=f"trained with {lvl} mm jitter minus trained without: {t} {sg:g} mm".replace("none 0 mm", "no error"),
+                             **diff_stats(ma, mb, rng, paired=False)))
+    Ax, Bx = np_load(os.path.join(a_dir, "eval_axes")), np_load(os.path.join(b_dir, "eval_axes"))
+    if "policy" in Ax and "policy" in Bx:
+        kinds = sorted({(t.split("_")[0], float(sg)) for t, sg in zip(Ax["policy"].noise_type, Ax["policy"].sigma_mm) if "_" in t})
+        for base, sg in kinds:
+            m = {(w, ax): matrix(d["policy"], f"{base}_{ax}", sg) for w, d in (("a", Ax), ("b", Bx)) for ax in ("xy", "z")}
+            if any(v is None for v in m.values()):
+                continue
+            for ax, where in (("xy", "table plane only"), ("z", "height only")):
+                rows.append(dict(hypothesis="N5 (parts)", comparison=f"trained with {lvl} mm jitter minus trained without: {base} {sg:g} mm, {where}",
+                                 **diff_stats(m[("a", ax)], m[("b", ax)], rng, paired=False)))
+            pa = {ax: m[("a", ax)].mean(axis=1) for ax in ("xy", "z")}; pb = {ax: m[("b", ax)].mean(axis=1) for ax in ("xy", "z")}
+            ia = rng.integers(0, len(pa["z"]), (B, len(pa["z"]))); ib = rng.integers(0, len(pb["z"]), (B, len(pb["z"])))
+            d = (pa["z"][ia].mean(axis=1) - pb["z"][ib].mean(axis=1)) - (pa["xy"][ia].mean(axis=1) - pb["xy"][ib].mean(axis=1))
+            rows.append(dict(hypothesis="N5", comparison=f"gain on height only minus gain on table plane only: {base} {sg:g} mm", paired=False,
+                             diff=(pa["z"].mean() - pb["z"].mean()) - (pa["xy"].mean() - pb["xy"].mean()),
+                             seed_lo=np.percentile(d, 2.5), seed_hi=np.percentile(d, 97.5)))
+    tabs_write(pd.DataFrame(rows), f"needlepick_jit{lvl}_vs_clean.csv")
+
+
+NP_JIT_LEVELS = ("0.01", "0.25", "0.5", "1", "2")      # training jitter on the needle position, mm (exploratory, 30 Dec)
+
+
+def np_noise_levels(root, tabs_write):
+    """Success without error (200 test episodes per seed) of NeedlePick policies against the size of the jitter used
+    in training. 0 = trained without (corrected code). 0.01 mm is a control of the code path."""
+    def per_seed(sub):
+        files = [os.path.join(root, sub, "train", "ddpg_herdemo", f"seed{k}", "final_test.csv") for k in SEEDS]
+        return np.array([pd.read_csv(f).success.mean() for f in files]) if all(os.path.exists(f) for f in files) else None
+    clean = per_seed("needlepick_sharednorm")
+    levels = [(l, per_seed(f"needlepick_sharednorm_jit{l}")) for l in NP_JIT_LEVELS]
+    if clean is None or all(x is None for _, x in levels):
+        return
+    rng, rows = np.random.default_rng(47), []
+    for lvl, x in [("0", clean)] + levels:
+        if x is None:
+            continue
+        idx = rng.integers(0, len(x), (B, len(x))); lo, hi = np.percentile(x[idx].mean(axis=1), [2.5, 97.5])
+        ia = rng.integers(0, len(x), (B, len(x))); ib = rng.integers(0, len(clean), (B, len(clean)))
+        d = x[ia].mean(axis=1) - clean[ib].mean(axis=1)
+        rows.append(dict(training_jitter_mm=float(lvl), n_seeds=len(x), success_mean=x.mean(), success_sd=x.std(ddof=1), ci_lo=lo, ci_hi=hi,
+                         diff_from_no_jitter=np.nan if lvl == "0" else x.mean() - clean.mean(),
+                         diff_lo=np.nan if lvl == "0" else np.percentile(d, 2.5), diff_hi=np.nan if lvl == "0" else np.percentile(d, 97.5),
+                         per_seed=" ".join(f"{v:.3f}" for v in x)))
+    print("NeedlePick, success without error against training jitter:")
+    tabs_write(pd.DataFrame(rows), "needlepick_training_jitter_levels.csv")
+
+
 # ----------------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -923,6 +986,11 @@ def main():
     needlepick(root, write, figs)
     if os.path.isdir(os.path.join(root, "needlepick_sharednorm")):      # corrected goal normalisation (29 Dec)
         needlepick(root, write, figs, sub="needlepick_sharednorm", tag="needlepick_corrected")
+    for lvl in ("2", "1"):                                               # trained with jitter (exploratory, 30 Dec)
+        if os.path.isdir(os.path.join(root, f"needlepick_sharednorm_jit{lvl}")):
+            needlepick(root, write, figs, sub=f"needlepick_sharednorm_jit{lvl}", tag=f"needlepick_jit{lvl}")
+            np_noise_training(root, write, lvl)
+    np_noise_levels(root, write)
     print("done. Tables in", tabs, "and figures in", figs)
 
 

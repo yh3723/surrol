@@ -422,3 +422,119 @@ training on the default-branch files. Tables computed by Claude from a copy of t
 - `experiment/run_night_29dec.sh` runs the additions (E1 to E5), these two batches, and the tables, in this order.
 - `make_comparison.py` now also lists these cells and the same-episode comparison in `reproduction_table.csv` and
   `reproduction_differences.csv`.
+
+## 29 Dec 2026, 22:45: first outcomes of the additions (default-branch files; read while the batch continued)
+
+Part A of `run_additions.sh` (tests only, policies of 27-28 Dec, 200-episode confirmation test) was finished; part B
+(2021 release) had finished its 40 training runs (all 100% without error in their last check) and its value tests.
+Tables computed by Claude from a copy of the Mac's files with `make_figures.py`; the batch writes them at its end.
+Differences in success, mean of 5 seeds [95% interval over seeds].
+
+- E1 supported. TD3 without target noise against TD3: jitter 3 and 5 mm +0.093 [0.066, 0.118] and +0.085
+  [0.051, 0.117]; offset 1, 2, 3 mm -0.087 [-0.150, -0.039], -0.190 [-0.270, -0.100], -0.094 [-0.135, -0.042].
+  DDPG against TD3 for comparison: +0.086, +0.073; -0.177, -0.280, -0.123. TD3 without target noise against DDPG:
+  jitter 5 mm +0.012 [-0.025, 0.044]; offset 2 mm +0.090 [-0.005, 0.185] (interval includes 0, but 9 points: target
+  noise explains the jitter difference fully and about two thirds of the offset difference). TD3 without the delay
+  and TD3 with one critic: within 5 points of TD3 at every setting listed in E1.
+- E5. `td3_jit5` + running mean: 99.7% at jitter 5 mm (expected at least 95%: met); at offset 3 mm +0.189
+  [0.155, 0.217] over filtered `td3_clean` (expected at least 10 points: met). `ddpg_clean` + running mean: 90.3%
+  [83.4, 96.4] at jitter 5 mm (expected at least 95%: NOT met).
+- E2, E3, E4 and the 2021 part of E1 and E5: tests running.
+
+## 30 Dec 2026, 00:45: NeedlePick trained with jitter, prepared (written before running)
+
+Exploratory, not required by the rule of 27 Dec (N1 is not supported on the corrected policies). Reason for running
+it anyway: a reader will ask whether training with noise, the remedy tested on NeedleReach, carries over to the
+second task. `experiment/run_needlepick_noise.sh`: 5 seeds, 2021 release, corrected code, 100,000 steps, jitter of
+2 mm (standard deviation per axis) on the needle position during training, applied to the same parts of the
+observation as in the tests; then the tests with errors and the plane/height test as for the clean-trained policies.
+Results in `results_2021/needlepick_sharednorm_jit2/`; comparison table `needlepick_jit2_vs_clean.csv`.
+
+- Predictions: those written on 27 Dec. N4: at least 10 points more success than the clean-trained policies under
+  jitter of 2 mm. N5: the gain is larger for errors on height only than for errors on the table plane only.
+- Known before running: the two sets of policies are trained separately, 5 seeds each, and the clean-trained seeds
+  range from 43.0% to 87.0% without error. An interval of about +/-15 to 20 points on the difference is to be
+  expected (seen in a dry run of the table code with a copy of the clean results as stand-in), so a true gain of 10
+  points may not be distinguishable from none. Whatever comes out is reported with its interval.
+- Code: `needlepick.py` is now `needlepick_tasks.py` (29 Dec) plus the switch `NP_TRAIN_JIT`. Checked: without the
+  switch it gives the same test file as before (seed 2, 600 steps, 2021 files); with it a short run completes.
+  `make_figures.py` gains the tables for this folder; checked: all existing tables come out identical.
+- A sanity run of the jitter training on Claude's machine (seed 0, full length) was started at 00:37; its outcome is
+  added below. It is not a result for the paper.
+- Outcome of the sanity run on Claude's machine (seed 0, 2021 release, 2 mm training jitter, full length; NOT a result
+  for the paper): it completed; success in the 30 check episodes stayed between 0 and 17% during the whole run, and
+  the final test gave 10.5% of 200 episodes. The corrected code without training jitter reached 81.5% with the same
+  seed on the same machine (29 Dec). One seed, but the direction is clear: with jitter of 2 mm in training, this
+  seed hardly learned the grasp in 50 epochs.
+- Decided at 02:00 on 30 Dec, after this sanity run and before any run on the Mac: a second level, 1 mm, is added
+  to `run_needlepick_noise.sh` (5 seeds, same tests; results in `needlepick_sharednorm_jit1/`), so that the paper
+  does not rest on one training-noise size that may simply be too large for a grasp. No threshold is set for 1 mm;
+  it is reported descriptively. The 2 mm level and N4, N5 stay as designed on 27 Dec. That the 1 mm level was
+  chosen after seeing a one-seed result for 2 mm is stated in the paper.
+
+## 30 Dec 2026, 10:45: outcomes of the night batch (`run_night_29dec.sh`) and of `run_needlepick_noise.sh`
+
+Everything finished on the Mac without errors. Numbers are from the tables the scripts wrote on the Mac
+(`results/tables/`, `results_2021/tables/`). Differences in success, mean of 5 seeds [95% interval over seeds];
+confirmation test unless stated. Each expectation is held against what was written before the runs.
+
+### Reproduction table, corrected code (expectations of 29 Dec 14:05)
+
+- GauzeRetrieve with demonstrations: 76.0% [68.7, 83.3] on the 2021 release (75.5, 65.0, 88.0, 69.0, 82.5) and 79.4%
+  [75.9, 83.7] on the default-branch files; paper's Fig. 5 about 0.78 (read by eye). Expected at least 63%: met.
+  The first version (defect, default-branch files, 30-episode checks) had given 66.7%.
+- Without demonstrations: 0% in every seed for GauzeRetrieve and NeedlePick, on both versions (paper: 0). Met.
+- The authors'-code policies on our 200 fixed test episodes (2021 release): NeedleReach 100, 100, 100, 84.5, 100%;
+  NeedlePick as published (batch 256 in effect) 66.0, 53.5, 69.0, 59.5, 70.0%, mean 63.6% [57.8, 68.8]; batch 1024
+  forced 82.5, 83.0, 68.0, 75.5, 83.0%, mean 78.4% [72.5, 82.9]. Expected within 10 points of the last-5-epoch
+  means (63.4%, 69.6%): met (0.2 and 8.8 points). Paper's Table III: 81.3%.
+- On these same episodes: batch 1024 minus batch 256 = +14.8 points [7.1, 22.4]: the batch size the authors' script
+  names matters, and with it their code comes within 3 points of their Table III. Our corrected code (66.3%) minus
+  the authors' code: +2.7 [-13.1, 18.4] against batch 256, -12.1 [-27.4, 3.4] against batch 1024. Reading: our code
+  matches the authors' code as published; against their code with the batch of 1024 it is 12 points lower with an
+  interval that includes 0. Our code uses a batch of 1024, so this remaining difference is not explained.
+
+### Additions E1 to E5
+
+- E1, default-branch files: supported (entry of 29 Dec 22:45). 2021 release: TD3 without target noise minus TD3:
+  jitter 3 and 5 mm +0.074 [0.059, 0.090], +0.061 [0.041, 0.080] (DDPG: +0.078, +0.082); offset 2 and 3 mm -0.106
+  [-0.223, 0.016], -0.007 [-0.070, 0.058] (DDPG: -0.237, -0.085). Against DDPG at offset 2 mm: +0.131 [0.035, 0.225]:
+  NOT within 5 points. So: target noise explains DDPG's advantage under jitter on both versions; of DDPG's
+  disadvantage under offset it explains about two thirds on the default-branch files and under half on the 2021
+  release. Without the delay and with one critic: within 5 points of TD3 on both versions. E1 is supported for
+  jitter and only partly for offset.
+- E2 (2021 release), DDPG trained with jitter minus DDPG: offset 3 mm +0.244 [0.194, 0.296] (2 mm level) and
+  +0.298 [0.266, 0.325] (5 mm level); without error 0.000. Expected at least 10 points and no loss: met.
+  Under jitter of 5 mm: -0.056 [-0.084, -0.031] and +0.068 [0.037, 0.100].
+- E3 (2021 release), TD3 trained with an offset minus TD3: offset 3 mm +0.169 [0.121, 0.226] (2 mm) and +0.211
+  [0.155, 0.270] (5 mm); against jitter training of the same size: -0.019 [-0.055, 0.016] and -0.004 [-0.054, 0.046].
+  Success under an offset of 5 mm: 28.8% and 35.7%. Expected at least 15 points, at least as much as jitter
+  training, and below 50% at 5 mm: met (equal to jitter training, not larger). Not expected: offset training of
+  5 mm also helps under jitter of 5 mm, +0.189 [0.145, 0.236], more than jitter training of 5 mm (+0.058 [0.003, 0.117]
+  between the two).
+- E4 (2021 release), TD3 trained for 100,000 steps minus TD3: at most +0.045 [-0.027, 0.130] (offset 2 mm).
+  Expected within 5 points everywhere: met.
+- E5: `td3_jit5` + running mean under jitter 5 mm: 99.7% and 99.6% (default, 2021); over filtered `td3_clean` at
+  offset 3 mm +0.189 [0.155, 0.217] and +0.215 [0.161, 0.274]: met. `ddpg_clean` + running mean under jitter 5 mm:
+  90.3% and 94.1%; expected at least 95%: NOT met on either version.
+- V1 to V3 on the 2021 release (critic's value minus return): TD3 -3.49; without target noise -0.19 (difference
+  +3.29); one critic +0.33; without delay +0.005; DDPG -0.04; DDPG without the cap +0.44 (difference +0.48, threshold
+  0.5). Same reading as on the default-branch files: V1 and V2 supported, V3 not met at its threshold.
+
+### NeedlePick trained with jitter (exploratory; predictions N4, N5 of 27 Dec)
+
+- Success without error, 200 test episodes: trained with 2 mm jitter 16.0, 21.5, 22.0, 14.5, 22.5%, mean 19.3%;
+  with 1 mm 26.0, 14.0, 38.0, 22.5, 11.5%, mean 22.4%; trained without (corrected code) 66.3%.
+  Difference: -0.470 [-0.617, -0.322] and -0.439 [-0.604, -0.269].
+- N4 (at least 10 points more than clean under jitter of 2 mm): NOT met; the difference is -0.273 [-0.389, -0.157].
+  The jitter-trained policies are better only under jitter of 5 mm (+0.129 [0.080, 0.175]; 1 mm level: +0.182),
+  where the clean-trained policies have almost stopped succeeding.
+- N5 (gain larger for height-only errors than for plane-only errors): the difference of the two gains is positive
+  in all four settings (+0.03 to +0.10 for the 2 mm level) but only one of eight intervals excludes 0. Not supported.
+- Reading: training with jitter on the needle position, at 1 mm as at 2 mm, prevents most of the learning of the
+  grasp within 50 epochs. The remedy that helped on NeedleReach does not carry over to NeedlePick in this form.
+- Open point (found 30 Dec 10:45): 1 mm and 2 mm give almost the same result, so it is not shown that the loss
+  grows with the size of the noise; a fault in the jitter path of the code would look the same. Control prepared:
+  the same training with jitter of 0.01 mm (should reproduce the result without jitter if the code path is sound)
+  and with 0.25 and 0.5 mm (`run_needlepick_noise_levels.sh`, training and the 200-episode test only).
+  Written before running: with 0.01 mm the mean success is within 15 points of 66.3%.

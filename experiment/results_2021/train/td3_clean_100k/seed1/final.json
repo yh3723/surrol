@@ -1,0 +1,9 @@
+{
+  "condition": "td3_clean_100k",
+  "seed": 1,
+  "steps": 100000,
+  "train_minutes": 15.09,
+  "final_curve_success": 1.0,
+  "final_curve_dist_mm": 1.077,
+  "finished": "2026-12-29 22:23:43"
+}

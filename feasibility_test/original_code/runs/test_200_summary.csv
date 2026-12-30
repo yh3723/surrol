@@ -1,0 +1,16 @@
+run,episodes,success
+needlepick_herdemo_batch1024_seed0,200,0.825
+needlepick_herdemo_batch1024_seed1,200,0.83
+needlepick_herdemo_batch1024_seed2,200,0.68
+needlepick_herdemo_batch1024_seed3,200,0.755
+needlepick_herdemo_batch1024_seed4,200,0.83
+needlepick_herdemo_seed0,200,0.66
+needlepick_herdemo_seed1,200,0.535
+needlepick_herdemo_seed2,200,0.69
+needlepick_herdemo_seed3,200,0.595
+needlepick_herdemo_seed4,200,0.7
+needlereach_her_seed0,200,1.0
+needlereach_her_seed1,200,1.0
+needlereach_her_seed2,200,1.0
+needlereach_her_seed3,200,0.845
+needlereach_her_seed4,200,1.0

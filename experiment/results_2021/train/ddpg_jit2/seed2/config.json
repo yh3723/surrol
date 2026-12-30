@@ -1,0 +1,66 @@
+{
+  "condition": "ddpg_jit2",
+  "algorithm": "ddpg",
+  "train_jitter_mm": 2.0,
+  "train_offset_mm": 0.0,
+  "seed": 2,
+  "budget_steps": 50000,
+  "algorithm_settings": {
+    "n_critics": 1,
+    "policy_delay": 1,
+    "target_noise": 0.0,
+    "target_cap": 0.0,
+    "target_floor": -49.99999999999996
+  },
+  "eval_at": [
+    2000,
+    4000,
+    6000,
+    8000,
+    10000,
+    12000,
+    14000,
+    16000,
+    18000,
+    20000,
+    30000,
+    40000,
+    50000
+  ],
+  "curve_episodes": 20,
+  "hyperparameters": {
+    "lr": 0.001,
+    "gamma": 0.98,
+    "tau": 0.05,
+    "batch": 256,
+    "buffer": 1000000,
+    "cycle_steps": 100,
+    "n_batches": 40,
+    "noise_eps": 0.2,
+    "random_eps": 0.3,
+    "action_l2": 1.0,
+    "net": [
+      256,
+      256,
+      256
+    ],
+    "her_k": 4,
+    "norm_clip": 5.0,
+    "norm_eps": 0.0001,
+    "td3_target_noise": 0.2,
+    "td3_noise_clip": 0.5,
+    "td3_policy_delay": 2
+  },
+  "versions": {
+    "python": "3.10.15",
+    "platform": "macOS-26.2-arm64-arm-64bit",
+    "numpy": "2.2.6",
+    "torch": "2.14.1",
+    "stable_baselines3": "2.9.2",
+    "gymnasium": "1.4.0",
+    "pybullet": "?",
+    "surrol_commit": "a903fa6de40b41e1cad12ddd2d4a6758ec78e817",
+    "surrol_files": "IROS 2021 release (branch main, SurRoL_2021/)"
+  },
+  "started": "2026-12-29 21:13:24"
+}

@@ -1,0 +1,50 @@
+{
+  "task": "GauzeRetrieve",
+  "condition": "ddpg_her",
+  "algorithm": "DDPG + HER (no demonstrations)",
+  "seed": 1,
+  "budget_steps": 100000,
+  "eval_every": 5000,
+  "curve_episodes": 30,
+  "test_episodes": 200,
+  "demos_collected": 0,
+  "scripted_episodes_tried": 0,
+  "hyperparameters": {
+    "lr": 0.001,
+    "gamma": 0.98,
+    "tau": 0.05,
+    "batch": 256,
+    "demo_batch": 128,
+    "n_demos": 0,
+    "prm_w": 1.0,
+    "aux_w": 0.0078,
+    "buffer": 1000000,
+    "cycle_steps": 100,
+    "n_batches": 40,
+    "noise_eps": 0.2,
+    "random_eps": 0.3,
+    "action_l2": 1.0,
+    "net": [
+      256,
+      256,
+      256
+    ],
+    "her_k": 4,
+    "norm_clip": 5.0,
+    "norm_eps": 1e-08
+  },
+  "versions": {
+    "python": "3.10.15",
+    "platform": "macOS-26.2-arm64-arm-64bit",
+    "numpy": "2.2.6",
+    "torch": "2.14.1",
+    "stable_baselines3": "2.9.2",
+    "gymnasium": "1.4.0",
+    "pybullet_api": 202010061,
+    "pybullet": "3.2.5",
+    "surrol_commit": "a903fa6de40b41e1cad12ddd2d4a6758ec78e817",
+    "surrol_files": "IROS 2021 release (branch main, SurRoL_2021/)"
+  },
+  "goal_normalisation": "shared: desired goal uses the achieved goal's statistics, variance floor 1e-4",
+  "started": "2026-12-30 02:33:40"
+}

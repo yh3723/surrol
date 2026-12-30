@@ -1,0 +1,32 @@
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Joint position out of valid range!
+Set joint: [ 0.48735329 -0.64631213  0.24037828  0.26748521  0.73449524 -0.31623481]
+Joint position out of valid range!
+Set joint: [ 0.4866781  -0.6462978   0.24034777  0.24737209  0.72932751 -0.32901975]
+Joint position out of valid range!
+Set joint: [ 0.48614761 -0.64627299  0.24032286  0.23153148  0.72508557 -0.33903515]
+Joint position out of valid range!
+Set joint: [ 0.48616724 -0.64627412  0.2403238   0.23211829  0.72524545 -0.338665  ]
+Joint position out of valid range!
+Set joint: [ 0.48615301 -0.6462733   0.24032312  0.23169278  0.72512953 -0.33893343]
+Joint position out of valid range!
+Set joint: [ 0.48616313 -0.64627389  0.2403236   0.2319954   0.72521184 -0.33874256]
+Joint position out of valid range!
+Set joint: [ 0.4861754  -0.64627459  0.24032419  0.23236225  0.72531183 -0.33851112]
+Joint position out of valid range!
+Set joint: [ 0.48612543 -0.64627169  0.2403218   0.23086811  0.72490458 -0.33945353]
+Joint position out of valid range!
+Set joint: [ 0.48612906 -0.6462719   0.24032198  0.23097664  0.7249342  -0.33938508]
+Joint position out of valid range!
+Set joint: [ 0.48608815 -0.64626946  0.24032002  0.22975312  0.72459979 -0.34015652]
+Joint position out of valid range!
+Set joint: [ 0.48600426 -0.64626421  0.24031599  0.22724359  0.72391094 -0.34173784]
+Joint position out of valid range!
+Set joint: [ 0.48584491 -0.6462534   0.24030827  0.22247265  0.72259083 -0.3447407 ]
+Joint position out of valid range!
+Set joint: [ 0.48570782 -0.64624322  0.24030157  0.21836416  0.72144273 -0.34732295]
+evaluated policy_seed4.csv: 2200 episodes
