@@ -1,0 +1,38 @@
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[seed4] demonstrations: 100 successful of 100 scripted episodes (0.5 min)
+[seed4] 5000 steps (epoch 2.5) | 0.9 min | success 0.00
+[seed4] 10000 steps (epoch 5) | 1.8 min | success 0.00
+[seed4] 15000 steps (epoch 7.5) | 2.6 min | success 0.03
+[seed4] 20000 steps (epoch 10) | 3.4 min | success 0.00
+[seed4] 25000 steps (epoch 12.5) | 4.5 min | success 0.07
+[seed4] 30000 steps (epoch 15) | 5.4 min | success 0.23
+[seed4] 35000 steps (epoch 17.5) | 6.4 min | success 0.13
+[seed4] 40000 steps (epoch 20) | 7.4 min | success 0.33
+[seed4] 45000 steps (epoch 22.5) | 8.4 min | success 0.17
+[seed4] 50000 steps (epoch 25) | 9.3 min | success 0.47
+[seed4] 55000 steps (epoch 27.5) | 10.3 min | success 0.40
+[seed4] 60000 steps (epoch 30) | 11.3 min | success 0.17
+[seed4] 65000 steps (epoch 32.5) | 12.3 min | success 0.33
+[seed4] 70000 steps (epoch 35) | 13.2 min | success 0.67
+[seed4] 75000 steps (epoch 37.5) | 14.1 min | success 0.57
+[seed4] 80000 steps (epoch 40) | 15.1 min | success 0.70
+[seed4] 85000 steps (epoch 42.5) | 16.1 min | success 0.57
+[seed4] 90000 steps (epoch 45) | 17.0 min | success 0.67
+[seed4] 95000 steps (epoch 47.5) | 18.0 min | success 0.80
+[seed4] 100000 steps (epoch 50) | 18.9 min | success 0.70
+[seed4] finished: 100000 steps in 18.9 min; final test success 0.705 on 200 episodes
+Joint position out of valid range!
+Set joint: [ 0.50782661 -0.63673872  0.24045287  0.99233535  0.77725132  0.16996674]
+Joint position out of valid range!
+Set joint: [ 0.50823563 -0.63392554  0.2405509   1.07913766  0.76318564  0.22840049]
+Joint position out of valid range!
+Set joint: [ 0.50716548 -0.63610136  0.24063086  0.99397428  0.77617879  0.17121719]

@@ -158,6 +158,30 @@ def diff_stats(a, b, rng, paired=False):
                 prob_improve=p, prob_lo=p_ci[0], prob_hi=p_ci[1])
 
 
+def planned_adjusted(data, comp, rng, alpha=0.05):
+    """The comparisons that belong to the hypotheses written before the experiments (labels starting with H) form
+    one family. For each, the 95% seed interval is repeated and an interval adjusted for the size of the family is
+    added (Bonferroni: level 1 - alpha/k, percentile bootstrap over seeds with the same resampling rule as
+    diff_stats). With 5 seeds the adjusted interval is close to the range that resampling can produce at all.
+    All other comparisons in the tables are exploratory and are not adjusted."""
+    fam = comp[comp.hypothesis.astype(str).str.match(r"^H\d")]
+    k, rows = len(fam), []
+    lo_p, hi_p = 100 * alpha / (2 * k), 100 * (1 - alpha / (2 * k))
+    for _, r in fam.iterrows():
+        (ga, sa_), (gb, sb_) = (x.split(" | ") for x in (r.a, r.b))
+        (ta, sa), (tb, sb) = ((v.split()[0], float(v.split()[1])) for v in (sa_, sb_))
+        a, b = matrix(data[ga], ta, sa), matrix(data[gb], tb, sb)
+        pa, pb = a.mean(axis=1), b.mean(axis=1)
+        ia = rng.integers(0, len(pa), (B, len(pa)))
+        ib = ia if r.paired and len(pa) == len(pb) else rng.integers(0, len(pb), (B, len(pb)))
+        d = pa[ia].mean(axis=1) - pb[ib].mean(axis=1)
+        lo, hi = np.percentile(d, [lo_p, hi_p])
+        rows.append(dict(hypothesis=r.hypothesis, comparison=r.comparison, paired=r.paired, diff=r["diff"], seed_lo=r.seed_lo, seed_hi=r.seed_hi,
+                         family_size=k, adjusted_level=1 - alpha / k, adj_lo=lo, adj_hi=hi,
+                         excludes_0_at_95=bool(r.seed_lo > 0 or r.seed_hi < 0), excludes_0_adjusted=bool(lo > 0 or hi < 0)))
+    return pd.DataFrame(rows)
+
+
 def iqm(x):
     """Interquartile mean: the mean after dropping the lowest and highest quarter."""
     x = np.sort(np.asarray(x, dtype=float)); k = int(0.25 * len(x))
@@ -958,6 +982,7 @@ def main():
         rng = np.random.default_rng(seed)
         st = success_table(data, rng); write(st, f"success_{tag}.csv")
         comp = comparison_table(data, rng); write(comp, f"comparisons_{tag}.csv")
+        write(planned_adjusted(data, comp, np.random.default_rng(70)), f"comparisons_{tag}_adjusted.csv")
         pred = pd.DataFrame([dict(sigma_mm=s, predicted_3d=predicted_offset_success(s), predicted_xy_only=predicted_offset_success(s, 2)) for s in SIGMAS])
         write(pred, "offset_prediction.csv")
         write(value_table(data), f"value_estimates_{tag}.csv"); write(axis_error_table(data), f"axis_errors_{tag}.csv")

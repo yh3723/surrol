@@ -538,3 +538,76 @@ confirmation test unless stated. Each expectation is held against what was writt
   the same training with jitter of 0.01 mm (should reproduce the result without jitter if the code path is sound)
   and with 0.25 and 0.5 mm (`run_needlepick_noise_levels.sh`, training and the 200-episode test only).
   Written before running: with 0.01 mm the mean success is within 15 points of 66.3%.
+
+## 30 Dec 2026, 12:45: the planned comparisons as one family (analysis only, no run)
+
+`make_figures.py` now writes `comparisons_planned_adjusted.csv` and `comparisons_confirm_adjusted.csv`: the 28
+comparisons that belong to H1, H2 and H3 (1 + 5 + 22) are treated as one family and each gets, beside its 95%
+interval over seeds, a Bonferroni-adjusted interval (level 1 - 0.05/28 = 99.82%, same bootstrap over seeds).
+Computed by Claude from a copy of the Mac's result files; the table is written on the Mac at the next run of the script.
+
+- Planned test, default-branch files: 16 of 28 intervals exclude 0 at 95%, 14 after adjustment. H1 and every part
+  of H2 from 2 mm upwards keep their interval (H1: -0.556, adjusted -0.592 to -0.540). The two that lose it are small
+  gains of H3: `td3_jit2` under jitter 5 mm (+0.040) and `td3_jit5` under offset 2 mm (+0.084).
+- Planned test, 2021 release: 13 of 28 at 95%, 10 after adjustment; H1 and H2 from 2 mm upwards unchanged (H1: -0.532,
+  adjusted -0.592 to -0.484); the three that lose it are H3 gains of 6 to 9 points.
+- Reading: the conclusions on H1 and H2 do not depend on the adjustment; H3's small gains under jitter are not
+  reliable, which agrees with reporting H3 as not supported. All other comparisons in the paper (ablations,
+  additions, NeedlePick) are exploratory and unadjusted, and are labelled so.
+- With 5 seeds the adjusted interval is close to the widest that resampling 5 values can give; this is stated as a
+  limit of the study.
+- Checked: all previously existing tables come out identical with the changed script.
+
+## 30 Dec 2026, 14:40: outcome of the control for NeedlePick trained with jitter (`run_needlepick_noise_levels.sh`)
+
+Run on the Mac, 12:27 to 14:37, 2021-release files, corrected normalisation, 5 seeds per level, 200 fixed test
+episodes per seed, no position error at test. Table: `experiment/results_2021/tables/needlepick_training_jitter_levels.csv`.
+
+| training jitter (mm per axis) | per seed (%) | mean (%) | difference from no jitter, points (95% interval over seeds) |
+|---|---|---|---|
+| 0 (reference) | 83.5, 87.0, 63.5, 54.5, 43.0 | 66.3 | |
+| 0.01 | 81.0, 76.0, 64.0, 33.0, 64.5 | 63.7 | -2.6 (-24.4 to 17.4) |
+| 0.25 | 83.5, 46.5, 56.5, 54.0, 74.5 | 63.0 | -3.3 (-22.2 to 15.4) |
+| 0.5 | 83.5, 55.0, 36.0, 35.5, 70.5 | 56.1 | -10.2 (-31.7 to 11.8) |
+| 1 | 26.0, 14.0, 38.0, 22.5, 11.5 | 22.4 | -43.9 (-60.8 to -26.8) |
+| 2 | 16.0, 21.5, 22.0, 14.5, 22.5 | 19.3 | -47.0 (-62.1 to -32.4) |
+
+- Against the expectation written at 10:45 (with 0.01 mm the mean is within 15 points of 66.3%): **met** (63.7%).
+  The code path that adds the jitter does not by itself lower success, so the low success at 1 and 2 mm is not
+  explained by that kind of fault. The results of the 1 and 2 mm levels stand as reported at 10:45.
+- What the control does not exclude: a fault whose effect grows with the size of the noise. The lines of
+  `needlepick.py` that add the jitter (function `jitter`, used in `_prep` and `_sample_action`) were read again at
+  14:35: the same error is added to the needle position, the relative position, the waypoint and the achieved goal
+  of one observation; state and next state get separate errors, as jitter means; the reward and the relabelled goals
+  use the stored positions without error. No fault found.
+- Shape of the result: little change up to 0.5 mm (intervals include 0), a large loss at 1 mm and above. The cause
+  of the step between 0.5 and 1 mm was not tested. Seed-to-seed spread is large at every level without loss
+  (standard deviation 15 to 21 points), so the levels up to 0.5 mm cannot be told apart with 5 seeds.
+- For comparison: the policies trained without jitter lose 15.8 points when 2 mm of jitter is added at test only.
+  Training with 1 mm of jitter therefore costs more than testing with 2 mm.
+- All of this is exploratory (levels chosen after earlier results were known) and is reported as such.
+
+Also on 30 Dec (no run): reference check. Hwang et al. 2020 (`hwang2020calibration`) reports error in where the
+robot goes (mean 2.96 mm before their calibration, 0.65 mm after), not error in camera estimates of an object's
+position; the Introduction's sentence on camera estimates needs a different reference. Read for that purpose:
+Özgüner et al. 2020 (robot sent to points located by the da Vinci endoscope: tool-tip error mean 2.1 mm, maximum
+4.3 mm, 195 points) and Jiang et al. 2023 (needle position from endoscope images, simulation: average 1.76 mm).
+Both added to `references.bib` with their Crossref records; to be opened and ticked by Yasmina before use.
+`needlepick_tasks.py` is kept: it is the script that produced the corrected reproduction cells of 29-30 Dec.
+
+## 30 Dec 2026, 15:00: repository files for reproduction (no run)
+
+- `setup.sh` (new): downloads SurRoL at commits 10f7c8f (`SurRoL/`) and a903fa6 (`SurRoL_2021/`), makes the one
+  change to `surrol_env.py` in the first, and creates the `rlcw` environment from `environment.yml`.
+  Checked in Claude's Linux workspace (download and file change only, not the environment): the fingerprints (md5)
+  of all 653 files under `SurRoL/Benchmark/state_based/surrol` match the copy on the Mac that produced the results.
+  For `SurRoL_2021/surrol` all 159 files match; the Mac has one more file, the demonstration file that the
+  authors' script wrote during the cross-check. So the only change to inherited files is the two-line EGL change.
+  Not yet checked: creating the environment from `environment.yml` on a second machine.
+- `make_environment_files.sh` (new): records both conda environments and the machine. To be run once on the Mac.
+- `README.md` rewritten with the starter repository's headings and the eleven items of Section 10 of the brief;
+  items still open are marked TO COMPLETE. `LICENSE_NOTES.md` added.
+- `experiment/make_paper_tables.py` (new): writes tables in the template's layout from the existing success
+  tables. Checked on a copy of the Mac's tables: no existing file changes; values agree with the CSV files.
+- Trained policies stay in the repository (about 660 MB) and will be left out of the supplementary zip, with a
+  link from the README, as the brief asks.

@@ -1,0 +1,481 @@
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+pybullet build time: Oct 21 2025 17:40:50
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[seed3] demonstrations: 100 successful of 100 scripted episodes (0.5 min)
+[seed3] 5000 steps (epoch 2.5) | 0.9 min | success 0.13
+[seed3] 10000 steps (epoch 5) | 1.7 min | success 0.00
+[seed3] 15000 steps (epoch 7.5) | 2.6 min | success 0.03
+[seed3] 20000 steps (epoch 10) | 3.5 min | success 0.40
+[seed3] 25000 steps (epoch 12.5) | 4.5 min | success 0.00
+[seed3] 30000 steps (epoch 15) | 5.5 min | success 0.17
+[seed3] 35000 steps (epoch 17.5) | 6.5 min | success 0.47
+[seed3] 40000 steps (epoch 20) | 7.5 min | success 0.20
+[seed3] 45000 steps (epoch 22.5) | 8.5 min | success 0.27
+[seed3] 50000 steps (epoch 25) | 9.4 min | success 0.37
+[seed3] 55000 steps (epoch 27.5) | 10.4 min | success 0.53
+Joint position out of valid range!
+Set joint: [ 0.1568563   2.51244396 -0.16587274 -0.48839037 -2.50808335  0.13517767]
+Joint position out of valid range!
+Set joint: [ 0.1705601   2.52871409 -0.16598822 -0.57237327 -2.52740151  0.16510464]
+Joint position out of valid range!
+Set joint: [ 0.15413759  2.52321173 -0.16521776 -0.51561697 -2.52220302  0.14944106]
+Joint position out of valid range!
+Set joint: [ 0.16075559  2.51709709 -0.1672394  -0.62585306 -2.53005949  0.2098995 ]
+Joint position out of valid range!
+Set joint: [ 0.16639813  2.51527637 -0.16717055 -0.46572691 -2.50482941  0.11183658]
+Joint position out of valid range!
+Set joint: [ 0.11667715 -0.59416105  0.21893301 -2.1700504   2.67965805 -2.73719278]
+Joint position out of valid range!
+Set joint: [ 0.16208093  2.50870584 -0.16540864 -0.6500033  -2.52639134  0.22673488]
+Joint position out of valid range!
+Set joint: [ 0.66436257 -0.93606627  0.17017791  0.63753058  1.08135419 -0.11837674]
+Joint position out of valid range!
+Set joint: [ 0.64466524 -0.94073984  0.16896543  0.56029942  1.07292967 -0.16659566]
+Joint position out of valid range!
+Set joint: [ 0.66322662 -0.93302477  0.16927769  0.80262322  1.08222567  0.0275455 ]
+Joint position out of valid range!
+Set joint: [ 0.65696333 -0.93702879  0.16942887  0.66596905  1.08075127 -0.08610667]
+Joint position out of valid range!
+Set joint: [ 0.66939779 -0.93043383  0.16952776  0.85789079  1.08185313  0.06990729]
+Joint position out of valid range!
+Set joint: [ 0.64321453 -0.93843194  0.16805409  0.72308431  1.07802955 -0.02260022]
+Joint position out of valid range!
+Set joint: [ 0.67186197 -0.92609877  0.16918826  0.9820805   1.07277716  0.17551771]
+Joint position out of valid range!
+Set joint: [ 0.64173301 -0.9408267   0.16854296  0.59863518  1.07476068 -0.13010133]
+Joint position out of valid range!
+Set joint: [ 0.65285616 -0.9341767   0.16831684  0.82966881  1.0779778   0.06113937]
+Joint position out of valid range!
+Set joint: [ 0.31026429 -0.93050175  0.15433221  2.50992883 -0.65390711  0.77164377]
+Joint position out of valid range!
+Set joint: [ 0.3154827  -0.9263489   0.15612366  2.61902937 -0.72275768  0.70518372]
+Joint position out of valid range!
+Set joint: [ 0.32957122 -0.93575438  0.15583967  2.66806359 -0.75703465  0.68851716]
+Joint position out of valid range!
+Set joint: [ 0.32445136 -0.92703658  0.15623771  2.60550378 -0.7099506   0.72254268]
+Joint position out of valid range!
+Set joint: [-0.03133765 -0.93091939  0.14017676 -1.00064882  0.65575879 -0.71821247]
+Joint position out of valid range!
+Set joint: [-0.02270031 -0.9308389   0.14028021 -1.01411125  0.63836466 -0.73264899]
+Joint position out of valid range!
+Set joint: [-0.04349905 -0.9296359   0.1399372  -1.00344898  0.66329896 -0.71000546]
+Joint position out of valid range!
+Set joint: [-0.03859334 -0.92901089  0.13994876 -1.02128092  0.64597056 -0.72406994]
+Joint position out of valid range!
+Set joint: [-0.04416291 -0.92955392  0.13992361 -1.00376007  0.66358999 -0.70964693]
+Joint position out of valid range!
+Set joint: [ 0.01203646 -0.95655231  0.14227454 -0.5453615   0.87663485 -0.4491147 ]
+Joint position out of valid range!
+Set joint: [ 0.02623219 -0.95796037  0.14262597 -0.53921106  0.87481265 -0.45825412]
+Joint position out of valid range!
+Set joint: [ 0.03370779 -0.95859687  0.14281358 -0.53786925  0.87316243 -0.46449324]
+Joint position out of valid range!
+Set joint: [ 0.0011787  -0.95343576  0.14196076 -0.60682626  0.85760216 -0.48472584]
+Joint position out of valid range!
+Set joint: [ 0.03009657 -0.95814187  0.1427193  -0.54301485  0.87236112 -0.46487705]
+Joint position out of valid range!
+Set joint: [ 0.03361215 -0.95755863  0.14278601 -0.56750871  0.86223058 -0.48666205]
+Joint position out of valid range!
+Set joint: [ 0.01825822 -0.95725175  0.14242883 -0.54055116  0.87657117 -0.45152074]
+Joint position out of valid range!
+Set joint: [ 0.04559488 -0.95841405  0.14308873 -0.56769985  0.85829976 -0.49832754]
+Joint position out of valid range!
+Set joint: [ 0.01657962 -0.95623938  0.14236788 -0.56629029  0.86793109 -0.4693098 ]
+Joint position out of valid range!
+Set joint: [ 0.10934319 -0.94930533  0.14096342 -0.25946455  0.91555331 -0.31815603]
+Joint position out of valid range!
+Set joint: [ 0.1403201  -0.95212098  0.14174279 -0.16457917  0.93175157 -0.27352587]
+Joint position out of valid range!
+Set joint: [ 0.14808585 -0.95171375  0.14182943 -0.15976478  0.93136102 -0.27735174]
+Joint position out of valid range!
+Set joint: [ 0.13470433 -0.95136891  0.14161804 -0.2014357   0.92514394 -0.29737392]
+Joint position out of valid range!
+Set joint: [ 0.15608546 -0.95175247  0.14202503 -0.15941584  0.93066175 -0.28503818]
+Joint position out of valid range!
+Set joint: [ 0.14454756 -0.95233134  0.14187554 -0.16477682  0.93149965 -0.27791187]
+Joint position out of valid range!
+Set joint: [ 0.13114796 -0.95166342  0.1414519  -0.16047899  0.9328787  -0.26106071]
+Joint position out of valid range!
+Set joint: [ 0.12776935 -0.94652397  0.14095637 -0.28650314  0.90357875 -0.35720503]
+Joint position out of valid range!
+Set joint: [ 0.1331041  -0.94196505  0.14020436 -0.26845244  0.90197239 -0.3475168 ]
+Joint position out of valid range!
+Set joint: [ 0.63533807 -0.9423244   0.16975417  0.24128548  1.02208228 -0.43419657]
+Joint position out of valid range!
+Set joint: [ 0.69620449 -0.93032188  0.17329838  0.56569465  1.08248301 -0.21326016]
+Joint position out of valid range!
+Set joint: [ 0.60512395 -0.94304509  0.16490901 -2.3557519  -1.06536661 -0.06886832]
+Joint position out of valid range!
+Set joint: [ 0.62458074 -0.9369402   0.1658628  -2.24865884 -1.063987   -0.14289005]
+Joint position out of valid range!
+Set joint: [ 0.60205917 -0.94280521  0.16458143 -2.3311488  -1.06292032 -0.09307608]
+Joint position out of valid range!
+Set joint: [ 0.61996488 -0.93582604  0.16529821 -2.19511312 -1.05649996 -0.19323137]
+Joint position out of valid range!
+Set joint: [ 0.61626785 -0.93843379  0.16528125 -2.25600924 -1.06169213 -0.14439462]
+Joint position out of valid range!
+Set joint: [ 0.6244817  -0.93187234  0.1652846  -2.10735612 -1.04588937 -0.26389353]
+Joint position out of valid range!
+Set joint: [ 0.15691695 -0.54902032  0.22092163 -2.18156839  2.67571856 -2.80250335]
+Joint position out of valid range!
+Set joint: [ 0.24523695 -0.53661717  0.22698993 -2.89233209  2.56641781  3.02840929]
+Joint position out of valid range!
+Set joint: [ 0.23544484 -0.54242102  0.22725234 -2.85144482  2.5598466   3.06159257]
+Joint position out of valid range!
+Set joint: [ 0.24134842 -0.54079443  0.227336   -2.86509794  2.56095474  3.04798615]
+Joint position out of valid range!
+Set joint: [ 0.24671471 -0.53663236  0.22704494 -2.92462004  2.56944914  3.00944015]
+Joint position out of valid range!
+Set joint: [ 0.21289921 -0.94869512  0.15086038  3.13887852 -0.9483512   0.2151046 ]
+Joint position out of valid range!
+Set joint: [ 0.19608496 -0.95863913  0.14921946  3.04313677 -0.94487783  0.27629478]
+Joint position out of valid range!
+Set joint: [ 0.29772404 -0.95045492  0.15367346  2.80638739 -0.85426866  0.56203972]
+Joint position out of valid range!
+Set joint: [ 0.22635894 -0.96341898  0.14986518  2.96728127 -0.93218794  0.36806271]
+Joint position out of valid range!
+Set joint: [ 0.22028416 -0.96073319  0.14989402  2.92337577 -0.91955439  0.3968059 ]
+Joint position out of valid range!
+Set joint: [ 0.50908827 -0.62761177  0.2402096  -1.82866928 -0.70552793 -0.38062402]
+Joint position out of valid range!
+Set joint: [ 0.50833427 -0.62759671  0.24011381 -1.82892875 -0.70491474 -0.38085032]
+Joint position out of valid range!
+Set joint: [ 0.50908817 -0.62761092  0.24020955 -1.8286382  -0.70551795 -0.38064362]
+Joint position out of valid range!
+Set joint: [ 0.50908817 -0.62761096  0.24020955 -1.82863967 -0.70551842 -0.38064268]
+Joint position out of valid range!
+Set joint: [ 0.50851731 -0.62520525  0.24003152 -1.73881167 -0.67380878 -0.43630188]
+Joint position out of valid range!
+Set joint: [ 0.50908817 -0.62761095  0.24020955 -1.8286392  -0.70551826 -0.38064298]
+Joint position out of valid range!
+Set joint: [ 0.50908817 -0.62761095  0.24020955 -1.82863915 -0.70551824 -0.38064299]
+[seed3] 60000 steps (epoch 30) | 11.3 min | success 0.40
+[seed3] 65000 steps (epoch 32.5) | 12.3 min | success 0.27
+[seed3] 70000 steps (epoch 35) | 13.3 min | success 0.43
+[seed3] 75000 steps (epoch 37.5) | 14.4 min | success 0.67
+[seed3] 80000 steps (epoch 40) | 15.4 min | success 0.40
+[seed3] 85000 steps (epoch 42.5) | 16.4 min | success 0.50
+[seed3] 90000 steps (epoch 45) | 17.4 min | success 0.53
+Joint position out of valid range!
+Set joint: [ 0.50908817 -0.62761095  0.24020955 -1.82863914 -0.70551826 -0.38064303]
+Joint position out of valid range!
+Set joint: [ 0.50858406 -0.62539928  0.24004706 -1.74617889 -0.67662784 -0.43181453]
+Joint position out of valid range!
+Set joint: [ 0.48558424 -0.64623334  0.24029548 -2.92693521 -0.72039781  0.34964978]
+Joint position out of valid range!
+Set joint: [ 0.48052695 -0.64519686  0.24000008 -3.08372382 -0.66807596  0.44519206]
+Joint position out of valid range!
+Set joint: [ 0.48275133 -0.64581426  0.240142   -3.01317518 -0.69363254  0.40294356]
+Joint position out of valid range!
+Set joint: [ 0.48082463 -0.6452961   0.24002034 -3.07407276 -0.67177469  0.43949177]
+Joint position out of valid range!
+Set joint: [ 0.48211169 -0.64566496  0.24010332 -3.03312774 -0.68674863  0.41502469]
+Joint position out of valid range!
+Set joint: [ 0.31646661 -0.60322619  0.23471721 -2.30210283  2.49423638 -2.94692904]
+Joint position out of valid range!
+Set joint: [ 0.31455764 -0.59231048  0.23233546 -2.41806097  2.48922195 -3.02172361]
+Joint position out of valid range!
+Set joint: [ 0.31913586 -0.60346986  0.23276043 -2.20416541  2.51009416 -2.89031992]
+Joint position out of valid range!
+Set joint: [ 0.30671256 -0.55046209  0.2321404  -2.6241673   2.51941048  3.12585323]
+Joint position out of valid range!
+Set joint: [ 0.32191006 -0.5940348   0.23258495 -2.28866914  2.49975156 -2.94858416]
+Joint position out of valid range!
+Set joint: [ 0.30569513 -0.60286903  0.23258368 -2.26552875  2.50776032 -2.91697996]
+Joint position out of valid range!
+Set joint: [ 0.30920577 -0.60521586  0.2357228  -2.14746914  2.52896562 -2.84904117]
+Joint position out of valid range!
+Set joint: [ 0.31765108 -0.60526087  0.23437205 -2.03734225  2.55246404 -2.7922762 ]
+Joint position out of valid range!
+Set joint: [ 0.31259764 -0.60672093  0.23443446 -2.23756605  2.50556656 -2.90318937]
+Joint position out of valid range!
+Set joint: [ 0.3109392  -0.59933983  0.23606988 -2.33400699  2.49586903 -2.96406896]
+Joint position out of valid range!
+Set joint: [ 0.31622893 -0.60241855  0.23486949 -2.41316111  2.48070442 -3.01480987]
+Joint position out of valid range!
+Set joint: [ 0.30750472 -0.60629507  0.23506948 -2.21436114  2.514128   -2.88598558]
+Joint position out of valid range!
+Set joint: [ 0.32122131 -0.60234069  0.23528516 -2.28505324  2.49457157 -2.94087101]
+Joint position out of valid range!
+Set joint: [ 0.32092346 -0.61090257  0.2329912  -2.23062614  2.49816767 -2.90261931]
+Joint position out of valid range!
+Set joint: [ 0.32432399 -0.60432737  0.23531214 -2.20561105  2.50552227 -2.89440273]
+Joint position out of valid range!
+Set joint: [ 0.3138495  -0.60317665  0.23551293 -2.3186034   2.49338552 -2.95486092]
+Joint position out of valid range!
+Set joint: [ 0.31557465 -0.60303541  0.234546   -2.25882501  2.50226792 -2.92039435]
+Joint position out of valid range!
+Set joint: [ 0.31244325 -0.60543387  0.23520938 -2.30364069  2.49487959 -2.94340215]
+Joint position out of valid range!
+Set joint: [ 0.305162   -0.60860598  0.23400625 -2.22897705  2.51102634 -2.89136915]
+Joint position out of valid range!
+Set joint: [ 0.30990432 -0.60678824  0.23476201 -2.19047579  2.51725764 -2.87341472]
+Joint position out of valid range!
+Set joint: [ 0.30427264 -0.60485799  0.23486475 -2.27134257  2.50615366 -2.91811469]
+Joint position out of valid range!
+Set joint: [ 0.31204487 -0.60909797  0.23564251 -2.14462592  2.52485259 -2.84671091]
+Joint position out of valid range!
+Set joint: [ 0.3150195  -0.60727142  0.23522553 -2.26658285  2.49810464 -2.92200009]
+Joint position out of valid range!
+Set joint: [ 0.31475994 -0.6104767   0.23431071 -2.23518282  2.50180666 -2.90101321]
+Joint position out of valid range!
+Set joint: [ 0.50376687 -0.63884747  0.24047881 -2.36627875 -0.79090049 -0.02074267]
+Joint position out of valid range!
+Set joint: [ 0.50921777 -0.63153651  0.2402004  -2.10130872 -0.76850919 -0.19928333]
+Joint position out of valid range!
+Set joint: [ 0.5090967  -0.62767981  0.2402142  -1.83117523 -0.70633138 -0.3790438 ]
+Joint position out of valid range!
+Set joint: [ 0.49742482 -0.64426962  0.24068828  0.57679905  0.78540175 -0.11235305]
+Joint position out of valid range!
+Set joint: [ 0.50007608 -0.64293378  0.24072257  0.6681953   0.79086703 -0.05042043]
+Joint position out of valid range!
+Set joint: [ 0.50136738 -0.64211974  0.24073009  0.71601764  0.79206173 -0.01787229]
+Joint position out of valid range!
+Set joint: [ 0.50116787 -0.64225356  0.24072938  0.7084499   0.79194848 -0.02302738]
+Joint position out of valid range!
+Set joint: [ 0.5011027  -0.6422966   0.24072911  0.70599292  0.7919057  -0.02470067]
+Joint position out of valid range!
+Set joint: [ 0.50108933 -0.6423054   0.24072905  0.70548962  0.79189653 -0.02504344]
+Joint position out of valid range!
+Set joint: [ 0.50108455 -0.64230853  0.24072903  0.70530988  0.79189324 -0.02516584]
+Joint position out of valid range!
+Set joint: [ 0.50308862 -0.64082352  0.24072833  0.78471779  0.79178269  0.02896845]
+Joint position out of valid range!
+Set joint: [ 0.50058599 -0.64262668  0.24072634  0.68676455  0.79146628 -0.03779055]
+Joint position out of valid range!
+Set joint: [ 0.50009837 -0.64292073  0.24072275  0.66899907  0.79089653 -0.049874  ]
+Joint position out of valid range!
+Set joint: [ 0.49895722 -0.643548    0.24071095  0.62867688  0.78901848 -0.07725256]
+Joint position out of valid range!
+Set joint: [ 0.5000268  -0.64296252  0.24072215  0.66642063  0.79080076 -0.0516268 ]
+Joint position out of valid range!
+Set joint: [ 0.4980054  -0.64401149  0.24069774  0.59618582  0.78691214 -0.09925479]
+Joint position out of valid range!
+Set joint: [ 0.50002753 -0.6429621   0.24072216  0.66644663  0.79080174 -0.05160914]
+Joint position out of valid range!
+Set joint: [ 0.49981557 -0.6430839   0.24072026  0.65885103  0.7905004  -0.05677108]
+Joint position out of valid range!
+Set joint: [ 0.49646123 -0.64465945  0.24067038  0.54524413  0.78253539 -0.13361725]
+Joint position out of valid range!
+Set joint: [ 0.49698705 -0.64445255  0.24068048  0.56237279  0.78415424 -0.12208355]
+Joint position out of valid range!
+Set joint: [ 0.49965048 -0.64317675  0.24071867  0.65297615  0.79024756 -0.06076202]
+Joint position out of valid range!
+Set joint: [ 0.50002296 -0.64296475  0.24072212  0.66628223  0.79079552 -0.05172089]
+Joint position out of valid range!
+Set joint: [ 0.50002315 -0.64296465  0.24072212  0.66628899  0.79079577 -0.05171629]
+Joint position out of valid range!
+Set joint: [ 0.49951797 -0.64325001  0.24071733  0.64828621  0.79003335 -0.06394694]
+Joint position out of valid range!
+Set joint: [ 0.50002394 -0.64296419  0.24072213  0.66631739  0.79079685 -0.05169698]
+Joint position out of valid range!
+Set joint: [ 0.49616273 -0.64477085  0.24066429  0.53560958  0.78155892 -0.14009482]
+Joint position out of valid range!
+Set joint: [ 0.49940204 -0.6433132   0.2407161   0.64420138  0.78983782 -0.06672012]
+Joint position out of valid range!
+Set joint: [ 0.49955312 -0.64323069  0.24071769  0.64952815  0.79009114 -0.06310364]
+Joint position out of valid range!
+Set joint: [ 0.50002445 -0.64296388  0.24072213  0.66633603  0.79079755 -0.05168432]
+Joint position out of valid range!
+Set joint: [ 0.50002486 -0.64296365  0.24072213  0.66635084  0.79079811 -0.05167426]
+Joint position out of valid range!
+Set joint: [ 0.50793955 -0.63462161  0.24057859 -2.08923746 -0.76770501 -0.21048742]
+Joint position out of valid range!
+Set joint: [ 0.50786774 -0.63477682  0.24058449 -2.09526261 -0.76866633 -0.20644801]
+Joint position out of valid range!
+Set joint: [ 0.50393147 -0.64007954  0.24072137 -2.32043064 -0.79067582 -0.05382509]
+Joint position out of valid range!
+Set joint: [ 0.50740126 -0.63568971  0.24061723 -2.13115246 -0.7739774  -0.18232089]
+Joint position out of valid range!
+Set joint: [ 0.50887443 -0.63185509  0.2404571  -1.98460145 -0.74770896 -0.28001493]
+Joint position out of valid range!
+Set joint: [ 0.50907007 -0.63076302  0.24040071 -1.94427336 -0.73827481 -0.30643344]
+Joint position out of valid range!
+Set joint: [ 0.50759808 -0.63532252  0.24060448 -2.11661904 -0.77191195 -0.19210409]
+Joint position out of valid range!
+Set joint: [ 0.32216656 -0.55027123  0.23360488 -2.72658046  2.51803347  3.05172081]
+Joint position out of valid range!
+Set joint: [ 0.31547614 -0.57322531  0.23630589 -2.71993094  2.49938629  3.0694522 ]
+Joint position out of valid range!
+Set joint: [ 0.34248996  2.51915259 -0.19099568 -0.51752033 -2.44250179 -0.02017366]
+Joint position out of valid range!
+Set joint: [ 3.49527650e-01  2.52064970e+00 -1.91296071e-01 -5.56801110e-01
+ -2.44052376e+00 -1.85051405e-03]
+Joint position out of valid range!
+Set joint: [ 3.49792939e-01  2.52076838e+00 -1.91298510e-01 -5.61955224e-01
+ -2.44050865e+00  1.18660608e-03]
+Joint position out of valid range!
+Set joint: [ 3.50194681e-01  2.52090530e+00 -1.91308612e-01 -5.63974068e-01
+ -2.44045251e+00  2.07120009e-03]
+Joint position out of valid range!
+Set joint: [ 3.50317521e-01  2.52093876e+00 -1.91312954e-01 -5.64511793e-01
+ -2.44042825e+00  2.29381901e-03]
+Joint position out of valid range!
+Set joint: [ 3.50336590e-01  2.52094291e+00 -1.91313783e-01 -5.64595095e-01
+ -2.44042362e+00  2.32869666e-03]
+Joint position out of valid range!
+Set joint: [ 3.50327584e-01  2.52093929e+00 -1.91313637e-01 -5.64553404e-01
+ -2.44042440e+00  2.31138608e-03]
+Joint position out of valid range!
+Set joint: [ 3.50313048e-01  2.52093421e+00 -1.91313288e-01 -5.64483183e-01
+ -2.44042632e+00  2.28124569e-03]
+Joint position out of valid range!
+Set joint: [ 3.50298306e-01  2.52092902e+00 -1.91312941e-01 -5.64409972e-01
+ -2.44042820e+00  2.24942102e-03]
+Joint position out of valid range!
+Set joint: [ 3.50284871e-01  2.52092453e+00 -1.91312588e-01 -5.64340823e-01
+ -2.44043016e+00  2.21872539e-03]
+Joint position out of valid range!
+Set joint: [ 3.50272755e-01  2.52092038e+00 -1.91312286e-01 -5.64277309e-01
+ -2.44043178e+00  2.19037164e-03]
+Joint position out of valid range!
+Set joint: [ 3.50261843e-01  2.52091664e+00 -1.91312012e-01 -5.64218667e-01
+ -2.44043329e+00  2.16388270e-03]
+Joint position out of valid range!
+Set joint: [ 3.50252173e-01  2.52091349e+00 -1.91311747e-01 -5.64165305e-01
+ -2.44043475e+00  2.13944643e-03]
+Joint position out of valid range!
+Set joint: [ 3.50243585e-01  2.52091042e+00 -1.91311552e-01 -5.64115884e-01
+ -2.44043581e+00  2.11656210e-03]
+Joint position out of valid range!
+Set joint: [ 3.50235766e-01  2.52090778e+00 -1.91311351e-01 -5.64070610e-01
+ -2.44043688e+00  2.09547794e-03]
+Joint position out of valid range!
+Set joint: [ 3.50228548e-01  2.52090510e+00 -1.91311201e-01 -5.64028873e-01
+ -2.44043770e+00  2.07614628e-03]
+Joint position out of valid range!
+Set joint: [ 3.50222197e-01  2.52090307e+00 -1.91311022e-01 -5.63990520e-01
+ -2.44043869e+00  2.05795084e-03]
+Joint position out of valid range!
+Set joint: [ 3.50216199e-01  2.52090098e+00 -1.91310876e-01 -5.63954957e-01
+ -2.44043948e+00  2.04126281e-03]
+Joint position out of valid range!
+Set joint: [ 3.50210720e-01  2.52089915e+00 -1.91310733e-01 -5.63921881e-01
+ -2.44044024e+00  2.02561830e-03]
+Joint position out of valid range!
+Set joint: [ 3.50205604e-01  2.52089721e+00 -1.91310634e-01 -5.63891159e-01
+ -2.44044078e+00  2.01119535e-03]
+[seed3] 95000 steps (epoch 47.5) | 18.4 min | success 0.73
+[seed3] 100000 steps (epoch 50) | 19.4 min | success 0.20
+[seed3] finished: 100000 steps in 19.4 min; final test success 0.355 on 200 episodes
+Joint position out of valid range!
+Set joint: [ 0.50876426 -0.63231053  0.2404792  -2.00154138 -0.75137895 -0.26884864]
+Joint position out of valid range!
+Set joint: [ 0.50874133 -0.63239741  0.24048332 -2.00478256 -0.75206168 -0.26670777]
+Joint position out of valid range!
+Set joint: [ 0.50879513 -0.63218974  0.24047342 -1.99704035 -0.7504205  -0.27181935]
+Joint position out of valid range!
+Set joint: [ 0.50913384 -0.63019337  0.24036935 -1.92335083 -0.73298539 -0.32004028]
+Joint position out of valid range!
+Set joint: [ 0.50865191 -0.63271601  0.24049818 -2.01669961 -0.75451871 -0.25882478]
+Joint position out of valid range!
+Set joint: [ 0.50916771 -0.62970183  0.24034119 -1.90533322 -0.72820953 -0.33169907]
+Joint position out of valid range!
+Set joint: [ 0.50910876 -0.6304464   0.24038344 -1.9326373  -0.73536688 -0.31400973]
+Joint position out of valid range!
+Set joint: [ 0.4979435  -0.64403988  0.24069678  0.59410433  0.78675908 -0.10066225]
+Joint position out of valid range!
+Set joint: [ 0.49663188 -0.64459381  0.24067374  0.55078045  0.78307502 -0.12989174]
+Joint position out of valid range!
+Set joint: [ 0.4882299  -0.64630239  0.24041595  0.29355491  0.74083537 -0.29955545]
+Joint position out of valid range!
+Set joint: [ 0.48557929 -0.64623293  0.24029523  0.21450863  0.7203557  -0.34974314]
+Joint position out of valid range!
+Set joint: [ 0.48913874 -0.646259    0.24045278  0.32058153  0.7469888  -0.28214235]
+Joint position out of valid range!
+Set joint: [ 0.48686509 -0.64630369  0.24035635  0.25294689  0.73078421 -0.32548362]
+Joint position out of valid range!
+Set joint: [ 0.48629331 -0.646281    0.24032979  0.23588637  0.72626698 -0.33628656]
+Joint position out of valid range!
+Set joint: [ 0.48606803 -0.64626822  0.24031905  0.22915146  0.72443501 -0.34053574]
+Joint position out of valid range!
+Set joint: [ 0.48339645 -0.64594349  0.24017942  0.14832621  0.70023781 -0.39079125]
+Joint position out of valid range!
+Set joint: [ 0.48896248 -0.64627005  0.24044581  0.3153376   0.74582794 -0.28553026]
+Joint position out of valid range!
+Set joint: [ 0.49021179 -0.64616454  0.2404934   0.35256402  0.7537299  -0.26138727]
+Joint position out of valid range!
+Set joint: [ 0.48689727 -0.64630455  0.24035782  0.25390583  0.73103289 -0.32487477]
+Joint position out of valid range!
+Set joint: [ 0.49141464 -0.64600311  0.24053536  0.38861543  0.76063992 -0.23781342]
+Joint position out of valid range!
+Set joint: [ 0.49174849 -0.64594785  0.24054634  0.3986755   0.76243999 -0.23120379]
+Joint position out of valid range!
+Set joint: [ 0.48621988 -0.64627707  0.24032631  0.23369193  0.72567312 -0.33767205]
+Joint position out of valid range!
+Set joint: [ 0.49243062 -0.64582064  0.24056789  0.41932363  0.76596168 -0.21759727]
+Joint position out of valid range!
+Set joint: [ 0.48815963 -0.64630434  0.24041301  0.2914659   0.74034196 -0.30089636]
+Joint position out of valid range!
+Set joint: [ 0.49041843 -0.64614099  0.24050088  0.35873903  0.75496486 -0.25736241]
+Joint position out of valid range!
+Set joint: [ 0.49031215 -0.64615333  0.24049705  0.35556241  0.75433221 -0.25943362]
+Joint position out of valid range!
+Set joint: [ 0.49022371 -0.64616324  0.24049384  0.35292004  0.75380167 -0.26115537]
+Joint position out of valid range!
+Set joint: [ 0.49011868 -0.64617459  0.24049     0.34978376  0.75316687 -0.26319762]
+Joint position out of valid range!
+Set joint: [ 0.48880365 -0.64627892  0.24043946  0.3106136   0.74476854 -0.28857851]
+Joint position out of valid range!
+Set joint: [ 0.48147927 -0.64549556  0.24006345  0.08849295  0.67958873 -0.4270152 ]
+Joint position out of valid range!
+Set joint: [ 0.48304877 -0.64587644  0.24015944  0.13762132  0.69671863 -0.39733741]
+Joint position out of valid range!
+Set joint: [ 0.48354061 -0.64596953  0.24018757  0.15274878  0.70166963 -0.38807891]
+Joint position out of valid range!
+Set joint: [ 0.34875101 -0.59124979  0.24150212 -2.70746185  2.47094798  3.05178767]
+Joint position out of valid range!
+Set joint: [ 0.35995654 -0.59244388  0.24263067 -2.67876427  2.46390732  3.05965742]
+Joint position out of valid range!
+Set joint: [ 0.40795796 -0.59938453  0.24819888 -2.42235735  2.43197814 -3.09889151]
+Joint position out of valid range!
+Set joint: [ 0.35484746 -0.5910641   0.24191784 -2.77392924  2.47505027  3.00475415]
+Joint position out of valid range!
+Set joint: [ 0.35287193 -0.5914729   0.24186661 -2.71644009  2.46997913  3.04241277]
+Joint position out of valid range!
+Set joint: [ 0.34911759 -0.59121968  0.24152383 -2.71269597  2.47122298  3.04818182]
+Joint position out of valid range!
+Set joint: [ 0.35028817 -0.59100528  0.24156485 -2.74162212  2.4733625   3.02906395]
+Joint position out of valid range!
+Set joint: [ 0.34904206 -0.59018757  0.241255   -2.82741742  2.48390263  2.97720703]
+Joint position out of valid range!
+Set joint: [ 0.3607801  -0.59109654  0.24234812 -2.83279916  2.48072653  2.96279103]
+Joint position out of valid range!
+Set joint: [ 0.35501299 -0.59095763  0.24190066 -2.78826889  2.4767021   2.99570988]
+Joint position out of valid range!
+Set joint: [ 0.36068121 -0.59106911  0.24233141 -2.83611774  2.48125352  2.96084387]
+Joint position out of valid range!
+Set joint: [ 0.34971475 -0.59050132  0.24139537 -2.79217892  2.47911163  2.99824985]
+Joint position out of valid range!
+Set joint: [ 0.35701253 -0.59103488  0.24206635 -2.79853195  2.47727341  2.98748518]
+Joint position out of valid range!
+Set joint: [ 0.36158718 -0.59139636  0.2425042  -2.79751863  2.4755085   2.98381891]
+Joint position out of valid range!
+Set joint: [ 0.35583073 -0.59069967  0.24187636 -2.83382305  2.48252282  2.96685268]
+Joint position out of valid range!
+Set joint: [ 0.50910078 -0.63630505  0.2402344  -2.10793358 -0.77238243 -0.1976979 ]
+Joint position out of valid range!
+Set joint: [ 0.50925827 -0.63126567  0.24035653 -1.95547613 -0.74129891 -0.29910981]
+Joint position out of valid range!
+Set joint: [ 0.50983501 -0.63475874  0.24015874 -2.04689214 -0.76222324 -0.23859768]
+Joint position out of valid range!
+Set joint: [ 0.50915049 -0.62823454  0.2402509  -1.85156684 -0.71271096 -0.3661351 ]
+Joint position out of valid range!
+Set joint: [ 0.50782108 -0.63487526  0.24058819 -2.09909529 -0.76926735 -0.20387677]
+Joint position out of valid range!
+Set joint: [ 0.50915735 -0.62988556  0.24035184 -1.91206538 -0.73001814 -0.32734944]
+Joint position out of valid range!
+Set joint: [ 0.50916071 -0.62838777  0.24026078 -1.85718968 -0.71442089 -0.36256029]
+Joint position out of valid range!
+Set joint: [ 0.50918178 -0.62921599  0.24031235 -1.88753867 -0.72328898 -0.34315689]
+Joint position out of valid range!
+Set joint: [ 0.50917816 -0.62942267  0.24032475 -1.89510827 -0.72540712 -0.33828998]
+Joint position out of valid range!
+Set joint: [ 0.50915509 -0.62829988  0.24025512 -1.85396478 -0.71344276 -0.36461135]

@@ -1,0 +1,7 @@
+recorded: 2026-12-30 15:04
+ProductName:		macOS
+ProductVersion:		26.2
+BuildVersion:		25C56
+machine: arm64
+Apple M5
+memory_bytes: 17179869184
