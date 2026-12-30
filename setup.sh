@@ -9,7 +9,9 @@
 #   2. makes the ONE change to SurRoL's files that this project needs: in SurRoL/ the Linux-only EGL renderer is
 #      loaded only where it exists (two lines of surrol/gym/surrol_env.py). SurRoL_2021/ is left unchanged; our
 #      scripts skip the renderer there themselves. The other compatibility fixes are in our own scripts.
-#   3. makes the conda environment "rlcw" from environment.yml, unless it exists already (SKIP_ENV=1 skips this).
+#   3. makes the conda environment "rlcw" from environment_portable.yml, unless it exists already (SKIP_ENV=1
+#      skips this). environment_portable.yml has the same Python, PyBullet and pip packages at the same versions as
+#      environment.yml (the exact record of the Mac that produced the results), without the macOS system libraries.
 # Folders that already exist are checked, not downloaded again. Nothing outside this folder is changed, apart from
 # the new conda environment.
 set -u
@@ -58,10 +60,10 @@ if [ -z "${SKIP_ENV:-}" ]; then
   fi
   if conda env list | awk '{print $1}' | grep -qx rlcw; then
     echo "conda environment rlcw exists already: left as it is"
-  elif [ -f environment.yml ]; then
-    conda env create -n rlcw -f environment.yml || { echo "making the environment FAILED: see the README, section Installation, for the short list of packages"; exit 1; }
+  elif [ -f environment_portable.yml ]; then
+    conda env create -n rlcw -f environment_portable.yml || { echo "making the environment FAILED: see the README, section Installation, for the short list of packages"; exit 1; }
   else
-    echo "environment.yml is missing"; exit 1
+    echo "environment_portable.yml is missing"; exit 1
   fi
 fi
 echo "SET-UP DONE. Next:  conda activate rlcw  and see the README, section Running the experiments."

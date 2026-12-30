@@ -77,12 +77,17 @@ conda activate rlcw
 ```
 
 `setup.sh` downloads SurRoL at the two commits above, makes the one change described above, and creates the conda
-environment `rlcw` from `environment.yml`.
+environment `rlcw` from `environment_portable.yml`.
 
-Exact package versions: `environment.yml` (conda export) and `requirements_lock.txt` (`pip freeze`) record the
-environment that produced every result. The main packages are Python 3.10.15, PyTorch 2.14.1,
-Stable-Baselines3 2.9.2, Gymnasium 1.4.0, NumPy 2.2.6 and PyBullet 3.2.5. PyBullet is installed from conda-forge:
-on this machine it did not compile with pip. Each training run also writes the versions it ran with to its own
+Exact package versions: `environment.yml` (conda export) and `requirements_lock.txt` (`pip freeze`) are the record
+of the environment that produced every result, on macOS. `environment_portable.yml` has the same Python, PyBullet
+and pip packages at the same versions, without the macOS system libraries, and is the file to install from.
+Checked on 30 Dec 2026 on a second machine (Linux, x86_64), starting from a fresh download of this repository at
+commit `9e82192`: the environment installs in full from this file, `setup.sh` reproduces the SurRoL files exactly,
+and every table regenerates from the stored raw results with identical content (see Regenerating the figures and
+tables). The main packages are Python 3.10.15, PyTorch 2.14.1,
+Stable-Baselines3 2.9.2, Gymnasium 1.4.0, NumPy 2.2.6 and PyBullet 3.2.5 (conda-forge package `pybullet` 3.25).
+PyBullet is installed from conda-forge: on this machine it did not compile with pip. Each training run also writes the versions it ran with to its own
 `config.json`.
 
 The cross-check with the authors' own code needs a second environment (Python 3.7, TensorFlow 1.14, gym 0.15.6;
@@ -170,8 +175,10 @@ records its own training time (`final.json`; collected in `results*/tables/train
 | NeedlePick training, 100,000 steps, plus its 200-episode test, default-branch files | 34 to 37 minutes |
 | NeedlePick training, 100,000 steps, plus its 200-episode test, IROS 2021 release | 19 to 20 minutes |
 
-The whole project is 5 seeds of 13 NeedleReach conditions and of the NeedlePick, GauzeRetrieve and control
-conditions on up to two simulator versions, plus the tests. **[TO COMPLETE: total hours, from the logs.]**
+In total: 180 training runs (36 conditions counted per simulator version, 5 seeds each) and 44.9 hours of
+training time, 22.0 on the default-branch files and 22.9 on the IROS 2021 release; with three runs at a time that
+is about 15 hours of real time. Per condition: `results*/tables/compute_time.csv`, written by `make_configs.py`.
+The tests and the 15 runs of the authors' own code come on top and were not timed per run.
 
 ## Regenerating the figures and tables
 
@@ -181,11 +188,21 @@ From `experiment/`, with the `rlcw` environment active:
 python make_figures.py
 python make_figures.py --results results_2021
 python make_comparison.py
+python make_paper_tables.py
+python make_paper_tables.py --results results_2021
+python make_configs.py
 ```
 
 These read the saved raw results only (no simulator is started) and write `results/tables/*.csv`,
-`results/figures/*.pdf` and `.png`, and the same under `results_2021/`. One run is one sample: every interval is
+`results/figures/*.pdf` and `.png`, and the same under `results_2021/`; `make_paper_tables.py` writes the paper's
+tables as LaTeX to `results*/tables/tex/`; `make_configs.py` writes `configs/` and the compute-time tables. One run is one sample: every interval is
 a 95% percentile bootstrap over the 5 seeds (10,000 resamples).
+
+Second-machine check (30 Dec 2026, Linux x86_64, commit `9e82192`): the first three commands above reproduced every
+stored CSV table with identical content. Re-running a stored policy test there (TD3, seed 0, the first 10
+episodes of each of the 11 settings) gave the same success in 108 of 110 episodes; final distances agreed to
+0.001 mm without error and differed by rounding that grows with the error size. So tables are reproduced exactly
+from the raw results, and re-run tests are reproduced closely but not episode for episode on another processor.
 
 **[TO COMPLETE when the paper is final: one line per figure and table of the paper, with its file.]**
 
@@ -253,11 +270,11 @@ The brief's suggested folder names map to this repository as follows.
 | Brief | Here |
 |---|---|
 | `src/` | `experiment/experiment.py`, `experiment/needlepick.py`, `experiment/needlepick_tasks.py` |
-| `scripts/` | `experiment/run_*.sh`, `experiment/make_figures.py`, `experiment/make_comparison.py`, `setup.sh` |
-| `configs/` | `config.json` in every run folder; `docs/settings_table.md` |
+| `scripts/` | `experiment/run_*.sh`, `experiment/make_figures.py`, `experiment/make_comparison.py`, `experiment/make_paper_tables.py`, `experiment/make_configs.py`, `setup.sh` |
+| `configs/` | `configs/` (one file per condition, collected by `experiment/make_configs.py` from the `config.json` of every run); `docs/settings_table.md` |
 | `results/raw/` | `experiment/results/` and `experiment/results_2021/`: `train/` (learning curves, final records), `eval*/` (one row per test episode), `needlepick*/`, `gauzeretrieve*/`, `logs/`; `feasibility_test/` |
 | `figures/` | `experiment/results/figures/`, `experiment/results_2021/figures/` |
-| `environment.yml` | `environment.yml`, `requirements_lock.txt`, `machine.txt` |
+| `environment.yml` | `environment_portable.yml`, `environment.yml`, `requirements_lock.txt`, `machine.txt` |
 | licence note | `LICENSE_NOTES.md` |
 
 ```

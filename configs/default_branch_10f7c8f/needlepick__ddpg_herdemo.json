@@ -1,0 +1,66 @@
+{
+  "simulator_version": "default_branch_10f7c8f",
+  "group": "needlepick",
+  "condition": "ddpg_herdemo",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "settings_shared_by_all_seeds": {
+    "task": "NeedlePick",
+    "condition": "ddpg_herdemo",
+    "algorithm": "DDPG + HER + demonstrations (Q-filtered behaviour cloning)",
+    "budget_steps": 100000,
+    "eval_every": 5000,
+    "curve_episodes": 30,
+    "test_episodes": 200,
+    "demos_collected": 100,
+    "scripted_episodes_tried": 100,
+    "hyperparameters": {
+      "lr": 0.001,
+      "gamma": 0.98,
+      "tau": 0.05,
+      "batch": 1024,
+      "demo_batch": 128,
+      "n_demos": 100,
+      "prm_w": 0.001,
+      "aux_w": 0.0078,
+      "buffer": 1000000,
+      "cycle_steps": 100,
+      "n_batches": 40,
+      "noise_eps": 0.1,
+      "random_eps": 0.1,
+      "action_l2": 1.0,
+      "net": [
+        256,
+        256,
+        256
+      ],
+      "her_k": 4,
+      "norm_clip": 5.0,
+      "norm_eps": 1e-08
+    },
+    "versions": {
+      "python": "3.10.15",
+      "platform": "macOS-26.2-arm64-arm-64bit",
+      "numpy": "2.2.6",
+      "torch": "2.14.1",
+      "stable_baselines3": "2.9.2",
+      "gymnasium": "1.4.0",
+      "pybullet_api": 202010061,
+      "pybullet": "3.2.5",
+      "surrol_commit": "10f7c8fbb8f6585cb41e09a2ff9231b126266765"
+    }
+  },
+  "run_folders": [
+    "results/needlepick/train/ddpg_herdemo/seed0",
+    "results/needlepick/train/ddpg_herdemo/seed1",
+    "results/needlepick/train/ddpg_herdemo/seed2",
+    "results/needlepick/train/ddpg_herdemo/seed3",
+    "results/needlepick/train/ddpg_herdemo/seed4"
+  ],
+  "source": "collected by make_configs.py from each run's config.json; not edited by hand"
+}

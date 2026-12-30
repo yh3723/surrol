@@ -1,0 +1,15 @@
+group,condition,n_runs,seeds,train_minutes_per_run_mean,train_hours_total
+gauzeretrieve_sharednorm,ddpg_her,5,0 1 2 3 4,17.77,1.48
+gauzeretrieve_sharednorm,ddpg_herdemo,5,0 1 2 3 4,23.31,1.94
+needlepick,ddpg_herdemo,5,0 1 2 3 4,34.08,2.84
+needlepick_sharednorm,ddpg_her,5,0 1 2 3 4,30.98,2.58
+needlepick_sharednorm,ddpg_herdemo,5,0 1 2 3 4,35.70,2.98
+needlereach,ddpg_clean,5,0 1 2 3 4,15.49,1.29
+needlereach,ddpg_nocap,5,0 1 2 3 4,14.75,1.23
+needlereach,td3_1critic,5,0 1 2 3 4,14.84,1.24
+needlereach,td3_clean,5,0 1 2 3 4,15.72,1.31
+needlereach,td3_delay1,5,0 1 2 3 4,15.09,1.26
+needlereach,td3_jit2,5,0 1 2 3 4,15.88,1.32
+needlereach,td3_jit5,5,0 1 2 3 4,15.26,1.27
+needlereach,td3_notargetnoise,5,0 1 2 3 4,15.20,1.27
+ALL,,65,,,22.01

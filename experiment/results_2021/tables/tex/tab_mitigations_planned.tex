@@ -1,0 +1,14 @@
+\begin{tabular}{llrrrr}
+\toprule
+Condition & Metric & Seeds & Mean & SD & 95\% CI \\
+\midrule
+TD3 & Success, jitter 5 mm (\%) & 5 & $46.8$ & $4.8$ & $[42.8, 50.4]$ \\
+TD3 & Success, offset 3 mm (\%) & 5 & $52.4$ & $4.8$ & $[48.8, 56.0]$ \\
+TD3, trained with 2 mm jitter & Success, jitter 5 mm (\%) & 5 & $50.0$ & $3.7$ & $[46.8, 52.4]$ \\
+TD3, trained with 2 mm jitter & Success, offset 3 mm (\%) & 5 & $69.2$ & $5.9$ & $[64.8, 74.0]$ \\
+TD3, trained with 5 mm jitter & Success, jitter 5 mm (\%) & 5 & $56.0$ & $5.8$ & $[50.8, 59.6]$ \\
+TD3, trained with 5 mm jitter & Success, offset 3 mm (\%) & 5 & $68.0$ & $9.8$ & $[59.6, 75.2]$ \\
+TD3 + running mean & Success, jitter 5 mm (\%) & 5 & $99.6$ & $0.9$ & $[98.8, 100.0]$ \\
+TD3 + running mean & Success, offset 3 mm (\%) & 5 & $52.4$ & $4.8$ & $[48.8, 56.0]$ \\
+\bottomrule
+\end{tabular}

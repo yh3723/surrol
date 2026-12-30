@@ -1,0 +1,29 @@
+hypothesis,comparison,paired,diff,seed_lo,seed_hi,family_size,adjusted_level,adj_lo,adj_hi,excludes_0_at_95,excludes_0_adjusted
+H1,clean TD3: jitter 5 mm minus no error,True,-0.6160,-0.6400,-0.5920,28,0.9982,-0.6530,-0.5840,True,True
+H2,clean TD3: offset minus jitter at 1 mm,True,-0.0060,-0.0110,-0.0010,28,0.9982,-0.0140,0.0000,True,False
+H2,clean TD3: offset minus jitter at 2 mm,True,-0.1500,-0.1860,-0.1140,28,0.9982,-0.2040,-0.1110,True,True
+H2,clean TD3: offset minus jitter at 3 mm,True,-0.3080,-0.3240,-0.2890,28,0.9982,-0.3310,-0.2810,True,True
+H2,clean TD3: offset minus jitter at 5 mm,True,-0.1910,-0.2120,-0.1660,28,0.9982,-0.2140,-0.1540,True,True
+H2,clean TD3: offset minus jitter at 8 mm,True,-0.0990,-0.1170,-0.0820,28,0.9982,-0.1250,-0.0740,True,True
+H3 cost,"td3_jit2 minus clean TD3, no error",False,0.0000,0.0000,0.0000,28,0.9982,0.0000,0.0000,False,False
+H3 jitter,"td3_jit2 minus clean TD3, jitter 1 mm",False,0.0000,0.0000,0.0000,28,0.9982,0.0000,0.0000,False,False
+H3 jitter,"td3_jit2 minus clean TD3, jitter 2 mm",False,0.0070,-0.0020,0.0170,28,0.9982,-0.0070,0.0220,False,False
+H3 jitter,"td3_jit2 minus clean TD3, jitter 3 mm",False,0.0320,0.0060,0.0570,28,0.9982,-0.0070,0.0700,True,False
+H3 jitter,"td3_jit2 minus clean TD3, jitter 5 mm",False,0.0310,-0.0070,0.0690,28,0.9982,-0.0320,0.0881,False,False
+H3 jitter,"td3_jit2 minus clean TD3, jitter 8 mm",False,0.0160,-0.0050,0.0370,28,0.9982,-0.0151,0.0470,False,False
+H3 offset,"td3_jit2 minus clean TD3, offset 1 mm",False,0.0060,0.0010,0.0110,28,0.9982,0.0000,0.0140,True,False
+H3 offset,"td3_jit2 minus clean TD3, offset 2 mm",False,0.0850,0.0360,0.1350,28,0.9982,0.0170,0.1580,True,True
+H3 offset,"td3_jit2 minus clean TD3, offset 3 mm",False,0.1660,0.1060,0.2080,28,0.9982,0.0709,0.2221,True,True
+H3 offset,"td3_jit2 minus clean TD3, offset 5 mm",False,0.0840,0.0540,0.1110,28,0.9982,0.0380,0.1190,True,True
+H3 offset,"td3_jit2 minus clean TD3, offset 8 mm",False,0.0210,0.0130,0.0290,28,0.9982,0.0100,0.0331,True,True
+H3 cost,"td3_jit5 minus clean TD3, no error",False,0.0000,0.0000,0.0000,28,0.9982,0.0000,0.0000,False,False
+H3 jitter,"td3_jit5 minus clean TD3, jitter 1 mm",False,0.0000,0.0000,0.0000,28,0.9982,0.0000,0.0000,False,False
+H3 jitter,"td3_jit5 minus clean TD3, jitter 2 mm",False,-0.0210,-0.0450,0.0010,28,0.9982,-0.0570,0.0110,False,False
+H3 jitter,"td3_jit5 minus clean TD3, jitter 3 mm",False,0.0210,-0.0340,0.0680,28,0.9982,-0.0661,0.0861,False,False
+H3 jitter,"td3_jit5 minus clean TD3, jitter 5 mm",False,0.1120,0.0800,0.1470,28,0.9982,0.0670,0.1671,True,True
+H3 jitter,"td3_jit5 minus clean TD3, jitter 8 mm",False,0.0740,0.0390,0.1050,28,0.9982,0.0169,0.1201,True,True
+H3 offset,"td3_jit5 minus clean TD3, offset 1 mm",False,-0.0040,-0.0170,0.0070,28,0.9982,-0.0261,0.0110,False,False
+H3 offset,"td3_jit5 minus clean TD3, offset 2 mm",False,0.0560,-0.0060,0.1130,28,0.9982,-0.0330,0.1380,False,False
+H3 offset,"td3_jit5 minus clean TD3, offset 3 mm",False,0.1890,0.1550,0.2170,28,0.9982,0.1339,0.2300,True,True
+H3 offset,"td3_jit5 minus clean TD3, offset 5 mm",False,0.1320,0.1060,0.1550,28,0.9982,0.0909,0.1651,True,True
+H3 offset,"td3_jit5 minus clean TD3, offset 8 mm",False,0.0600,0.0460,0.0730,28,0.9982,0.0369,0.0800,True,True

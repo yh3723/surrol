@@ -611,3 +611,27 @@ Both added to `references.bib` with their Crossref records; to be opened and tic
   tables. Checked on a copy of the Mac's tables: no existing file changes; values agree with the CSV files.
 - Trained policies stay in the repository (about 660 MB) and will be left out of the supplementary zip, with a
   link from the README, as the brief asks.
+
+## 30 Dec 2026, 16:15: check that nothing is left to run, and a reproduction on a second machine (no reported run)
+
+- Completeness, read from the Mac's files: every training condition has 5 finished seeds on both simulator
+  versions (65 runs on the default-branch files, 115 on the IROS 2021 release); every test file that the scripts
+  expect exists; no log contains an error; no raw result is newer than the tables made from it.
+- One table step was missing: `python make_figures.py` had not been run for `results/` since the adjusted
+  intervals were added at 12:45, so `results/tables/comparisons_*_adjusted.csv` did not exist on the Mac. The
+  numbers for the default-branch files quoted at 12:45 came from the same script run on a copy. To be made on the
+  Mac (tables only, no simulator).
+- `experiment/make_configs.py` (new): one configuration file per condition in `configs/`, collected from each
+  run's `config.json`. It checks that all seeds of a condition ran with identical settings and software versions:
+  true for all 36 conditions. Training time: 180 runs, 44.9 hours (22.0 default branch, 22.9 IROS 2021 release).
+- Second machine (Claude's Linux workspace, x86_64, not a reported result): fresh download of the repository at
+  commit 9e82192; `setup.sh`; environment installed in full from `environment_portable.yml` (PyTorch 2.14.1,
+  Stable-Baselines3 2.9.2, Gymnasium 1.4.0, NumPy 2.2.6). `make_figures.py` (both versions) and
+  `make_comparison.py` reproduced every stored CSV table with identical content. One stored policy test repeated
+  there (`td3_clean` seed 0, first 10 episodes of each of the 11 settings): same success in 108 of 110 episodes;
+  final distance equal to 0.001 mm without error, differences growing with the error size (largest 7.1 mm at 8 mm
+  jitter). Re-run tests are therefore close but not identical across processors; the paper's numbers are the Mac's.
+- By design, written down on 29 Dec before running: the exploratory conditions E2 to E4 and NeedlePick trained
+  with noise exist on the IROS 2021 release only. Not run on the default-branch files; the paper says which
+  version each exploratory number comes from.
+- References: Barragan et al. 2024 and Lin et al. 2024 added (closest earlier work); checklist sheet rows 39 to 42.
