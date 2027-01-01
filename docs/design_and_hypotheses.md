@@ -329,3 +329,92 @@ Things decided along the way that must appear in the paper.
 **12. Figure rules from the brief (Section 7).** Text must stay legible at single-column width; axes carry units; captions are self-contained; the baseline sits in the same plot or table as the contribution; figures are vector files (PDF) made by script from the saved raw results; every figure and table is mentioned in the text. The figures from make\_figures.py are drawn for the full page width (7.2 in). When the paper template is chosen, either set them across both columns or redraw them at single-column width (3.5 in), so that no text shrinks below about 7 pt. Check this for every figure before submission.
 
 **13. Keep extras short.** The brief says a figure the text does not mention should not be in the paper. TD3 with one critic, the performance profile and the value estimates get a table row or a sentence each, or go in the supplementary folder; the main comparison stays the focus.
+
+---
+
+*The sections below were added to this copy on 1 January 2027. They were written on the dates given in their headings; the runs they describe are recorded in `RUN_NOTES.md`.*
+
+## Additions of 28 December (written before the runs)
+
+### Version check on the IROS 2021 release of SurRoL
+
+Found on 28 Dec: the clone used so far (commit `10f7c8f`) is the repository’s default branch `SR-VPPV` (2025). The repository README places the IROS 2021 code on branch `main` (commit `a903fa6`). Measured differences, same start seeds and same actions: the 2021 files run the simulator for 0.25 s after each reset before the needle position is read, so the needle, the NeedleReach target and the NeedlePick grasp point lie 2.27 mm lower (same position in the table plane; target height constant in both versions); the yaw change per step is limited to 30 degrees (default branch: 20); the default branch adds an endoscope arm to the scene; in NeedlePick the default branch attaches the needle to the gripper as soon as both jaws touch it, the 2021 files only after the needle has been lifted. Tool-tip positions under identical actions are identical in NeedleReach.
+
+Check, not a new hypothesis: the same training code is run on the 2021 files (`SURROL_VERSION=2021`, results in `results_2021/`): NeedlePick with demonstrations (5 seeds, 200 test episodes each), NeedleReach `td3_clean` and `ddpg_clean` (5 seeds each) and the planned 50-episode NeedleReach test. What will be reported: both sets of numbers side by side. If a conclusion differs between the versions, the paper says so; no result is replaced.
+
+### Three more ablations of the critic’s value estimate (exploratory)
+
+Background: without position error, the critic’s first estimate minus the return obtained was +0.04 for DDPG, -3.39 for TD3 and -3.06 for TD3 with one critic (200 confirmation episodes, mean of 5 seeds). The second critic therefore explains about 0.3 of TD3’s gap. Three conditions, each one change from its parent, 5 seeds, NeedleReach, trained as before and tested without position error on the same 200 confirmation episodes:
+
+- `td3_notargetnoise`: TD3 without noise on the target action. Prediction V1: the gap moves towards zero by at least 1.5 (difference from `td3_clean` of +1.5 or more, 95% interval excluding 0).
+- `td3_delay1`: TD3 with the actor updated on every step. Prediction V2: little change (difference from `td3_clean` within 1.0 in either direction).
+- `ddpg_nocap`: DDPG whose critic target is not capped at 0 (lower limit kept). Prediction V3: the estimate becomes more positive than DDPG’s (difference from `ddpg_clean` of +0.5 or more, 95% interval excluding 0).
+
+The thresholds were chosen before the runs and are arbitrary. Intervals: bootstrap over the 5 seeds of each condition, resampled independently (different training runs). Success without error is reported for each condition as a check. All three are reported whatever the outcome; they are side results on the value estimate and do not bear on H1 to H3.
+
+## Outcomes of the additions, recorded 29 December
+
+All numbers below come from runs on the Mac and are in `RUN_NOTES.md` with their per-seed values. Nothing in the sections above was changed.
+
+### Value-estimate predictions V1 to V3
+
+- **V1 supported.** Removing the target-action noise from TD3 removes the low estimate: critic’s value minus return goes from -3.39 to -0.01 (difference +3.38, 95% interval 3.25 to 3.51).
+- **V2 supported.** Using one critic or removing the delay changes the estimate little: +0.33 (0.16 to 0.51) and -0.15 (-0.33 to +0.02).
+- **V3 not met at its threshold.** Removing the upper limit of 0 on DDPG’s target raises its estimate by +0.35 (0.21 to 0.54); the prediction asked for at least +0.5. The direction is as predicted. Reported as it is; nothing is rerun.
+
+### Version check
+
+- The code first cloned (commit 10f7c8f) is the repository’s default branch of 2025, not the IROS 2021 release (branch `main`, commit a903fa6). Found on 28 December.
+- The whole NeedleReach study was repeated on the 2021 release (decided 29 Dec 02:25, before running). H1, H2 and H3 read the same on both versions. No comparison of 10 points or more changes sign or loses its interval; the comparisons that differ are all about 6 points or smaller.
+- NeedlePick with our first code: 67% on the default-branch files, 33% on the 2021 files.
+
+### Authors’ original code (run on the Mac, 2021 release, 5 seeds)
+
+- NeedleReach: 100% test success within 3 to 8 epochs in every seed.
+- NeedlePick: 63% as published and 70% with the batch size forced to 1024 (mean of the last 5 epochs). The authors’ script asks for a batch of 1024, but public Baselines uses 256.
+
+### Defect in our NeedlePick code, found 29 December
+
+- Our code normalised the lift target with its own statistics. Its height is the same in every episode, so the networks could not tell goal heights apart. NeedleReach never had this. The defect is in all NeedlePick runs of 25 to 28 December, including the tests N1 to N3.
+- Correction: `NP_NORM=shared`, results in `needlepick_sharednorm/`. The first runs stay in the repository and are reported as such.
+- Written before the corrected runs: (P1) on the 2021 files the corrected code reaches a mean success of at least 50%, at least 15 points above 33.0%; (P2) N1 to N3 are tested again on the corrected policies with unchanged thresholds. When P1 was written, one diagnostic run on Claude’s machine was at 10,000 steps (success 0.17); it later ended at 81.5% (seed 0, not a reported result).
+- Outcome of P1 and P2: not yet known (runs not started at 10:40 on 29 December).
+
+## Outcomes of 29 and 30 December
+
+All numbers come from runs on the Mac; per-seed values and the expectations written before each run are in `RUN_NOTES.md`. Differences are in percentage points of success, mean of 5 seeds, with the 95% interval over seeds.
+
+### Corrected NeedlePick (P1, P2)
+
+- **P1 met.** Corrected code on the 2021 release: 66.3% (51.7 to 80.9), against 33.0% with the defect. On the default-branch files the correction changes nothing (66.4% against 67.3%).
+- **P2.** N1 not met (jitter of 2 mm costs 15.8 points; threshold 20). N2 met at 2 mm, not at 3 mm. N3 met in two of three parts: the exponential average gains 5.5 points under 2 mm jitter, not the 10 required. With the defective code all three parts of N3 had been met.
+
+### Reproduction
+
+- GauzeRetrieve with demonstrations, corrected: 76.0% (2021 release) and 79.4% (default branch); paper about 78%. Without demonstrations: 0% for GauzeRetrieve and NeedlePick, as in the paper.
+- Authors’ policies on our 200 fixed test episodes: NeedlePick 63.6% as published (batch 256 in effect) and 78.4% with batch 1024 forced; paper’s Table III 81.3%. Batch 1024 minus 256: +14.8 (7.1 to 22.4).
+- Our corrected code against the authors’ code on the same episodes: +2.7 (-13.1 to 18.4) against batch 256; -12.1 (-27.4 to 3.4) against batch 1024. The second difference is not explained.
+
+### Exploratory additions E1 to E5 (added after the main results were known)
+
+- **E1.** TD3 without target noise behaves like DDPG under jitter on both versions. Under offset it explains about two thirds of the DDPG and TD3 difference on the default branch and under half on the 2021 release. Without the delay or with one critic: within 5 points of TD3. Supported for jitter, partly for offset.
+- **E2 met.** DDPG trained with jitter gains 24 to 30 points under a 3 mm offset, with no loss without error.
+- **E3 met.** TD3 trained with an offset gains 17 to 21 points under a 3 mm offset, the same as jitter training; success under a 5 mm offset stays below 50%.
+- **E4 met.** Training twice as long changes success by less than 5 points at every setting.
+- **E5 partly met.** Jitter-trained TD3 with the running mean: 99.6% under 5 mm jitter and about 20 points over filtered clean TD3 under a 3 mm offset. DDPG with the running mean: 90 to 94% under 5 mm jitter, below the 95% expected.
+- V1 to V3 read the same on the 2021 release as on the default branch.
+
+### NeedlePick trained with jitter (exploratory; not required by the rule of 27 December)
+
+- Success without error: 19.3% with 2 mm training jitter and 22.4% with 1 mm, against 66.3% without. N4 not met (the jitter-trained policies are 27 points worse under 2 mm jitter). N5 not supported.
+- Control of the code path: 0.01 mm of training jitter gives 63.7%, and 0.25 mm gives 63.0%. So the code that adds the jitter does not by itself lower success; the full control is in the last section below.
+
+### Planned comparisons as one family
+
+- The 28 comparisons of H1 to H3 with Bonferroni-adjusted intervals (99.82%): H1 and H2 keep their intervals on both versions; two or three small H3 gains lose theirs. All other comparisons are exploratory and unadjusted.
+
+### Control for NeedlePick trained with jitter, completed 30 December 14:37
+
+- Success without error by level of training jitter: 0 mm 66.3%, 0.01 mm 63.7%, 0.25 mm 63.0%, 0.5 mm 56.1%, 1 mm 22.4%, 2 mm 19.3% (5 seeds each).
+- The expectation written before the run (0.01 mm within 15 points of 66.3%) is met. Up to 0.5 mm the intervals of the difference include 0; from 1 mm the loss is 44 to 47 points.
+- The jitter code was read again after the run and no fault was found. A fault whose effect grows with the noise is not excluded by the control itself. The cause of the step between 0.5 and 1 mm was not tested.
